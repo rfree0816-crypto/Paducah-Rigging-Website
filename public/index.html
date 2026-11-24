@@ -236,6 +236,23 @@ th.hot{color:var(--ink)}
   transition:color .15s;
 }
 .distro-list .dbrand:hover{color:var(--safety)}
+.ft-contact{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:26px 34px;
+  margin-top:30px;padding-top:26px;border-top:1px solid rgba(255,255,255,.12);
+}
+.ft-lbl{
+  font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--safety);font-weight:600;margin-bottom:9px;
+}
+.ft-big{color:#fff;font-size:19px;line-height:1.32;letter-spacing:-.01em;font-weight:600}
+.ft-big a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.28)}
+.ft-big a:hover{color:var(--safety);border-color:var(--safety)}
+.ft-sub{
+  margin-top:7px;font-family:'IBM Plex Mono';font-size:11px;line-height:1.6;
+  color:var(--galv);letter-spacing:.02em;
+}
+@media(max-width:860px){.ft-contact{grid-template-columns:1fr 1fr;gap:22px 30px}}
+@media(max-width:520px){.ft-contact{grid-template-columns:1fr;gap:20px}}
 .distro-footer-fine{
   margin-top:28px;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);
   font-family:'IBM Plex Mono';font-size:11px;letter-spacing:.04em;color:var(--galv);
@@ -378,6 +395,28 @@ td.r,th.r{text-align:right;padding-right:0}
     <div class="distro-footer-in">
       <div class="distro-footer-lbl">Authorized distributor for</div>
       <div class="distro-list" id="brandList"></div>
+      <div class="ft-contact">
+        <div class="ft-col">
+          <div class="ft-lbl">Counter &amp; warehouse</div>
+          <div class="ft-big">4150 Cairo Rd<br>Paducah, KY 42001</div>
+          <div class="ft-sub">Ship-only — no will-call pickup</div>
+        </div>
+        <div class="ft-col">
+          <div class="ft-lbl">Talk to a rigger</div>
+          <div class="ft-big"><a href="tel:+12704433953">(270) 443-3953</a></div>
+          <div class="ft-sub">Fax (270) 443-8437</div>
+        </div>
+        <div class="ft-col">
+          <div class="ft-lbl">Hours</div>
+          <div class="ft-big">Mon&ndash;Fri&nbsp; 7:00&ndash;4:30</div>
+          <div class="ft-sub">Saturday by appointment</div>
+        </div>
+        <div class="ft-col">
+          <div class="ft-lbl">Mill certs &amp; load charts</div>
+          <div class="ft-sub">On any part number, free &mdash; PDF by email within one business day.</div>
+          <div class="ft-sub" style="margin-top:6px">Custom slings &amp; assemblies made to order.</div>
+        </div>
+      </div>
       <div class="distro-footer-fine">Phatrigging stocks genuine product from each line above — ask your rep for mill certs or load-chart documentation on any part number.</div>
     </div>
   </div>

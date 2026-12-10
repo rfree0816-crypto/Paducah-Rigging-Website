@@ -551,11 +551,11 @@ const KEY = 'phatrigging_v2';
      Netlify     /.netlify/functions/order            (if you add a function)
      Zapier/Make any catch-hook URL
    This is notification only — it is not authentication and not payment. */
-const ORDER_ENDPOINT = '';
+const ORDER_ENDPOINT = 'https://formspree.io/f/xzegdndy';
 
 /* TEST MODE — orders still transmit, but every notification is prefixed [TEST]
    so a live order can never be mistaken for a trial one. Set to false to go live. */
-const ORDER_TEST_MODE = true;
+const ORDER_TEST_MODE = false;
 
 function notifyOrder(order, user){
   if(!ORDER_ENDPOINT){

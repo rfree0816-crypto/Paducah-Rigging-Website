@@ -1668,6 +1668,8 @@ document.addEventListener('DOMContentLoaded', function(){
 const LEAD_ENDPOINT = ACCOUNT_ENDPOINT;   // reuses the live Request-an-Account form until a dedicated one exists
 let leadArmed = false;
 
+const LEAD_MARKUP = "<div id=\"leadWrap\" role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"leadTitle\"><div id=\"leadCard\"><button id=\"leadClose\" aria-label=\"Close\">&times;</button><form id=\"leadForm\"><div class=\"ld-top\"><div class=\"ld-kicker\">First order only</div><h2 class=\"ld-h\" id=\"leadTitle\">Take 5% off<br>your first order.</h2></div><div class=\"ld-body\"><p>Drop your work email and we send the code. One per company, good on anything on the shelf.</p><div class=\"field\"><label for=\"leadEmail\">Work email</label><input id=\"leadEmail\" type=\"email\" placeholder=\"you@company.com\" autocomplete=\"email\" required></div><button class=\"btn btn-y\" type=\"submit\" style=\"width:100%\">Send my 5% code</button><div id=\"leadErr\">Enter a real work email.</div><p style=\"margin:12px 0 0;font-size:11px;color:#7E8C99\">No resale of your address. Unsubscribe any time.</p></div></form><div class=\"ld-body\" id=\"leadDone\" style=\"display:none\"><div style=\"font-family:'Archivo Black',Impact,sans-serif;font-size:26px;letter-spacing:-.03em;margin-bottom:8px\">You are in.</div><p>Check your inbox &mdash; the code is on its way. It works at checkout on your first order.</p></div></div></div>";
+
 function leadOpen(){
   if(document.getElementById('leadWrap')) return;
   document.body.insertAdjacentHTML('beforeend', LEAD_MARKUP);

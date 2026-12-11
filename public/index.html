@@ -337,6 +337,91 @@ td.r,th.r{text-align:right;padding-right:0}
   .toast{animation:rise .18s ease-out}
   @keyframes rise{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
 }
+
+/* ================= AGGRESSIVE LAYER ================= */
+/* Heavy display type, hard edges, no softness. Overrides only — no structure moved. */
+:root{
+  --ink:#0A0D10;
+  --steel:#5C6C7B;
+  --galv:#BCC7D1;
+  --plate:#E7EAEE;
+  --paper:#F1F3F6;
+  --safety:#E03A16;
+  --oxide:#E03A16;
+  --line:#C6CFD7;
+}
+*{border-radius:0 !important}
+body{font-size:15px;letter-spacing:-.005em}
+
+h1,h2,h3,h4,.brand,.btn,.stk,.lead-h{font-family:'Archivo Black',Impact,'Arial Black',sans-serif;font-weight:400}
+h1{letter-spacing:-.045em;line-height:.9}
+h2{letter-spacing:-.035em}
+h3{letter-spacing:-.025em}
+.sechead h3{font-size:31px;line-height:.95}
+.sechead .rule{height:4px;background:var(--ink)}
+
+/* brag strip */
+.brag{background:var(--safety);color:#fff;font-family:'IBM Plex Mono';font-size:10.5px;
+  letter-spacing:.26em;text-transform:uppercase;padding:7px 16px;text-align:center;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #B32A0C}
+.brag b{color:#fff;font-weight:600}
+
+.topbar{border-bottom:0;box-shadow:inset 0 -7px 0 var(--safety)}
+.brand{font-size:26px;letter-spacing:-.03em}
+.brand em{color:var(--safety)}
+.nav button{font-family:'Archivo Black',Impact,sans-serif;font-size:11.5px;letter-spacing:.01em;
+  padding:9px 12px;border:0;color:#C2CCD5}
+.nav button.on{background:var(--safety);color:#fff}
+
+.hero{background:#06080A;padding:60px 46px;border-left:12px solid var(--safety)}
+.hero h1,.hero h2{font-size:clamp(38px,6.2vw,74px);line-height:.88;letter-spacing:-.05em}
+.hero p{font-size:16px;color:#C6D1DA;max-width:54ch}
+
+.btn{background:var(--ink);color:#fff;border:0;padding:14px 22px;font-size:14px;
+  letter-spacing:0;box-shadow:4px 4px 0 rgba(10,13,16,.20);
+  transition:transform .05s ease,box-shadow .05s ease}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 rgba(10,13,16,.24)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(10,13,16,.3)}
+.btn-y{background:var(--safety);color:#fff}
+.btn-ghost{background:transparent;color:#fff;border:2px solid #fff;box-shadow:none}
+.btn-ghost:hover{background:#fff;color:var(--ink);transform:none}
+
+.panel,.tag{border:2px solid var(--ink);box-shadow:5px 5px 0 rgba(10,13,16,.08)}
+.chip{font-family:'Archivo Black',Impact,sans-serif;font-size:11px;padding:8px 12px;
+  border:2px solid var(--ink);background:#fff;text-transform:uppercase;letter-spacing:0}
+.chip.on{background:var(--safety);color:#fff;border-color:var(--safety)}
+.tierbadge{background:var(--ink);letter-spacing:0;font-size:15px}
+.tierbadge i{background:var(--safety)}
+.rewards .pts{font-family:'Archivo Black',Impact,sans-serif;letter-spacing:-.04em}
+.totals .grand{font-family:'Archivo Black',Impact,sans-serif;letter-spacing:-.02em}
+
+/* stock badges */
+.stk{display:inline-block;margin-top:6px;font-family:'IBM Plex Mono';font-size:10px;
+  letter-spacing:.11em;text-transform:uppercase;padding:2px 7px;border:1.5px solid;line-height:1.5}
+.stk-in{color:#0B6B45;border-color:#0B6B45;background:#E9F6F0}
+.stk-low{color:#fff;background:var(--safety);border-color:var(--safety)}
+.stk-out{color:#fff;background:var(--ink);border-color:var(--ink)}
+.stk-ask{color:var(--steel);border-color:#B9C3CC;background:#fff}
+
+/* lead popup */
+#leadWrap{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;
+  padding:18px;background:rgba(6,8,10,.74)}
+#leadWrap.on{display:flex}
+#leadCard{background:#fff;max-width:472px;width:100%;border:3px solid var(--ink);
+  box-shadow:14px 14px 0 var(--safety);position:relative}
+#leadCard .ld-top{background:#06080A;padding:24px 26px 22px}
+.ld-kicker{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.24em;color:var(--safety);text-transform:uppercase}
+.ld-h{font-size:33px;line-height:.94;margin:9px 0 0;color:#fff;letter-spacing:-.035em}
+#leadCard .ld-body{padding:22px 26px 26px}
+#leadCard p{margin:0 0 14px;font-size:14px;color:#293742;line-height:1.5}
+#leadCard .field{margin-bottom:12px}
+#leadClose{position:absolute;top:8px;right:10px;background:none;border:0;color:#7E8C99;
+  font-size:26px;line-height:1;padding:6px;cursor:pointer}
+#leadClose:hover{color:#fff}
+#leadErr{display:none;color:var(--safety);font-family:'IBM Plex Mono';font-size:11px;margin-top:8px}
+#leadDone{display:none;text-align:center;padding:8px 0 4px}
+#leadDone .ok{font-family:'Archivo Black',Impact,sans-serif;font-size:26px;letter-spacing:-.03em;margin-bottom:8px}
+
 </style>
 </head>
 <body>
@@ -1527,6 +1612,116 @@ const SOW_TERMS = `
 
 /* boot */
 renderDemoRows();
+</script>
+
+
+<script>
+/* ============================================================
+   Stock levels. Fill this in with counted quantities, keyed by
+   the catalog's unique part number (SKU). Anything not listed
+   reads CALL FOR STOCK rather than showing a number we do not
+   have — no invented inventory.
+   Example:  const STOCK = { 'PH-00150': 24, 'PH-00160': 3, 'PH-00158': 0 };
+   ============================================================ */
+const STOCK = {};
+
+function stockHTML(sku){
+  const n = STOCK[sku];
+  if(n === undefined || n === null) return '<span class="stk stk-ask">call for stock</span>';
+  if(n <= 0) return '<span class="stk stk-out">backordered</span>';
+  if(n <= 5) return '<span class="stk stk-low">only ' + n + ' left</span>';
+  return '<span class="stk stk-in">' + n + ' in stock</span>';
+}
+
+function paintStock(){
+  document.querySelectorAll('#view table tbody tr').forEach(function(tr){
+    if(tr.querySelector('.stk')) return;
+    const btn = tr.querySelector('.addbtn[data-sku]');
+    if(!btn) return;
+    const cell = tr.querySelector('td');
+    if(!cell) return;
+    cell.insertAdjacentHTML('beforeend', stockHTML(btn.dataset.sku));
+  });
+  document.querySelectorAll('.card').forEach(function(c){
+    if(c.querySelector('.stk')) return;
+    const b = c.querySelector('[data-sku]');
+    if(b) c.insertAdjacentHTML('beforeend', stockHTML(b.dataset.sku));
+  });
+}
+
+/* run the badge pass after every render */
+(function(){
+  const base = window.render;
+  window.render = function(){ base.apply(this, arguments); try{ paintStock(); }catch(e){} };
+})();
+
+/* brag strip above the page content */
+document.addEventListener('DOMContentLoaded', function(){
+  const w = document.querySelector('.wrap');
+  if(w && !document.querySelector('.brag')){
+    w.insertAdjacentHTML('beforebegin',
+      '<div class="brag">No will-call &middot; <b>every order ships</b> &middot; mill certs on request &middot; 4150 Cairo Rd, Paducah KY</div>');
+  }
+});
+
+/* ---------- 5% first-order capture ---------- */
+const LEAD_ENDPOINT = ACCOUNT_ENDPOINT;   // reuses the live Request-an-Account form until a dedicated one exists
+let leadArmed = false;
+
+function leadOpen(){
+  if(document.getElementById('leadWrap')) return;
+  document.body.insertAdjacentHTML('beforeend', LEAD_MARKUP);
+  const wrap = document.getElementById('leadWrap');
+  wrap.classList.add('on');
+  sessionStorage.setItem('phatrig_lead', 'shown');
+  document.getElementById('leadClose').onclick = leadClose;
+  wrap.addEventListener('click', function(e){ if(e.target === wrap) leadClose(); });
+  document.addEventListener('keydown', function esc(e){
+    if(e.key === 'Escape'){ leadClose(); document.removeEventListener('keydown', esc); }
+  });
+  document.getElementById('leadForm').addEventListener('submit', function(e){
+    e.preventDefault();
+    const el = document.getElementById('leadEmail');
+    const v = (el.value || '').trim();
+    const err = document.getElementById('leadErr');
+    if(!/^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$/.test(v)){ err.style.display = 'block'; el.focus(); return; }
+    err.style.display = 'none';
+    if(LEAD_ENDPOINT){
+      fetch(LEAD_ENDPOINT, {method:'POST',
+        headers:{'Content-Type':'application/json','Accept':'application/json'},
+        body: JSON.stringify({_subject:'5% popup lead — ' + v, email:v, source:'first-order popup',
+                              page: location.pathname, captured:new Date().toISOString()})
+      }).catch(function(){});
+    } else {
+      console.info('LEAD_ENDPOINT empty — lead captured locally only:', v);
+    }
+    document.getElementById('leadForm').style.display = 'none';
+    document.getElementById('leadDone').style.display = 'block';
+  });
+}
+function leadClose(){
+  const w = document.getElementById('leadWrap');
+  if(w) w.classList.remove('on');
+}
+
+function leadArm(){
+  if(window.session) return;                     // signed-in customers already have pricing
+  if(sessionStorage.getItem('phatrig_lead')) return;
+  if(!leadArmed) return;
+  leadOpen();
+}
+
+document.addEventListener('DOMContentLoaded', function(){
+  setTimeout(function(){
+    leadArmed = true;
+    const b = document.getElementById('browseBtn');
+    if(!b || b.offsetParent === null) return;    // only on the public landing page
+    setTimeout(leadArm, 6500);
+    document.addEventListener('mouseout', function(e){
+      if(!e.relatedTarget && e.clientY <= 4){ leadArmed = true; leadArm(); }
+    });
+  }, 600);
+});
 </script>
 
 </body>

@@ -1354,7 +1354,6 @@ function cartHTML(u){
           <span class="lbl">${T.fr.mode} (${T.fr.wt.toFixed(1)} lb${u.cart.some(l=>byId(l.sku).wtEst)?' est':''})</span><span>${money(T.fr.base)}</span>
           ${T.fr.discount>0?`<span class="lbl">${T.fr.waived?'Gold freight waiver':'Tier freight discount'}</span><span style="color:var(--ok)">−${money(T.fr.discount)}</span>`:''}
           <span class="lbl">Sales tax (6%)</span><span>${money(T.tax)}</span>
-          ${T.cardFee>0?`<span class="lbl">Card processing (3%)</span><span>${money(T.cardFee)}</span>`:''}
           <span class="grand" style="align-self:end">Total</span><span class="grand">${money(T.grand)}</span>
         </div>
         ${T.maxCredit>0?`<div class="agree" style="background:#EFF4F0;border-color:#BEd3C6;margin-top:14px">

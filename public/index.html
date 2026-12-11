@@ -506,7 +506,7 @@ td.r,th.r{text-align:right;padding-right:0}
 
       <div class="agree">
         <input type="checkbox" id="q_terms">
-        <label for="q_terms">I understand Phatrigging orders are paid by credit card at the time of order, and that a 3% card processing fee applies. Phatrigging does not offer open account or purchase-order billing. All orders ship — no will-call pickup.</label>
+        <label for="q_terms">I understand Phatrigging orders are paid by credit card on file when the order ships, at the prices shown with no added card fee. Phatrigging does not offer open account or purchase-order billing. All orders ship — no will-call pickup.</label>
       </div>
       <div id="reqErr" class="err hidden">Fill in the required fields and accept the payment terms.</div>
       <button class="btn btn-y wide" id="reqSubmit">Submit request</button>
@@ -737,7 +737,9 @@ function totals(){
   const credit = applyCredit ? Math.min(maxCredit, subtotal) : 0;
   const taxable = subtotal - credit;
   const tax = taxable * 0.06;                              // KY sales tax placeholder
-  const cardFee = (taxable + fr.total + tax) * 0.03;   // card is the only payment method
+  // Card cost is built into shelf pricing (a 3.5% across-the-board increase), so there
+  // is no separate processing line and nothing to disclose as a surcharge.
+  const cardFee = 0;
   const grand = taxable + fr.total + tax + cardFee;
   return { listSub, subtotal, saved: listSub - subtotal, fr, maxCredit, credit, tax, cardFee, grand,
            earned: Math.round(taxable * earnRate(u)) };
@@ -1516,7 +1518,7 @@ const SOW_TERMS = `
 <h5>6. Indemnity</h5>
 <p>Buyer shall indemnify and hold Phatrigging harmless from claims arising out of Buyer's selection, inspection, rigging practice, use, or misuse of the goods, except to the extent caused by Phatrigging's own negligence.</p>
 <h5>7. Card authorization and payment</h5>
-<p>All orders are paid by credit card. By submitting an order, Buyer authorizes Phatrigging to charge the card on file for the order total including freight, tax, and a 3% card processing fee. The card on file is charged when the order is released for shipment, not when it is placed; if no card is on file the order is held until one is provided. Freight variances under Section 8 may be charged to the same card. Phatrigging does not extend open account, Net terms, or purchase-order billing. Buyer waives the right to initiate a chargeback for goods accepted and not returned under Section 8.</p>
+<p>All orders are paid by credit card. By submitting an order, Buyer authorizes Phatrigging to charge the card on file for the order total including freight and tax. Prices shown include the cost of card acceptance; no separate card or processing fee is added at checkout. The card on file is charged when the order is released for shipment, not when it is placed; if no card is on file the order is held until one is provided. Freight variances under Section 8 may be charged to the same card. Phatrigging does not extend open account, Net terms, or purchase-order billing. Buyer waives the right to initiate a chargeback for goods accepted and not returned under Section 8.</p>
 <h5>8. Freight, title, and returns</h5>
 <p>Freight quoted in this portal is an estimate calculated from cataloged weights and destination zone; actual carrier charges govern and variances over 10% will be invoiced or credited. Title and risk of loss pass FOB Phatrigging's dock. Shortages or damage must be reported within 5 business days. Stock items may be returned within 30 days in resalable condition subject to a 20% restocking fee. Cut-to-length chain and rope, fabricated assemblies, and special-order items are non-returnable.</p>
 <h5>9. Governing law</h5>

@@ -290,6 +290,17 @@ td.r,th.r{text-align:right;padding-right:0}
 .two{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start}
 @media(max-width:820px){.two{grid-template-columns:1fr}}
 
+/* ---------- card on file ---------- */
+.cardrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);
+  border-radius:10px;padding:13px 15px;background:#F7FAFC;margin-bottom:11px}
+.cardbrand{font-family:'Oswald';font-size:13px;letter-spacing:.1em;text-transform:uppercase;
+  color:#fff;background:#1F2A36;padding:4px 9px;border-radius:4px}
+.cardnum{font-size:15px;letter-spacing:.06em}
+.cardexp{font-size:12px;color:var(--steel)}
+.cardok{margin-left:auto;font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--ok);border:1px solid var(--ok);border-radius:999px;padding:2px 9px}
+.cardrow .linkbtn{margin-left:0;font-size:12px}
+
 /* ---------- terms / caution ---------- */
 .caution{
   height:12px;border-radius:3px 3px 0 0;
@@ -631,13 +642,16 @@ const CATS = CATS_META.map(c => c.name);
 const SEED_ACCOUNTS = [
   { email:'ops@midsouthcrane.com', pw:'demo', contact:'Dale Whitfield', company:'Mid-South Crane & Rigging',
     ship:'2210 Industrial Dr, Paducah, KY 42003', zone:1,
-    ship2:'Yard 4 — 1150 Levee Rd, Cairo, IL 62914', zone2:2, spend:186500, points:1180, terms:'Card on file' },
+    ship2:'Yard 4 — 1150 Levee Rd, Cairo, IL 62914', zone2:2, spend:186500, points:1180, terms:'Card on file',
+    cardBrand:'Visa', cardLast4:'4242', cardExp:'09/28' },
   { email:'purchasing@ohiovalleyfab.com', pw:'demo', contact:'Renee Alcott', company:'Ohio Valley Fabrication',
     ship:'880 Riverbend Rd, Evansville, IN 47711', zone:2,
-    ship2:'Shop 2 — 415 W 8th St, Owensboro, KY 42301', zone2:2, spend:92400, points:340, terms:'Card on file' },
+    ship2:'Shop 2 — 415 W 8th St, Owensboro, KY 42301', zone2:2, spend:92400, points:340, terms:'Card on file',
+    cardBrand:'Mastercard', cardLast4:'5521', cardExp:'03/29' },
   { email:'shop@paducahmarine.com', pw:'demo', contact:'Marcus Bell', company:'Paducah Marine Services',
     ship:'17 Dock St, Paducah, KY 42001', zone:1,
-    ship2:'Fleet landing — 3400 Ohio River Rd, Metropolis, IL 62960', zone2:1, spend:641800, points:2650, terms:'Card on file' }
+    ship2:'Fleet landing — 3400 Ohio River Rd, Metropolis, IL 62960', zone2:1, spend:641800, points:2650, terms:'Card on file',
+    cardBrand:'Visa', cardLast4:'8814', cardExp:'11/27' }
 ];
 
 /* ---------- state ---------- */
@@ -648,6 +662,7 @@ let filter = 'All';
 const payMethod = 'card';
 let agreed = false;
 let applyCredit = false;
+let newCard = false;      // true while the customer is entering a replacement card
 let shipTo = 0;                      // 0 = primary ship-to, 1 = secondary
 
 function load(){
@@ -1241,6 +1256,51 @@ function acctHeaderHTML(u){
   </div>`;
 }
 
+function paymentHTML(u){
+  if(u.cardLast4 && !newCard) return `<div class="panel">
+        <h3 style="font-size:15px;margin-bottom:10px">Payment — card on file</h3>
+        <div class="cardrow">
+          <span class="cardbrand">${u.cardBrand || 'Card'}</span>
+          <span class="cardnum mono">···· ${u.cardLast4}</span>
+          <span class="cardexp mono">exp ${u.cardExp || '—'}</span>
+          <span class="cardok">on file</span>
+        </div>
+        <p class="note" style="margin-bottom:10px">Charged when this order ships, not when it is placed. You will get a receipt from our payment processor by email. Card details are held by the processor — never by this site.</p>
+        <button class="linkbtn" id="useNewCard" type="button">Use a different card</button>
+      </div>`;
+  return `<div class="panel">
+        <h3 style="font-size:15px;margin-bottom:10px">Payment — add a card</h3>
+          <div class="card-fields">
+            <div class="field full"><label for="cnum">Card number</label><input id="cnum" class="mono" placeholder="4242 4242 4242 4242" inputmode="numeric" autocomplete="cc-number"></div>
+            <div class="field"><label for="cexp">Expires</label><input id="cexp" class="mono" placeholder="09 / 28" autocomplete="cc-exp" inputmode="numeric"></div>
+            <div class="field"><label for="ccvc">CVC</label><input id="ccvc" class="mono" placeholder="123" inputmode="numeric" autocomplete="cc-csc"></div>
+            <div class="field full"><label for="cname">Name on card</label><input id="cname" value="${u.contact}" autocomplete="cc-name"></div>
+          </div>
+          <p class="note" style="margin-bottom:10px">This account keeps only the card brand, last four digits and expiry so you can tell cards apart. The card itself is added to our payment processor by the office before the first charge — you will get a secure link to confirm it. The full number and CVC are discarded on submit and never stored.</p>
+          ${u.cardLast4 ? `<button class="linkbtn" id="useSavedCard" type="button">Use the saved ${u.cardBrand} ···· ${u.cardLast4}</button>` : ''}
+      </div>`;
+}
+
+/* Reads the entered card, keeps ONLY brand + last four + expiry on the account,
+   and lets the number and CVC fall out of scope. Nothing sensitive is stored,
+   saved to local storage, or sent in the order notification. */
+function readNewCard(u){
+  const val = id => (document.getElementById(id) || {}).value || '';
+  const digits = val('cnum').replace(/\D/g, '');
+  if(digits.length < 13 || digits.length > 19) return {ok:false, msg:'Enter a valid card number.'};
+  const m = val('cexp').replace(/\s/g, '').match(/^(\d{1,2})\/?(\d{2})$/);
+  if(!m) return {ok:false, msg:'Enter the expiry as MM/YY.'};
+  const mm = parseInt(m[1], 10);
+  if(mm < 1 || mm > 12) return {ok:false, msg:'Expiry month must be 01 to 12.'};
+  if(!/^\d{3,4}$/.test(val('ccvc').replace(/\D/g, ''))) return {ok:false, msg:'Enter the 3 or 4 digit CVC.'};
+  const first = digits[0];
+  u.cardBrand = first === '4' ? 'Visa' : first === '5' ? 'Mastercard'
+              : first === '3' ? 'Amex'   : first === '6' ? 'Discover' : 'Card';
+  u.cardLast4 = digits.slice(-4);
+  u.cardExp = String(mm).padStart(2, '0') + '/' + m[2];
+  return {ok:true};
+}
+
 function cartHTML(u){
   if(!u.cart.length) return `<div class="tag empty"><h3>Nothing on the truck yet</h3>
     <p class="muted">Add gear from the catalog and freight will calculate here automatically.</p>
@@ -1271,16 +1331,7 @@ function cartHTML(u){
         </div>
       </div>
 
-      <div class="panel">
-        <h3 style="font-size:15px;margin-bottom:10px">Payment — credit card</h3>
-          <div class="card-fields">
-            <div class="field full"><label for="cnum">Card number</label><input id="cnum" class="mono" placeholder="4242 4242 4242 4242" inputmode="numeric"></div>
-            <div class="field"><label for="cexp">Expires</label><input id="cexp" class="mono" placeholder="09 / 28"></div>
-            <div class="field"><label for="ccvc">CVC</label><input id="ccvc" class="mono" placeholder="123" inputmode="numeric"></div>
-            <div class="field full"><label for="cname">Name on card</label><input id="cname" value="${u.contact}"></div>
-          </div>
-          <p class="note">Card is authorized when the order is submitted and captured at shipment. A 3% processing fee applies per the terms below. Prototype only — nothing is charged and no card data is stored or transmitted.</p>
-      </div>
+      ${paymentHTML(u)}
 
       <div class="caution"></div>
       <div class="terms-box">${SOW_TERMS}</div>
@@ -1414,6 +1465,10 @@ function wire(){
   if(cb) cb.onchange = () => { applyCredit = cb.checked; render(); };
   const po = document.getElementById('placeOrder');
   if(po) po.onclick = placeOrder;
+  const nc = document.getElementById('useNewCard');
+  if(nc) nc.onclick = () => { newCard = true; render(); };
+  const sc = document.getElementById('useSavedCard');
+  if(sc) sc.onclick = () => { newCard = false; render(); };
   const ra = document.getElementById('resetAll');
   if(ra) ra.onclick = () => {
     localStorage.removeItem(KEY); localStorage.removeItem('phatrigging_v1'); DB = sanitize(load()); applyCredit = false; agreed = false;
@@ -1424,19 +1479,24 @@ function wire(){
 function placeOrder(){
   const u = me(), T = totals();
   if(!agreed) return;
+  if(newCard || !u.cardLast4){
+    const res = readNewCard(u);
+    if(!res.ok) return toast(res.msg);
+  }
   const order = {
     id: 'PR-' + (100480 + u.orders.length * 7),
     date: new Date().toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric'}),
     lines: u.cart.map(l => ({...l})),
     total: T.grand, ship: T.fr.total, mode: T.fr.mode, wt: T.fr.wt,
-    pay: 'Credit card', shipTo: shipAddr(u),
+    pay: 'Card on file — ' + (u.cardBrand || 'Card') + ' ···· ' + (u.cardLast4 || '—'),
+    shipTo: shipAddr(u),
     pts: T.earned, credit: T.credit,
     status: 'In production'
   };
   u.orders.unshift(order);
   u.points = u.points - Math.round(T.credit / CREDIT_VALUE * POINTS_PER_CREDIT) + T.earned;
   u.spend += T.subtotal - T.credit;
-  u.cart = []; agreed = false; applyCredit = false; shipTo = 0; view = 'orders';
+  u.cart = []; agreed = false; applyCredit = false; shipTo = 0; newCard = false; view = 'orders';
   save(); notifyOrder(order, u); render();
   toast(`${order.id} placed — card authorized, released to the floor`);
 }
@@ -1456,7 +1516,7 @@ const SOW_TERMS = `
 <h5>6. Indemnity</h5>
 <p>Buyer shall indemnify and hold Phatrigging harmless from claims arising out of Buyer's selection, inspection, rigging practice, use, or misuse of the goods, except to the extent caused by Phatrigging's own negligence.</p>
 <h5>7. Card authorization and payment</h5>
-<p>All orders are paid by credit card. By submitting an order, Buyer authorizes Phatrigging to charge the card on file for the order total including freight, tax, and a 3% card processing fee. Cards are authorized at submission and captured at shipment; freight variances under Section 8 may be charged to the same card. Phatrigging does not extend open account, Net terms, or purchase-order billing. Buyer waives the right to initiate a chargeback for goods accepted and not returned under Section 8.</p>
+<p>All orders are paid by credit card. By submitting an order, Buyer authorizes Phatrigging to charge the card on file for the order total including freight, tax, and a 3% card processing fee. The card on file is charged when the order is released for shipment, not when it is placed; if no card is on file the order is held until one is provided. Freight variances under Section 8 may be charged to the same card. Phatrigging does not extend open account, Net terms, or purchase-order billing. Buyer waives the right to initiate a chargeback for goods accepted and not returned under Section 8.</p>
 <h5>8. Freight, title, and returns</h5>
 <p>Freight quoted in this portal is an estimate calculated from cataloged weights and destination zone; actual carrier charges govern and variances over 10% will be invoiced or credited. Title and risk of loss pass FOB Phatrigging's dock. Shortages or damage must be reported within 5 business days. Stock items may be returned within 30 days in resalable condition subject to a 20% restocking fee. Cut-to-length chain and rope, fabricated assemblies, and special-order items are non-returnable.</p>
 <h5>9. Governing law</h5>

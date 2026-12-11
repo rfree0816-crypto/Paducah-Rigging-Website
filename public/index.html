@@ -843,7 +843,11 @@ function photoHTML(cat, grp, upn){
     grp ? `images/${slug(cat)}-${slug(grp)}` : null,
     `images/${slug(cat)}`
   ].filter(Boolean);
-  const chain = bases.flatMap(b => [`${b}.jpg`, `${b}.png`]);
+  // The real, existing gallery file is tried first so the browser never fires a
+  // doomed .jpg request for a category whose photo is a .png. Falls through the
+  // remaining candidate bases exactly as before if that file is ever missing.
+  const galFile = gal.length ? gal[0] : null;
+  const chain = (galFile ? [galFile] : []).concat(bases.flatMap(b => [`${b}.png`, `${b}.jpg`]));
   const art = `<div class="art" data-art="${(CATS_META.find(c=>c.name===cat)||{art:'supply'}).art}">
     <img class="photo" src="${chain[0]}" data-chain="${chain.slice(1).join('|')}"
          alt="${cat}${grp?' — '+grp:''}" onerror="photoFallback(this)">
@@ -1463,5 +1467,6 @@ const SOW_TERMS = `
 /* boot */
 renderDemoRows();
 </script>
+
 </body>
 </html>

@@ -290,6 +290,11 @@ td.r,th.r{text-align:right;padding-right:0}
 .two{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;align-items:start}
 @media(max-width:820px){.two{grid-template-columns:1fr}}
 
+/* ---------- demo flag ---------- */
+.demo-flag{background:#FDF0EC;border:2px solid var(--oxide);color:#8A2C18;
+  font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+  padding:6px 9px;margin-bottom:10px;text-align:center}
+
 /* ---------- card on file ---------- */
 .cardrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border:1px solid var(--line);
   border-radius:10px;padding:13px 15px;background:#F7FAFC;margin-bottom:11px}
@@ -450,6 +455,7 @@ h3{letter-spacing:-.025em}
       <button class="btn btn-y wide" id="signIn">Sign in</button>
       <div id="loginErr" class="err hidden">That email and password don't match an account. Try a demo account below.</div>
       <div class="demo-list">
+        <div class="demo-flag">Sample accounts for preview only — no real customer data</div>
         <h4>Demo accounts — tap to load</h4>
         <div id="demoRows"></div>
         <p class="note" style="margin-top:10px">Password for all demo accounts: <b>demo</b></p>
@@ -723,6 +729,10 @@ const BRANDS = [
   {name:'AS&R', font:"'Bebas Neue',cursive", tracking:'.08em'}
 ];
 const CATS = CATS_META.map(c => c.name);
+
+/* Flip to false once real sign-in replaces SEED_ACCOUNTS below — it labels every
+   signed-in screen as sample data so a preview can never be mistaken for a live account. */
+const DEMO_MODE = true;
 
 /* ---------- seeded accounts ---------- */
 const SEED_ACCOUNTS = [
@@ -1124,7 +1134,7 @@ function selectorHTML(cat, u){
 function catalogHTML(u){
   const t = tierOf(u.spend);
   return `<div class="sechead"><h3>Catalog</h3><div class="rule"></div>
-      <span class="mono" style="font-size:11px;color:var(--steel)">${ITEMS.length} items · your ${t.name} pricing</span></div>
+      <span class="mono" style="font-size:11px;color:var(--steel)">${ITEMS.length} items · ${DEMO_MODE ? '<b style="color:var(--oxide)">DEMO ACCOUNT</b> — sample pricing' : 'your ' + t.name + ' pricing'}</span></div>
     <div class="filters">
       <button class="chip ${filter==='All'?'on':''}" data-cat="All">All lines</button>
       ${CATS_META.map(c => `<button class="chip ${filter===c.name?'on':''}" data-cat="${c.name}">${c.name}</button>`).join('')}

@@ -478,7 +478,7 @@ h3{letter-spacing:-.025em}
 :root{--amber:#F2A600;--amber-d:#D18F00;--navy-deep:#08111C}
 .btn-y{background:var(--amber);color:#0C1C2E;font-weight:700}
 .btn-y:hover{background:var(--amber-d)}
-.landing{background:var(--paper);min-height:100vh}
+.landing{background:var(--paper)}
 
 /* nav */
 .lp-nav{position:sticky;top:0;z-index:60;background:rgba(8,17,28,.94);border-bottom:1px solid rgba(255,255,255,.10)}
@@ -576,7 +576,7 @@ h3{letter-spacing:-.025em}
 .lp-proof-g .n{font-family:'IBM Plex Mono';font-size:9.5px;letter-spacing:.14em;color:var(--amber-d);margin-bottom:10px;display:block}
 
 /* footer */
-.lp-foot{background:var(--navy-deep);color:#8FA3B6;padding:30px 0 34px;border-top:1px solid #1B2836}
+.lp-foot{background:var(--navy-deep);color:#8FA3B6;padding:30px 0 calc(34px + env(safe-area-inset-bottom,0px));border-top:1px solid #1B2836}
 .lp-foot-in{max-width:1240px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px}
 .lp-foot h4{font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#5C7185;margin-bottom:8px;font-weight:500}
 .lp-foot .b{font-size:13.5px;color:#D3DFE9;line-height:1.55}
@@ -598,10 +598,10 @@ h3{letter-spacing:-.025em}
 .sc-split{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:16px;padding-top:13px;border-top:1px dashed var(--line)}
 
 @media(max-width:1000px){
-  .lp-hero-in{grid-template-columns:1fr;gap:14px;padding-bottom:120px;min-height:0}
+  .lp-hero-in{grid-template-columns:1fr;gap:14px;padding-bottom:30px;min-height:0}
   .lp-art{justify-content:center;order:-1}
   .lp-art img{width:min(320px,72%);transform:rotate(-5deg)}
-  .lp-spec{right:50%;transform:translateX(50%);bottom:18px;width:min(340px,calc(100% - 40px))}
+  .lp-spec{position:static;transform:none;right:auto;bottom:auto;width:100%;margin-top:8px;box-shadow:5px 5px 0 rgba(0,0,0,.38)}
   .lp-rail{grid-template-columns:1fr 1fr;gap:8px}
   .lp-proof-g{grid-template-columns:1fr}
   .lp-proof-g > div{border-right:none;border-bottom:1px solid #24364A}
@@ -613,7 +613,7 @@ h3{letter-spacing:-.025em}
   .lp-brand small{display:none}
   .lp-links{display:none}
   .lp-signin{margin-left:auto;padding:9px 13px;font-size:10.5px}
-  .lp-hero-in{padding:26px 16px 132px}
+  .lp-hero-in{padding:26px 16px 20px}
   .lp-hero h1{font-size:clamp(32px,9vw,44px);letter-spacing:-.035em}
   .lp-lede{font-size:14px;margin-top:16px}
   .lp-btns{margin-top:20px}
@@ -637,8 +637,26 @@ h3{letter-spacing:-.025em}
 
 /* landing owns its own bottom edge: the <=520px rule reserves 88px for the app's
    fixed buy bar, which is not on the page when the landing is showing */
-body:has(#loginPage:not(.hidden)){padding-bottom:0}
+body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
 @media(max-width:720px){.lp-art::after{display:none}}
+
+/* ---------- device-level mobile fixes (iOS Safari + Android) ---------- */
+/* iOS auto-zooms any focused field whose font-size is under 16px, then leaves the
+   page zoomed. 16px keeps the viewport put. */
+@media (max-width:860px), (pointer:coarse){
+  .field input,.field select,#email,#pw,.q-row input,.q-row textarea{font-size:16px}
+}
+/* WCAG 2.5.5 / iOS HIG: 44px minimum hit area for the chrome that was under it */
+@media (max-width:860px), (pointer:coarse){
+  .lp-brand{min-height:44px;display:inline-flex;align-items:center;padding:0}
+  .lp-signin{min-height:44px;display:inline-flex;align-items:center;padding:0 15px}
+  .lp-links button{min-height:44px;padding:0 12px}
+  .lp-sechead .go{min-height:44px;display:inline-flex;align-items:center}
+  #scClose,.sc-x{min-width:44px;min-height:44px}
+  .demo-row{min-height:44px}
+}
+/* dvh tracks the real visible area as Safari's bars collapse; vh is the fallback */
+.landing{min-height:100vh;min-height:100dvh}
 </style>
 </head>
 <body>

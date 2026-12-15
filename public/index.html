@@ -473,30 +473,277 @@ h3{letter-spacing:-.025em}
   .add .qty{max-width:88px}
   body{padding-bottom:88px}
 }
+
+/* ===================== LANDING — route 01 "the wall" ===================== */
+:root{--amber:#F2A600;--amber-d:#D18F00;--navy-deep:#08111C}
+.btn-y{background:var(--amber);color:#0C1C2E;font-weight:700}
+.btn-y:hover{background:var(--amber-d)}
+.landing{background:var(--paper);min-height:100vh}
+
+/* nav */
+.lp-nav{position:sticky;top:0;z-index:60;background:rgba(8,17,28,.94);border-bottom:1px solid rgba(255,255,255,.10)}
+.lp-nav-in{max-width:1240px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:10px}
+.lp-brand{font-family:'Archivo Black';font-size:20px;letter-spacing:-.01em;text-transform:uppercase;color:#fff;display:flex;align-items:baseline;gap:9px;white-space:nowrap;background:none;border:none;padding:0}
+.lp-brand em{font-style:normal;color:#4E90D0}
+.lp-brand small{font-family:'IBM Plex Mono';font-size:8.5px;letter-spacing:.2em;color:#7B93A9;text-transform:uppercase}
+.lp-links{margin-left:auto;display:flex;gap:2px;align-items:center}
+.lp-links button{background:none;border:1px solid transparent;color:#B8CBDB;font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:9px 12px}
+.lp-links button:hover{color:#fff;border-color:#2A3949}
+.lp-signin{margin-left:8px;background:transparent;border:1px solid #46586B;color:#fff;font-family:'Archivo Black';font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;padding:11px 18px}
+.lp-signin:hover{background:#fff;color:var(--ink);border-color:#fff}
+
+/* hero */
+.lp-hero{position:relative;background:var(--ink);overflow:hidden;isolation:isolate}
+.lp-hero::before{content:"";position:absolute;inset:0;z-index:0;
+  background:radial-gradient(780px 560px at 78% 36%,rgba(37,99,168,.36),transparent 62%),
+             radial-gradient(620px 460px at 2% 102%,rgba(196,71,46,.15),transparent 62%)}
+.lp-hero-in{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:44px 24px 52px;
+  display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:24px;
+  min-height:clamp(520px,70vh,690px)}
+.lp-eyebrow{font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--galv);display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.lp-eyebrow i{width:32px;height:2px;background:var(--oxide);flex:none}
+.lp-hero h1{font-size:clamp(38px,5.5vw,72px);line-height:.89;letter-spacing:-.045em;color:#fff;text-transform:uppercase;margin:0}
+.lp-lede{margin:22px 0 0;font-size:15.5px;line-height:1.62;color:#A9BCCE;max-width:44ch}
+.lp-lede b{color:#fff;font-weight:600}
+.lp-btns{display:flex;gap:10px;align-items:center;margin-top:28px;flex-wrap:wrap}
+.lp-btns .btn-y{padding:15px 24px;font-size:13.5px;display:inline-flex;align-items:center;gap:12px}
+.lp-btns .btn-y span{font-family:'IBM Plex Mono';font-weight:600}
+.lp-btns .btn-ghost{color:#fff;border:1px solid #46586B;padding:15px 20px}
+.lp-btns .btn-ghost:hover{background:rgba(255,255,255,.08);color:#fff}
+.lp-art{position:relative;display:flex;justify-content:flex-end;align-items:center;min-width:0}
+.lp-art.lp-art-x{}
+.lp-art{isolation:isolate}
+.lp-art::after{content:"";position:absolute;left:10%;right:8%;bottom:4%;height:52px;z-index:0;
+  background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,.62),rgba(0,0,0,0) 72%);filter:blur(7px)}
+.lp-art img{position:relative;z-index:1;width:min(462px,100%);height:auto;transform:rotate(-7deg);filter:drop-shadow(-26px 30px 48px rgba(0,0,0,.62))}
+.lp-art{align-items:flex-start}
+
+/* stamped tag system */
+.tagcard{background:var(--paper);border:1px solid var(--line);position:relative;box-shadow:0 1px 0 rgba(20,24,28,.06)}
+.tagcard::before{content:"";position:absolute;top:10px;right:10px;width:10px;height:10px;border-radius:50%;background:var(--plate);box-shadow:inset 0 0 0 1px var(--line)}
+.tagcard-h{display:flex;justify-content:space-between;gap:10px;font-family:'IBM Plex Mono';font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--steel);padding:9px 13px;border-bottom:1px dashed var(--line);padding-right:26px}
+.tagcard-h b{font-weight:600;color:var(--ink)}
+.tagcard-r{display:grid;grid-template-columns:1fr 1fr}
+.tagcard-r div{padding:9px 13px;border-right:1px dashed var(--line);border-bottom:1px dashed var(--line);font-family:'IBM Plex Mono';font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel)}
+.tagcard-r div:nth-child(2n){border-right:none}
+.tagcard-r div:nth-last-child(-n+2){border-bottom:none}
+.tagcard-r b{display:block;font-family:'IBM Plex Sans';font-weight:600;font-size:13.5px;letter-spacing:0;text-transform:none;color:var(--ink);margin-top:2px}
+.tagcard-r div.wide{grid-column:1 / -1;border-right:none;border-bottom:none}
+.lp-spec{position:absolute;right:24px;bottom:26px;width:340px;z-index:6;box-shadow:0 14px 34px rgba(0,0,0,.45)}
+
+/* the seam: ink -> paper, tags straddle the boundary */
+.lp-seam{position:relative;background:var(--paper);z-index:4}
+.lp-seam::before{content:"";position:absolute;left:0;right:0;top:0;bottom:46px;background:var(--ink);z-index:0}
+.lp-seam::after{content:"";position:absolute;left:0;right:0;bottom:46px;height:3px;background:var(--oxide);z-index:2}
+.lp-rail{max-width:1124px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:repeat(4,1fr);
+  gap:0;position:relative;z-index:5}
+.lp-rail .tagcard{border-right:none}
+.lp-rail .tagcard:last-child{border-right:1px solid var(--line)}
+.lp-rail .tagcard-h{font-size:9px}
+.lp-rail .tagcard-r{grid-template-columns:1fr}
+.lp-rail .tagcard-r div{border-right:none;border-bottom:1px dashed var(--line);padding:10px 13px}
+.lp-rail .tagcard-r div:last-child{border-bottom:none}
+.lp-rail .big{font-family:'Archivo Black';font-size:24px;line-height:1;color:var(--ink);letter-spacing:-.02em;margin-bottom:3px;text-transform:none}
+.lp-rail .big span{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.1em;color:var(--steel);-webkit-text-fill-color:var(--steel);color:var(--steel);margin-left:3px}
+
+/* paper half */
+.lp-main{background:var(--paper);padding:0 0 0}
+.lp-sec{max-width:1240px;margin:0 auto;padding-left:24px;padding-right:24px}
+.lp-cats{padding-top:44px}
+.lp-sechead{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px}
+.lp-sechead h2{font-size:clamp(21px,2.7vw,28px);letter-spacing:-.02em}
+.lp-sechead .rule{flex:1;height:2px;background:var(--ink);margin-bottom:8px}
+.lp-sechead .go{font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;background:none;border:1px solid var(--steel);color:var(--ink);padding:9px 13px;white-space:nowrap}
+.lp-sechead .go:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lp-catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(172px,1fr));gap:10px}
+@media(min-width:1120px){.lp-catgrid{grid-template-columns:repeat(7,1fr)}}
+.lp-cat{background:#fff;border:1px solid var(--line);padding:0;text-align:left;display:flex;flex-direction:column;cursor:pointer}
+.lp-cat:hover{border-color:var(--ink);box-shadow:5px 5px 0 rgba(12,28,46,.11)}
+.lp-cat .ph{height:100px;background:var(--plate);display:flex;align-items:center;justify-content:center;border-bottom:1px dashed var(--line);overflow:hidden}
+.lp-cat .ph img{height:86px;width:auto;max-width:86%;object-fit:contain}
+.lp-cat .ph.miss{font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.1em;color:var(--steel)}
+.lp-cat .nm{padding:9px 11px 3px;font-family:'Archivo Black';font-size:12px;text-transform:uppercase;line-height:1.15;letter-spacing:-.005em;color:var(--ink)}
+.lp-cat .ct{padding:0 11px 10px;font-family:'IBM Plex Mono';font-size:9.5px;letter-spacing:.1em;color:var(--steel);text-transform:uppercase;margin-top:auto}
+
+/* proof band */
+.lp-proof{background:var(--ink);color:#fff;margin-top:38px;padding:42px 0 46px}
+.lp-proof-h{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#7B93A9;margin-bottom:16px}
+.lp-proof-g{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #24364A}
+.lp-proof-g > div{padding:22px 20px 24px;border-right:1px solid #24364A}
+.lp-proof-g > div:last-child{border-right:none}
+.lp-proof-g h3{font-size:15px;color:#fff;margin-bottom:7px;letter-spacing:-.01em}
+.lp-proof-g p{margin:0;font-size:13px;line-height:1.6;color:#9DB0C2}
+.lp-proof-g .n{font-family:'IBM Plex Mono';font-size:9.5px;letter-spacing:.14em;color:var(--amber-d);margin-bottom:10px;display:block}
+
+/* footer */
+.lp-foot{background:var(--navy-deep);color:#8FA3B6;padding:30px 0 34px;border-top:1px solid #1B2836}
+.lp-foot-in{max-width:1240px;margin:0 auto;padding:0 24px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px}
+.lp-foot h4{font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:#5C7185;margin-bottom:8px;font-weight:500}
+.lp-foot .b{font-size:13.5px;color:#D3DFE9;line-height:1.55}
+.lp-foot a{color:#D3DFE9}
+.lp-foot .sm{font-size:11.5px;color:#6E8399;margin-top:4px}
+.lp-foot .legal{max-width:1240px;margin:22px auto 0;padding:14px 24px 0;border-top:1px solid #16222E;font-family:'IBM Plex Mono';font-size:9.5px;letter-spacing:.08em;color:#516579;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+/* sign-in modal */
+#signInModal{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:18px}
+#signInModal .scrim{position:absolute;inset:0;background:rgba(5,11,19,.8)}
+.sc-card{position:relative;z-index:2;width:100%;max-width:420px;background:var(--paper);border:2px solid var(--ink);box-shadow:0 26px 64px rgba(0,0,0,.5);max-height:92vh;overflow:auto}
+.sc-h{display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;padding:12px 15px}
+.sc-h b{font-family:'Archivo Black';font-size:14px;text-transform:uppercase;letter-spacing:.02em}
+.sc-h small{font-family:'IBM Plex Mono';font-size:8.5px;letter-spacing:.18em;color:#7B93A9;display:block;margin-top:2px}
+.sc-x{background:none;border:1px solid #46586B;color:#fff;width:28px;height:28px;font-size:14px;line-height:1;padding:0;flex:none}
+.sc-x:hover{background:rgba(255,255,255,.12)}
+.sc-body{padding:18px 18px 20px}
+.sc-body h3{font-size:19px;margin-bottom:3px}
+.sc-split{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:16px;padding-top:13px;border-top:1px dashed var(--line)}
+
+@media(max-width:1000px){
+  .lp-hero-in{grid-template-columns:1fr;gap:14px;padding-bottom:120px;min-height:0}
+  .lp-art{justify-content:center;order:-1}
+  .lp-art img{width:min(320px,72%);transform:rotate(-5deg)}
+  .lp-spec{right:50%;transform:translateX(50%);bottom:18px;width:min(340px,calc(100% - 40px))}
+  .lp-rail{grid-template-columns:1fr 1fr;gap:8px}
+  .lp-proof-g{grid-template-columns:1fr}
+  .lp-proof-g > div{border-right:none;border-bottom:1px solid #24364A}
+  .lp-proof-g > div:last-child{border-bottom:none}
+}
+@media(max-width:720px){
+  .lp-nav-in{height:56px;padding:0 14px;gap:6px}
+  .lp-brand{font-size:15px;gap:6px}
+  .lp-brand small{display:none}
+  .lp-links{display:none}
+  .lp-signin{margin-left:auto;padding:9px 13px;font-size:10.5px}
+  .lp-hero-in{padding:26px 16px 132px}
+  .lp-hero h1{font-size:clamp(32px,9vw,44px);letter-spacing:-.035em}
+  .lp-lede{font-size:14px;margin-top:16px}
+  .lp-btns{margin-top:20px}
+  .lp-btns .btn-y{padding:14px 18px;font-size:12.5px;flex:1 1 auto;justify-content:center}
+  .lp-btns .btn-ghost{flex:1 1 auto;justify-content:center;padding:14px 14px}
+  .lp-rail{gap:6px;max-width:100%}
+  .lp-seam::before{bottom:30px}
+  .lp-seam::after{bottom:30px}
+  .lp-rail .big{font-size:19px}
+  .lp-cats{padding-top:44px}
+  .lp-sec{padding-left:16px;padding-right:16px}
+  .lp-sechead{flex-wrap:wrap;gap:10px}
+  .lp-sechead .rule{display:none}
+  .lp-catgrid{grid-template-columns:1fr 1fr;gap:8px}
+  .lp-cat .ph{height:84px}
+  .lp-cat .ph img{height:70px}
+  .lp-foot-in{grid-template-columns:1fr;gap:18px;padding:0 16px}
+  .lp-foot .legal{padding:14px 16px 0;margin-top:18px}
+}
+
 </style>
 </head>
 <body>
 
-<!-- ===================== LOGIN ===================== -->
-<div id="loginPage" class="login-page">
-  <div class="login-art">
-    <div class="brand" style="font-size:clamp(27px,8.6vw,68px)">PHAT<em>RIGGING</em> <small style="font-size:8px">Client portal</small></div>
-    <h1>The gear to<br>get the<br><em>job done.</em></h1>
-    <p>Stocked in Paducah and shipped from our own dock — rated, certified, and priced to your account. Sign in to see your contract rates and live freight.</p>
-    <div class="wll-strip">
-      <div><b>1</b>Location</div>
-      <div><b>14</b>Product lines</div>
-      <div><b>4</b>Price tiers</div>
-      <div><b>2%</b>Back in rig credit</div>
+<!-- ===================== LANDING (route 01 — the wall) ===================== -->
+<div id="loginPage" class="landing">
+
+  <div class="lp-nav">
+    <div class="lp-nav-in">
+      <button class="lp-brand" id="lpHome" aria-label="Phat Rigging home">PHAT<em>RIGGING</em> <small>Client portal</small></button>
+      <div class="lp-links">
+        <button id="lpCat">Catalog</button>
+        <button id="lpRef">Reference</button>
+        <button id="lpReq">Request account</button>
+        <button id="lpAcct">Account</button>
+      </div>
+      <button class="lp-signin" id="lpSignIn">Sign in</button>
     </div>
-    <button class="btn btn-ghost" id="browseBtn" style="align-self:flex-start;color:#fff;border-color:#4A535D">Browse catalog →</button>
   </div>
-  <div class="login-form">
-    <div class="login-card">
-      <h2 style="font-size:22px">Sign in</h2>
-      <p class="muted" style="margin:4px 0 18px">Accounts are set up by your Phatrigging rep.</p>
+
+  <section class="lp-hero">
+    <div class="lp-hero-in">
+      <div>
+        <div class="lp-eyebrow"><i></i>Paducah, Kentucky &middot; ship only</div>
+        <h1>Load-rated<br>steel, on the<br>truck today.</h1>
+        <p class="lp-lede">372 SKUs across 14 lines, stocked in our own building and shipped from our own dock.
+          <b>264 of 372 ship weights are cited from the manufacturer&rsquo;s published table</b> &mdash; so your freight
+          quote is right the first time.</p>
+        <div class="lp-btns">
+          <button class="btn btn-y" id="browseBtn">Browse the catalog <span>&rarr;</span></button>
+          <a class="btn btn-ghost" href="tel:+12704433953">Call (270)&nbsp;443-3953</a>
+        </div>
+      </div>
+      <div class="lp-art">
+        <img src="images/gallery/shackles/01.png" alt="Screw pin anchor shackle, load rated" width="1021" height="832">
+      </div>
+    </div>
+    <div class="tagcard lp-spec">
+      <div class="tagcard-h"><b>Stock card</b><span>PH-00150</span></div>
+      <div class="tagcard-r">
+        <div>Part #<b>1018375</b></div>
+        <div>WLL<b>1/2 t</b></div>
+        <div>Ship weight<b>0.1 lb</b></div>
+        <div>Ships from<b>Paducah, KY</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="lp-seam">
+    <div class="lp-rail">
+      <div class="tagcard"><div class="tagcard-h"><b>Catalog</b></div>
+        <div class="tagcard-r"><div><span class="big">372</span>SKUs live</div></div></div>
+      <div class="tagcard"><div class="tagcard-h"><b>Freight accuracy</b></div>
+        <div class="tagcard-r"><div><span class="big">264<span>/372</span></span>weights cited, not guessed</div></div></div>
+      <div class="tagcard"><div class="tagcard-h"><b>Lines carried</b></div>
+        <div class="tagcard-r"><div><span class="big">14</span>product lines</div></div></div>
+      <div class="tagcard"><div class="tagcard-h"><b>Footprint</b></div>
+        <div class="tagcard-r"><div><span class="big">1</span>location &mdash; Paducah</div></div></div>
+    </div>
+  </section>
+
+  <div class="lp-main">
+    <section class="lp-sec lp-cats">
+      <div class="lp-sechead">
+        <h2>Fourteen lines, one dock</h2>
+        <div class="rule"></div>
+        <button class="go" id="lpAll">All 372 items &rarr;</button>
+      </div>
+      <div class="lp-catgrid" id="lpCats"></div>
+    </section>
+
+    <section class="lp-sec lp-proof">
+      <div class="lp-proof-h">Why the ticket is right the first time</div>
+      <div class="lp-proof-g">
+        <div><span class="n">01 / Documentation</span><h3>Mill certs, free</h3>
+          <p>Load charts and mill certificates with every order &mdash; PDF in one business day, no charge, no request form.</p></div>
+        <div><span class="n">02 / Freight</span><h3>Real weights</h3>
+          <p>Working load limits and ship weights cited per item from the manufacturer&rsquo;s table, not averaged across a category.</p></div>
+        <div><span class="n">03 / Fulfilment</span><h3>Our own dock</h3>
+          <p>Stocked at 4150 Cairo Rd and shipped by us. One location, so what the site says is in stock is in the building.</p></div>
+      </div>
+    </section>
+  </div>
+
+  <footer class="lp-foot">
+    <div class="lp-foot-in">
+      <div><h4>Phat Rigging</h4>
+        <div class="b">4150 Cairo Rd<br>Paducah, KY 42001</div>
+        <div class="sm">Ship-only &mdash; no will-call pickup</div></div>
+      <div><h4>Talk to a rigger</h4>
+        <div class="b"><a href="tel:+12704433953">(270) 443-3953</a></div>
+        <div class="sm">Fax (270) 443-8437</div></div>
+      <div><h4>Orders</h4>
+        <div class="b">Web orders ship the next business day</div>
+        <div class="sm">Accounts are set up by your rep</div></div>
+    </div>
+    <div class="legal"><span>&copy; 2026 Phat Rigging &mdash; Paducah, Kentucky</span><span>Terms governed by McCracken County, KY</span></div>
+  </footer>
+</div>
+
+<!-- ===================== SIGN-IN MODAL ===================== -->
+<div id="signInModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="scTitle">
+  <div class="scrim" id="scScrim"></div>
+  <div class="sc-card">
+    <div class="sc-h"><div><b id="scTitle">Sign in</b><small>Client portal</small></div><button class="sc-x" id="scClose" aria-label="Close">&times;</button></div>
+    <div class="sc-body">
+      <h3>Contract pricing</h3>
+      <p class="muted" style="margin:2px 0 16px">Accounts are set up by your Phatrigging rep.</p>
       <div class="field"><label for="email">Work email</label><input id="email" type="email" autocomplete="username" placeholder="you@company.com"></div>
-      <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="••••••••"></div>
+      <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"></div>
       <button class="btn btn-y wide" id="signIn">Sign in</button>
       <div id="loginErr" class="err hidden">That email and password don't match an account. Try a demo account below.</div>
       <div class="demo-list">
@@ -504,7 +751,10 @@ h3{letter-spacing:-.025em}
         <h4>Demo accounts — tap to load</h4>
         <div id="demoRows"></div>
         <p class="note" style="margin-top:10px">Password for all demo accounts: <b>demo</b></p>
-        <p class="note" style="margin-top:10px">No account yet? <a href="#" id="loginRequest">Request one</a>.</p>
+        <div class="sc-split">
+          <span class="note">No account yet?</span>
+          <a href="#" id="loginRequest" class="note" style="color:var(--oxide)">Request one &rarr;</a>
+        </div>
       </div>
     </div>
   </div>
@@ -516,23 +766,23 @@ h3{letter-spacing:-.025em}
     <div class="topbar-in">
       <div class="brand">PHAT<em>RIGGING</em> <small>Catalog</small></div>
       <nav class="nav">
-        <button id="pubSignIn" class="on">Sign in for pricing</button>
+        <button id="pubHome">&larr; Home</button><button id="pubSignIn" class="on">Sign in for pricing</button>
       </nav>
     </div>
   </div>
   <div class="wrap">
     <div class="tag" style="padding:20px;margin-bottom:20px">
       <h2 style="font-size:26px">The gear to get the job done</h2>
-      <p class="muted" style="max-width:62ch;margin:6px 0 0">In stock across five locations. Full specs, working load limits, sizes, and shipping weights on every SKU.
+      <p class="muted" style="max-width:62ch;margin:6px 0 0">Stocked in Paducah and shipped from our own dock. Full specs, working load limits, sizes, and shipping weights on every SKU.
       Pricing is account-specific — sign in to see your contract rates, or request an account and a rep will set one up.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-        <button class="btn btn-y" id="pubSignIn2">Sign in for pricing</button>
+        <button class="btn" id="pubSignIn2">Sign in for pricing</button>
         <button class="btn btn-ghost" id="pubRequest">Request an account</button>
       </div>
       <div class="stamp" style="margin-top:16px">
         <span>SKUS <b id="pubCount">0</b></span>
-        <span>LINES <b>9</b></span>
-        <span>IN STOCK AT <b>5 LOCATIONS</b></span>
+        <span>LINES <b>14</b></span>
+        <span>SHIPS FROM <b>PADUCAH, KY</b></span>
       </div>
     </div>
 
@@ -1782,5 +2032,81 @@ document.addEventListener('DOMContentLoaded', function(){
 });
 </script>
 
+<script>
+
+/* =======================  LANDING / MODAL WIRING  ======================= */
+(function(){
+  const $ = id => document.getElementById(id);
+
+  function openSignIn(e){
+    if(e) e.preventDefault();
+    $('signInModal').classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    renderDemoRows();
+    setTimeout(()=>{ const el = $('email'); if(el) el.focus(); }, 40);
+  }
+  function closeSignIn(){
+    $('signInModal').classList.add('hidden');
+    document.body.style.overflow = '';
+    const err = $('loginErr'); if(err) err.classList.add('hidden');
+  }
+  window.openSignIn = openSignIn; window.closeSignIn = closeSignIn;
+
+  /* every existing "sign in" entry point now opens the modal */
+  const wire = (id, fn) => { const el = $(id); if(el) el.onclick = fn; };
+  wire('lpSignIn', openSignIn);
+  wire('scClose', closeSignIn);
+  wire('scScrim', closeSignIn);
+  wire('pubSignIn', openSignIn);
+  wire('pubSignIn2', openSignIn);
+  wire('lpHome', showPublic === undefined ? null : () => { $('publicPage').classList.add('hidden'); $('loginPage').classList.remove('hidden'); window.scrollTo(0,0); });
+  const reqSignIn = $('reqSignIn'); if(reqSignIn) reqSignIn.onclick = openSignIn;
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSignIn(); });
+
+  /* sign-in success / sign-out close the overlay */
+  const _signIn = signIn;
+  signIn = function(){
+    _signIn();
+    if(!$('app').classList.contains('hidden')) closeSignIn();
+  };
+  $('signIn').onclick = signIn;
+  $('pw').addEventListener('keydown', e => { if(e.key === 'Enter') signIn(); });
+  const _signOut = $('signOut').onclick;
+  $('signOut').onclick = () => { _signOut(); openSignIn(); };
+
+  /* category tiles */
+  const slug = s => s.toLowerCase().replace(/&/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const CATKEY = ['cat','category','cat_name','line'].find(k => ITEMS[0] && ITEMS[0][k] !== undefined) || 'cat';
+  const counts = {};
+  ITEMS.forEach(i => { const c = i[CATKEY]; counts[c] = (counts[c]||0)+1; });
+  const cats = Object.keys(counts).sort((a,b) => counts[b]-counts[a] || a.localeCompare(b));
+  const grid = $('lpCats');
+  if(grid){
+    grid.innerHTML = cats.map(c => {
+      const s = slug(c);
+      return '<button class="lp-cat" data-cat="'+c+'">'
+        + '<span class="ph"><img src="images/gallery/'+s+'/01.png" alt="" loading="lazy" '
+        + 'onerror="this.parentNode.classList.add(\'miss\');this.remove();"></span>'
+        + '<span class="nm">'+c+'</span>'
+        + '<span class="ct">'+counts[c]+' items &rarr;</span></button>';
+    }).join('');
+    grid.querySelectorAll('.lp-cat').forEach(b => b.onclick = () => {
+      pubFilter = b.dataset.cat;
+      if(typeof itemSel !== 'undefined') for(const k in itemSel) delete itemSel[k];
+      showPublic();
+    });
+  }
+  const sel = (id, filter) => { const el = $(id); if(el) el.onclick = () => { pubFilter = filter; showPublic(); }; };
+  sel('lpCat', 'All'); sel('lpAll', 'All');
+  sel('lpAcct', 'All');
+  const ref = $('lpRef'); if(ref) ref.onclick = () => { pubFilter = 'All'; showPublic(); };
+  const req = $('lpReq'); if(req) req.onclick = () => showRequest();
+  const pubHome = $('pubHome');
+  if(pubHome) pubHome.onclick = () => { $('publicPage').classList.add('hidden'); $('loginPage').classList.remove('hidden'); window.scrollTo(0,0); };
+
+  /* landing nav must be opaque-on-scroll only if hero is short — keep static */
+})();
+
+</script>
 </body>
 </html>

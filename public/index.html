@@ -634,6 +634,11 @@ h3{letter-spacing:-.025em}
   .lp-foot .legal{padding:14px 16px 0;margin-top:18px}
 }
 
+
+/* landing owns its own bottom edge: the <=520px rule reserves 88px for the app's
+   fixed buy bar, which is not on the page when the landing is showing */
+body:has(#loginPage:not(.hidden)){padding-bottom:0}
+@media(max-width:720px){.lp-art::after{display:none}}
 </style>
 </head>
 <body>

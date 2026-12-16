@@ -104,7 +104,7 @@ async function main() {
   ok(/nothing stocked|Nothing stocked/i.test(emptyGroupResult.html), 'empty group should render a graceful empty state');
 
   // ---------- PUBLIC CATALOG: walk every category + subgroup, check for pricing leaks / bad renders ----------
-  await page.click('#browseBtn');
+  await page.waitForSelector('[data-pcat]');
   await page.waitForTimeout(150);
 
   const pubCats = [...new Set(await page.$$eval('[data-pcat]', els => els.map(e => e.dataset.pcat)))]

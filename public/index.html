@@ -816,7 +816,7 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
 <body>
 
 <!-- ===================== LANDING (route 01 — the wall) ===================== -->
-<div id="loginPage" class="landing">
+<div id="loginPage" class="landing hidden">
 
   <div class="lp-nav">
     <div class="lp-nav-in">
@@ -908,7 +908,8 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
         <div class="sm">Ship-only &mdash; no will-call pickup</div></div>
       <div><h4>Talk to a rigger</h4>
         <div class="b"><a href="tel:+12704433953">(270) 443-3953</a></div>
-        <div class="sm">Fax (270) 443-8437</div></div>
+        <div class="sm">Fax (270) 443-8437</div>
+        <div class="sm">Mon&ndash;Fri &middot; 7:00 am&ndash;5:00 pm CT</div></div>
       <div><h4>Orders</h4>
         <div class="b">Web orders ship the next business day</div>
         <div class="sm">Accounts are set up by your rep</div></div>
@@ -926,7 +927,7 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
 </div>
 
 <!-- ===================== PUBLIC CATALOG ===================== -->
-<div id="publicPage" class="hidden">
+<div id="publicPage">
   <div class="topbar">
     <div class="topbar-in">
       <div class="brand">PHAT<em>RIGGING</em> <small>Catalog</small></div>
@@ -971,7 +972,8 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
         </div>
         <div class="ft-col">
           <div class="ft-lbl">Order by phone</div>
-          <div class="ft-sub">Call during business hours and we&rsquo;ll pull the order for you.</div>
+          <div class="ft-big" style="font-size:15px">Mon&ndash;Fri &middot; 7:00 am&ndash;5:00 pm CT</div>
+          <div class="ft-sub" style="margin-top:6px">Call and we&rsquo;ll pull the order for you.</div>
           <div class="ft-sub" style="margin-top:6px">Web orders ship the next business day.</div>
         </div>
         <div class="ft-col">
@@ -1971,7 +1973,7 @@ function accountHTML(u){
     <div class="panel">
       <h3 style="font-size:15px;margin-bottom:10px">Tier schedule</h3>
       <table>
-        <thead><tr><th>Tier</th><th>12-mo spend</th><th>Product</th><th>Freight</th><th class="r">Rig credit</th></tr></thead>
+        <thead><tr><th>Tier</th><th>12-mo spend</th><th>Product discount</th><th>Freight</th><th class="r">Rig credit</th></tr></thead>
         <tbody>${TIERS.map(x => `<tr style="${x.name===t.name?'background:#E7EEF5':''}">
           <td><b>${x.name}</b>${x.name===t.name?' <span class="sku">← you</span>':''}</td>
           <td class="mono">${x.min===0?'Any':money(x.min)+'+'}</td>
@@ -2343,13 +2345,28 @@ document.addEventListener('DOMContentLoaded', function(){
      an owner opens on something they can click instead of a password prompt. */
   if(/[?&]review=1(&|$)/.test(location.search)){
     setTimeout(function(){
-      openSignIn();
-      const sf = document.querySelector('.split-form');
-      if(!mq.matches && sf) sf.scrollIntoView({block:'center'});
       const dl = document.querySelector('.demo-list');
       if(dl) dl.style.outline = '3px solid var(--amber)';
-    }, 320);
+      if(document.getElementById('reviewBar')) return;
+      const bar = document.createElement('div');
+      bar.id = 'reviewBar';
+      bar.style.cssText = 'position:fixed;left:12px;right:12px;bottom:12px;z-index:9998;'
+        + 'background:var(--ink);color:#E9EFF4;border:1px solid var(--steel);border-radius:10px;'
+        + 'padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;'
+        + 'box-shadow:0 8px 24px rgba(8,17,28,.35);font:500 13px/1.4 "IBM Plex Sans",system-ui,sans-serif';
+      bar.innerHTML = '<span style="flex:1 1 220px"><b>Owner preview</b> &mdash; three sample accounts are loaded.</span>'
+        + '<button id="reviewBarOpen" style="background:var(--amber);color:#0C1C2E;border:0;border-radius:7px;'
+        + 'padding:9px 13px;font-weight:700;cursor:pointer">Preview accounts</button>'
+        + '<button id="reviewBarX" aria-label="Dismiss" style="background:transparent;color:#A9BCCE;border:0;'
+        + 'font-size:20px;line-height:1;cursor:pointer;padding:0 4px">&times;</button>';
+      document.body.appendChild(bar);
+      bar.querySelector('#reviewBarOpen').onclick = function(){ openSignIn(); };
+      bar.querySelector('#reviewBarX').onclick = function(){ bar.remove(); };
+    }, 400);
   }
+
+  /* the catalog is the front door now, so it has to render on first paint */
+  if(!$('publicPage').classList.contains('hidden')) pubRender();
 
   /* size picker: native select (OS wheel on phones, handles 45-char labels)
      plus a live filter for the big categories */

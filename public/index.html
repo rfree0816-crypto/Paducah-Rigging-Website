@@ -711,6 +711,19 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
 /* modal form inherits the same look */
 .sc-body #signInForm .field:first-child{margin-top:2px}
 
+
+/* ---------- amber made visible: it was 0.74% of the viewport on two small buttons ---------- */
+.split-form{border-left:5px solid var(--amber)}
+.lp-btns .btn-y{padding:18px 30px;font-size:14.5px;letter-spacing:.03em;
+  box-shadow:5px 5px 0 rgba(0,0,0,.55);min-width:300px}
+.lp-btns .btn-y:hover{background:var(--amber-d);box-shadow:3px 3px 0 rgba(0,0,0,.55)}
+#signIn{padding:15px 18px;font-size:14px;letter-spacing:.03em;box-shadow:4px 4px 0 rgba(10,13,16,.22)}
+.split-art .lp-eyebrow i{background:var(--amber);width:38px;height:3px}
+.statgrid div:last-child b{color:var(--amber)}
+@media(max-width:980px){
+  .split-form{border-left:none}
+  .lp-btns .btn-y{min-width:0;padding:16px 24px}
+}
 </style>
 </head>
 <body>

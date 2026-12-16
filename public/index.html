@@ -811,6 +811,10 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
 .two > div, .two > .panel{min-width:0}
 .panel{min-width:0}
 .tscroll{max-width:100%;min-width:0}
+/* the catalog hero panel is light, so the ghost button needs dark ink here —
+   white-on-paper made "Request an account" unreadable */
+.tag .btn.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--steel);font-weight:600}
+.tag .btn.btn-ghost:hover{background:var(--plate);border-color:var(--ink)}
 </style>
 </head>
 <body>

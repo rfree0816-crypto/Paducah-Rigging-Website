@@ -782,6 +782,13 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
 .specs th,.specs td{white-space:nowrap}
 .specs td:last-child{padding-left:16px}
 .specs td.r + td.r{padding-left:14px}
+
+.specs-hint{display:none;margin:0;padding:0 14px 10px;font-family:'IBM Plex Mono';font-size:9.5px;
+  letter-spacing:.09em;text-transform:uppercase;color:#96A5B2}
+@media(max-width:760px){
+  .specs-hint{display:block}
+  .specs .panel{padding-bottom:86px}   /* clears the fixed buy bar */
+}
 </style>
 </head>
 <body>
@@ -1547,6 +1554,7 @@ function selectorHTML(cat, u){
 
   <details class="specs" style="margin-top:14px">
     <summary>Compare all ${list.length} ${cat.toLowerCase()} — capacity, part #, price</summary>
+    <p class="specs-hint">Swipe the table sideways for every column.</p>
     <div class="panel" style="margin-top:0;border-top:none">
     <table>
       <thead><tr><th>Item</th><th>Part #</th><th>Unique part #</th>${hasWLL?'<th class="r">Vert / Choker / Basket</th>':''}${hasCAP?'<th class="r">Rated capacity</th>':''}${u?'<th class="r">Price</th><th></th>':''}</tr></thead>

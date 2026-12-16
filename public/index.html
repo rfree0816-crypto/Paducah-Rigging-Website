@@ -729,6 +729,24 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
 .stk-lg{font-size:11px;padding:4px 10px;letter-spacing:.09em}
 .stock-note{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.08em;color:#8A97A3;margin-top:6px}
 .stk-low{box-shadow:0 0 0 2px rgba(196,71,46,.14)}
+
+/* ---------- mobile: put product back in the first screen ---------- */
+@media(max-width:760px){
+  .acct{grid-template-columns:1fr;gap:8px;margin-bottom:10px}
+  .acct-main{padding:11px 12px 10px}
+  .acct-main h2{font-size:18px}
+  .acct-main .co{font-size:10px}
+  .tierbadge{font-size:11.5px;padding:4px 9px;margin:5px 0 0}
+  .acct-main .bar,.acct-main .stamp,.acct-main .muted{display:none}   /* tier detail lives in Account */
+  .acct .rewards{display:none}
+  /* one scrollable row of lines instead of a 3-row wrap */
+  .filters{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;padding-bottom:5px;margin-bottom:10px}
+  .filters::-webkit-scrollbar{display:none}
+  .chip{flex:none}
+  .subtab{flex:none}
+  .brag{white-space:normal;line-height:1.5}
+}
 </style>
 </head>
 <body>
@@ -898,7 +916,7 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
           <div class="ft-sub" style="margin-top:6px">Custom slings &amp; assemblies made to order.</div>
         </div>
       </div>
-      <div class="distro-footer-fine">Phatrigging stocks genuine product from each line above — ask your rep for mill certs or load-chart documentation on any part number.</div>
+      <div class="distro-footer-fine">Phatrigging stocks genuine product from each line above — mill certs and load charts are included free with every order &mdash; PDF within one business day.</div>
     </div>
   </div>
 </div>
@@ -1482,7 +1500,7 @@ function selectorHTML(cat, u){
         <div class="add" style="margin-top:12px">
           <input type="number" min="1" value="${qtyBuf[k]||1}" class="qty" data-sku="${p.upn}"
                  aria-label="${isFt?'Feet':'Quantity'}" placeholder="${isFt?'ft':'qty'}">
-          <div style="flex:1;min-width:0">${stockHTML(p.sku, 'lg')}<button class="btn btn-y addbtn" data-sku="${p.upn}" style="width:100%;margin-top:6px">Add ${isFt?'feet':'to cart'}</button></div>
+          <div style="flex:1;min-width:0">${buyStockHTML(p.sku)}<button class="btn btn-y addbtn" data-sku="${p.upn}" style="width:100%;margin-top:6px">Add ${isFt?'feet':'to cart'}</button></div>
         </div>
         ${isFt?`<p class="note" style="margin-top:8px">Straight cut only — enter length in feet.</p>`:''}`
       : `<div class="locked" style="margin-top:14px">${LOCK}<b>Sign in for pricing</b></div>
@@ -2026,6 +2044,13 @@ function stockHTML(sku, size){
 /* On the order screen, repeating "call for stock" on every line reads as broken.
    When a count is unknown we say nothing alarming; when it IS known we show it,
    and we flag an oversell before the buyer reaches Place order. */
+/* Next to a buy button, "call for stock" fights the button. Real count if we have
+   one; otherwise a calm statement instead of an instruction to stop. */
+function buyStockHTML(sku){
+  const n = STOCK[sku];
+  if(n === undefined || n === null) return '<span class="stk stk-ask stk-lg">availability confirmed at ship</span>';
+  return stockHTML(sku, 'lg');
+}
 function cartStockHTML(sku, qty){
   const n = STOCK[sku];
   if(n === undefined || n === null) return '<div class="stock-note">Availability confirmed at ship</div>';
@@ -2062,7 +2087,7 @@ document.addEventListener('DOMContentLoaded', function(){
   const w = document.querySelector('.wrap');
   if(w && !document.querySelector('.brag')){
     w.insertAdjacentHTML('beforebegin',
-      '<div class="brag">No will-call &middot; <b>every order ships</b> &middot; mill certs on request &middot; 4150 Cairo Rd, Paducah KY</div>');
+      '<div class="brag">Ship-only &mdash; no will-call pickup &middot; <b>free mill certs with every order</b> &middot; 4150 Cairo Rd, Paducah KY</div>');
   }
 });
 

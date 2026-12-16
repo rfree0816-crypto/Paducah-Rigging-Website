@@ -748,33 +748,27 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
   .brag{white-space:normal;line-height:1.5}
 }
 
-/* ---------- size picker: two lines per chip, two rows at a time ---------- */
+/* ---------- size picker: native select, real labels ---------- */
 .picklbl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:7px}
 .picklbl span:first-child{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--steel)}
 .picklbl span:last-child{font-family:'IBM Plex Mono';font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:#96A5B2;white-space:nowrap}
-.sizepick{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:5px;
-  max-height:214px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px;margin:-2px}
-.sizechip{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;
-  min-height:46px;padding:7px 9px;background:#fff;border:1px solid var(--line);text-align:left;cursor:pointer}
-.sizechip:hover{border-color:var(--steel);background:var(--paper)}
-.sizechip .sz{font-family:'IBM Plex Sans';font-weight:600;font-size:13.5px;line-height:1.05;
-  letter-spacing:-.012em;color:var(--ink);white-space:nowrap}
-.sizechip .vr{font-family:'IBM Plex Mono';font-size:7.5px;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--steel);line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sizechip.on{background:var(--ink);border-color:var(--ink)}
-.sizechip.on .sz{color:#fff}
-.sizechip.on .vr{color:#8FA8BD}
-@media(max-width:760px){
-  /* exactly two rows visible on a phone; scroll for the rest */
-  .sizepick{max-height:99px;grid-template-columns:repeat(auto-fill,minmax(82px,1fr))}
-  .sizechip{min-height:46px;padding:6px 8px}
-  .sizechip .sz{font-size:13px}
-}
+.sizesel-lg{font-size:15px;padding:12px 34px 12px 12px;font-weight:600;
+  background:#fff url("data:image/svg+xml;charset=UTF-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%233E5872' d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center;
+  -webkit-appearance:none;appearance:none}
+.sizesel-lg:hover{border-color:var(--steel)}
+.sizefilter{width:100%;padding:9px 11px;border:1px solid var(--line);background:var(--paper);
+  font-family:'IBM Plex Mono';font-size:12px;margin-bottom:6px}
+.sizefilter:focus{outline:2px solid var(--safety);outline-offset:1px;background:#fff}
 
-.sizepick{position:relative}
-.pickwrap{position:relative}
-.pickwrap::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;pointer-events:none;
-  background:linear-gradient(180deg,rgba(247,249,251,0),rgba(247,249,251,.95))}
+/* ---------- collapsed comparison (was a second full spec grid) ---------- */
+.specs{border:1px solid var(--line);background:var(--paper)}
+.specs>summary{cursor:pointer;padding:12px 14px;font-family:'IBM Plex Mono';font-size:10px;
+  letter-spacing:.13em;text-transform:uppercase;color:var(--steel);list-style:none;display:flex;align-items:center;gap:9px}
+.specs>summary::-webkit-details-marker{display:none}
+.specs>summary::before{content:"+";font-family:'Archivo Black';font-size:13px;color:var(--oxide);width:11px}
+.specs[open]>summary::before{content:"\2212"}
+.specs>summary:hover{color:var(--ink);background:#fff}
+.specs .panel{border:none;background:#fff}
 </style>
 </head>
 <body>
@@ -1496,11 +1490,13 @@ function selectorHTML(cat, u){
           ${groups.map(g => `<button class="subtab ${g===grp?'on':''}" data-grp="${g}" data-gcat="${cat}">${g}</button>`).join('')}
         </div>` : ''}
         <div class="field" style="margin-bottom:0">
-          <div class="picklbl"><span>${cat}${grp?' — '+grp:''}</span><span>${list.length} options${list.length > 12 ? ' &middot; scroll' : ''}</span></div>
-          <div class="pickwrap"><div class="sizepick" role="listbox" aria-label="Choose a size">
-            ${list.map(i => { const pr = splitSize(i.name);
-              return `<button type="button" class="sizechip ${i.upn===p.upn?'on':''}" data-upn="${i.upn}" data-key="${k}" role="option" aria-selected="${i.upn===p.upn}"><span class="sz">${pr.size}</span>${pr.variant?`<span class="vr">${pr.variant}</span>`:''}</button>`; }).join('')}
-          </div></div>
+          <div class="picklbl"><span>${cat}${grp?' — '+grp:''}</span><span>${list.length} options</span></div>
+          ${list.length > 20 ? `<input class="sizefilter" id="sizefilter" type="search" autocomplete="off"
+              placeholder="Type to narrow ${list.length} options…" aria-label="Filter options">` : ''}
+          <select class="sizesel sizesel-lg" id="itemsel" data-key="${k}" aria-label="${cat}${grp?' '+grp:''} size">
+            ${list.map(i => `<option value="${i.upn}" ${i.upn===p.upn?'selected':''}>${i.name}</option>`).join('')}
+          </select>
+          <p class="note" style="margin:7px 0 0">${p.name}${p.part?' · part '+p.part:''}</p>
         </div>
       </div>
     </div>
@@ -1537,7 +1533,9 @@ function selectorHTML(cat, u){
     </div>
   </div>
 
-  <div class="panel" style="margin-top:14px">
+  <details class="specs" style="margin-top:14px">
+    <summary>Compare all ${list.length} ${cat.toLowerCase()} — capacity, part #, price</summary>
+    <div class="panel" style="margin-top:0;border-top:none">
     <table>
       <thead><tr><th>Item</th><th>Part #</th><th>Unique part #</th>${hasWLL?'<th class="r">Vert / Choker / Basket</th>':''}${hasCAP?'<th class="r">Rated capacity</th>':''}${u?'<th class="r">Price</th><th></th>':''}</tr></thead>
       <tbody>
@@ -1553,6 +1551,7 @@ function selectorHTML(cat, u){
       </tbody>
     </table>
   </div>
+  </details>
   ${p && p.ply ? slingChartHTML(p.ply, p.width) : ''}`;
 }
 
@@ -2278,14 +2277,32 @@ document.addEventListener('DOMContentLoaded', function(){
   const ph = $('pubHome'); if(ph) ph.onclick = backHome;
   const reqSignIn = $('reqSignIn'); if(reqSignIn) reqSignIn.onclick = openSignIn;
 
-  /* size chips: one delegated listener, so it works for the public catalog and
-     the signed-in catalog without touching either render path */
-  document.addEventListener('click', function(e){
-    const chip = e.target.closest && e.target.closest('.sizechip');
-    if(!chip) return;
-    e.preventDefault();
-    itemSel[chip.dataset.key] = chip.dataset.upn;
-    if(typeof session !== 'undefined' && session) render(); else pubRender();
+  /* size picker: native select (OS wheel on phones, handles 45-char labels)
+     plus a live filter for the big categories */
+  const reRender = () => { if(typeof session !== 'undefined' && session) render(); else pubRender(); };
+  document.addEventListener('change', function(e){
+    const s = e.target;
+    if(!s || s.id !== 'itemsel') return;
+    itemSel[s.dataset.key] = s.value;
+    reRender();
+  });
+  document.addEventListener('input', function(e){
+    const f = e.target;
+    if(!f || f.id !== 'sizefilter') return;
+    const sel = document.getElementById('itemsel');
+    if(!sel) return;
+    const q = f.value.trim().toLowerCase();
+    let firstVisible = null;
+    [...sel.options].forEach(o => {
+      const hit = !q || o.text.toLowerCase().includes(q);
+      o.hidden = !hit;
+      o.disabled = !hit;
+      if(hit && !firstVisible) firstVisible = o;
+    });
+    if(firstVisible && !firstVisible.selected){
+      const cur = sel.selectedOptions[0];
+      if(!cur || cur.hidden){ sel.value = firstVisible.value; itemSel[sel.dataset.key] = firstVisible.value; }
+    }
   });
 })();</script>
 </body>

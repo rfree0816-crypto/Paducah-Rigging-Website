@@ -816,7 +816,7 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
    Reads like the cover sheet of a rigging catalogue: a dark masthead with the
    house line, and a paper stock tag carrying the facts a buyer checks first.
    Amber stays on the one action (browse); the tag is the signature. */
-.hero{background:var(--ink);color:#EAF1F7;border-bottom:3px solid var(--amber-deep,var(--amber))}
+.hero{background:var(--ink);color:#EAF1F7;border-bottom:3px solid var(--amber);padding:0}
 .hero-in{max-width:1140px;margin:0 auto;padding:40px 16px 38px;display:grid;
   grid-template-columns:1.3fr .7fr;gap:38px;align-items:start}
 .hero-eyebrow{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.2em;text-transform:uppercase;
@@ -874,10 +874,11 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
   /* the tag becomes a compact two-column plate instead of six stacked rows */
   .spectag{display:grid;grid-template-columns:1fr 1fr}
   .spectag-h{grid-column:1/-1;padding:9px 30px 8px 12px}
-  .srow{padding:7px 12px;font-size:9.5px;border-bottom:1px dotted var(--line)}
+  .srow{padding:6px 11px;font-size:9px;letter-spacing:.05em;border-bottom:1px dotted var(--line)}
   .srow:nth-child(even){border-right:0}
   .srow:nth-child(odd){border-right:1px dotted var(--line)}
   .srow b{font-size:12.5px}
+  .srow:nth-child(4),.srow:nth-child(6){display:none}   /* Locations / Will-call: implied by "ship only" */
   .spectag-f{grid-column:1/-1;padding:8px 12px;font-size:9px}
   .barcode{grid-column:1/-1;height:12px}
   .home-cats{grid-template-columns:1fr 1fr;gap:8px}

@@ -811,6 +811,68 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
 .two > div, .two > .panel{min-width:0}
 .panel{min-width:0}
 .tscroll{max-width:100%;min-width:0}
+
+/* ===================== HOME (the page you land on) =====================
+   Reads like the cover sheet of a rigging catalogue: a dark masthead with the
+   house line, and a paper stock tag carrying the facts a buyer checks first.
+   Amber stays on the one action (browse); the tag is the signature. */
+.hero{background:var(--ink);color:#EAF1F7;border-bottom:3px solid var(--amber-deep,var(--amber))}
+.hero-in{max-width:1140px;margin:0 auto;padding:40px 16px 38px;display:grid;
+  grid-template-columns:1.3fr .7fr;gap:38px;align-items:start}
+.hero-eyebrow{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--galv);display:flex;align-items:center;gap:9px}
+.hero-eyebrow i{width:24px;height:2px;background:var(--amber);display:block;flex:0 0 auto}
+.hero h1{font-family:'Archivo Black';font-size:clamp(32px,4.6vw,56px);line-height:.93;letter-spacing:-.022em;
+  margin:13px 0 0;color:#fff;text-transform:uppercase}
+.hero h1 span{color:var(--galv)}
+.hero-lede{max-width:48ch;margin:15px 0 0;color:#B9CBDB;font-size:15px;line-height:1.58}
+.hero-btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:21px}
+.hero-btns .btn{padding:12px 16px;font-size:12.5px}
+.btn-out{background:transparent;color:#fff;border:1.5px solid #47607A;font-weight:600}
+.btn-out:hover{background:rgba(255,255,255,.09);border-color:var(--galv);color:#fff}
+
+/* the stock tag */
+.spectag{background:var(--paper);color:var(--ink);border:1px solid #29405633;border-radius:3px;
+  position:relative;box-shadow:0 12px 30px rgba(0,0,0,.34);overflow:hidden}
+.spectag::before{content:"";position:absolute;top:12px;right:12px;width:10px;height:10px;border-radius:50%;
+  background:var(--plate);box-shadow:inset 0 0 0 1px var(--line)}
+.spectag-h{display:flex;justify-content:space-between;gap:8px;padding:11px 14px 9px;
+  border-bottom:1px solid var(--line);font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.19em;
+  text-transform:uppercase;color:var(--steel)}
+.srow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 14px;
+  border-bottom:1px dotted var(--line);font-family:'IBM Plex Mono';font-size:10.5px;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--steel)}
+.srow b{font-family:'Archivo Black';font-size:14px;letter-spacing:-.01em;color:var(--ink);text-transform:none}
+.spectag-f{display:flex;justify-content:space-between;gap:8px;padding:9px 14px;
+  font-family:'IBM Plex Mono';font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;color:var(--steel)}
+.barcode{height:15px;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 14px);opacity:.82}
+
+/* line index */
+.home-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:9px}
+@media(min-width:1040px){.home-cats{grid-template-columns:repeat(7,1fr)}}
+.home-cats .lp-cat{border-radius:2px}
+.gh-count{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--steel);white-space:nowrap}
+
+/* proof strip */
+.home-proof{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid var(--line);
+  border-radius:3px;margin:2px 0 0}
+.hp{padding:15px 17px;border-right:1px solid var(--line)}
+.hp:last-child{border-right:0}
+.hp .n{font-family:'IBM Plex Mono';font-size:9px;letter-spacing:.17em;text-transform:uppercase;color:var(--steel)}
+.hp h4{font-family:'Archivo Black';font-size:13.5px;text-transform:uppercase;letter-spacing:-.005em;
+  margin:5px 0 5px;color:var(--ink)}
+.hp p{margin:0;font-size:12.5px;line-height:1.52;color:var(--steel)}
+
+@media(max-width:860px){
+  .hero-in{grid-template-columns:1fr;gap:24px;padding:28px 16px 26px}
+  .hero h1{font-size:clamp(30px,8.6vw,40px)}
+  .hero-lede{font-size:14px}
+  .hero-btns .btn{flex:1 1 46%;justify-content:center;padding:13px 12px}
+  .home-cats{grid-template-columns:1fr 1fr;gap:8px}
+  .home-proof{grid-template-columns:1fr}
+  .hp{border-right:0;border-bottom:1px solid var(--line)}
+  .hp:last-child{border-bottom:0}
+}
 /* the catalog hero panel is light, so the ghost button needs dark ink here —
    white-on-paper made "Request an account" unreadable */
 .tag .btn.btn-ghost{background:#fff;color:var(--ink);border:1.5px solid var(--steel);font-weight:600}
@@ -936,26 +998,62 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
     <div class="topbar-in">
       <div class="brand">PHAT<em>RIGGING</em> <small>Catalog</small></div>
       <nav class="nav">
-        <button id="pubHome">&larr; Home</button><button id="pubSignIn" class="on">Sign in for pricing</button>
+        <button id="pubSignIn" class="on">Sign in for pricing</button>
       </nav>
     </div>
   </div>
   <div class="wrap">
-    <div class="tag" style="padding:20px;margin-bottom:20px">
-      <h2 style="font-size:26px">The gear to get the job done</h2>
-      <p class="muted" style="max-width:62ch;margin:6px 0 0">Stocked in Paducah and shipped from our own shop. Full specs, working load limits, sizes, and shipping weights on every SKU.
-      Pricing is account-specific — sign in to see your contract rates, or request an account and a rep will set one up.</p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
-        <button class="btn" id="pubSignIn2">Sign in for pricing</button>
-        <button class="btn btn-ghost" id="pubRequest">Request an account</button>
+  </div>
+
+  <section class="hero">
+    <div class="hero-in">
+      <div>
+        <div class="hero-eyebrow"><i></i>Paducah, Kentucky &middot; ship only</div>
+        <h1>The gear to<br>get the<br><span>job done.</span></h1>
+        <p class="hero-lede">Rigging hardware stocked in Paducah and shipped from our own shop. Working load
+          limits, sizes, and ship weights on every SKU &mdash; your contract pricing once you sign in.</p>
+        <div class="hero-btns">
+          <button class="btn btn-y" id="browseAll">Shop all 372 items <span>&rarr;</span></button>
+          <button class="btn btn-out" id="pubSignIn2">Sign in for pricing</button>
+          <button class="btn btn-out" id="pubRequest">Request an account</button>
+        </div>
       </div>
-      <div class="stamp" style="margin-top:16px">
-        <span>SKUS <b id="pubCount">0</b></span>
-        <span>LINES <b>14</b></span>
-        <span>SHIPS FROM <b>PADUCAH, KY</b></span>
-      </div>
+      <aside class="spectag">
+        <div class="spectag-h"><span>Stock &amp; service</span><span>PHT&ndash;01</span></div>
+        <div class="srow"><span>Product lines</span><b>14</b></div>
+        <div class="srow"><span>Catalogue</span><b id="pubCount">0</b></div>
+        <div class="srow"><span>Locations</span><b>1</b></div>
+        <div class="srow"><span>Mill certs</span><b>Free</b></div>
+        <div class="srow"><span>Will-call</span><b>None</b></div>
+        <div class="srow"><span>Shop hours</span><b>7&ndash;5 Mo&ndash;Fri</b></div>
+        <div class="spectag-f"><span>4150 Cairo Rd</span><span>Paducah KY</span></div>
+        <div class="barcode"></div>
+      </aside>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="sechead">
+      <h3>Fourteen lines, one shop</h3>
+      <div class="rule"></div>
+      <button class="go" id="allItems">All 372 items &rarr;</button>
+    </div>
+    <div class="home-cats" id="homeCats"></div>
+
+    <div class="home-proof">
+      <div class="hp"><span class="n">Documentation</span><h4>Mill certs, free</h4>
+        <p>Load charts and mill certificates with every order &mdash; PDF by email in one business day.</p></div>
+      <div class="hp"><span class="n">Freight</span><h4>Real weights</h4>
+        <p>Working load limits and ship weights cited per item from the manufacturer&rsquo;s own table.</p></div>
+      <div class="hp"><span class="n">Fulfilment</span><h4>Shipped by us</h4>
+        <p>Packed and shipped by our own crew at 4150 Cairo Rd &mdash; no will-call, no drop-ship.</p></div>
     </div>
 
+    <div class="sechead" id="gridAnchor">
+      <h3 id="gridHead">All items</h3>
+      <div class="rule"></div>
+      <span class="gh-count" id="gridCount"></span>
+    </div>
     <div class="filters" id="pubFilters"></div>
     <div class="grid" id="pubGrid"></div>
   </div>
@@ -2317,12 +2415,36 @@ document.addEventListener('DOMContentLoaded', function(){
       showPublic();
     });
   }
+
+  /* the same fourteen tiles, but on the home page they filter in place and drop
+     you at the grid rather than navigating */
+  function toGrid(cat){
+    pubFilter = cat;
+    if(typeof itemSel !== 'undefined') for(const k in itemSel) delete itemSel[k];
+    pubRender();
+    const gh = $('gridHead'); if(gh) gh.textContent = cat === 'All' ? 'All items' : cat;
+    const gc = $('gridCount');
+    if(gc) gc.textContent = document.querySelectorAll('#pubGrid > *').length + ' shown';
+    const a = $('gridAnchor'); if(a) a.scrollIntoView({behavior:'smooth', block:'start'});
+  }
+  const homeCats = $('homeCats');
+  if(homeCats){
+    homeCats.innerHTML = cats.map(c => {
+      const sl = slug(c);
+      return '<button class="lp-cat" data-cat="'+c+'">'
+        + '<span class="ph"><img src="images/gallery/'+sl+'/01.png" alt="" loading="lazy" '
+        + 'onerror="this.parentNode.classList.add(\'miss\');this.remove();"></span>'
+        + '<span class="nm">'+c+'</span><span class="ct">'+counts[c]+' items &rarr;</span></button>';
+    }).join('');
+    homeCats.querySelectorAll('.lp-cat').forEach(b => b.onclick = () => toGrid(b.dataset.cat));
+  }
+  const allBtn = $('allItems'); if(allBtn) allBtn.onclick = () => toGrid('All');
+  const bAll = $('browseAll'); if(bAll) bAll.onclick = () => toGrid('All');
   const go = (id, f) => { const el = $(id); if(el) el.onclick = () => { if(f) pubFilter = f; showPublic(); }; };
   go('lpCat','All'); go('lpAll','All'); go('lpAcct','All');
   const ref = $('lpRef'); if(ref) ref.onclick = () => { pubFilter='All'; showPublic(); };
   const req = $('lpReq'); if(req) req.onclick = () => showRequest();
   const home = $('lpHome'); if(home) home.onclick = backHome;
-  const ph = $('pubHome'); if(ph) ph.onclick = backHome;
   const reqSignIn = $('reqSignIn'); if(reqSignIn) reqSignIn.onclick = openSignIn;
 
   /* Any table inside a panel scrolls sideways on narrow screens rather than
@@ -2371,6 +2493,8 @@ document.addEventListener('DOMContentLoaded', function(){
 
   /* the catalog is the front door now, so it has to render on first paint */
   if(!$('publicPage').classList.contains('hidden')) pubRender();
+  /* the branded split-screen page is still in the file, now behind an explicit route */
+  if(/[?&]home=1(&|$)/.test(location.search)) showLogin();
 
   /* size picker: native select (OS wheel on phones, handles 45-char labels)
      plus a live filter for the big categories */

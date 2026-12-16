@@ -769,6 +769,19 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
 .specs[open]>summary::before{content:"\2212"}
 .specs>summary:hover{color:var(--ink);background:#fff}
 .specs .panel{border:none;background:#fff}
+
+.selwrap{position:relative;display:block}
+.selwrap::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;
+  border-right:2px solid var(--steel);border-bottom:2px solid var(--steel);
+  transform:translateY(-68%) rotate(45deg);pointer-events:none}
+.sizesel-lg{background-image:none !important;padding-right:38px}
+/* the comparison table is dense by nature: let it scroll sideways instead of
+   wrapping part numbers onto two lines or running price into the Add link */
+.specs .panel{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.specs table{min-width:540px}
+.specs th,.specs td{white-space:nowrap}
+.specs td:last-child{padding-left:16px}
+.specs td.r + td.r{padding-left:14px}
 </style>
 </head>
 <body>
@@ -1493,10 +1506,9 @@ function selectorHTML(cat, u){
           <div class="picklbl"><span>${cat}${grp?' — '+grp:''}</span><span>${list.length} options</span></div>
           ${list.length > 20 ? `<input class="sizefilter" id="sizefilter" type="search" autocomplete="off"
               placeholder="Type to narrow ${list.length} options…" aria-label="Filter options">` : ''}
-          <select class="sizesel sizesel-lg" id="itemsel" data-key="${k}" aria-label="${cat}${grp?' '+grp:''} size">
+          <span class="selwrap"><select class="sizesel sizesel-lg" id="itemsel" data-key="${k}" aria-label="${cat}${grp?' '+grp:''} size">
             ${list.map(i => `<option value="${i.upn}" ${i.upn===p.upn?'selected':''}>${i.name}</option>`).join('')}
-          </select>
-          <p class="note" style="margin:7px 0 0">${p.name}${p.part?' · part '+p.part:''}</p>
+          </select></span>
         </div>
       </div>
     </div>

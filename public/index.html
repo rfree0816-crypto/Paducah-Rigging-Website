@@ -724,6 +724,11 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
   .split-form{border-left:none}
   .lp-btns .btn-y{min-width:0;padding:16px 24px}
 }
+
+/* ---------- stock: the number that closes ---------- */
+.stk-lg{font-size:11px;padding:4px 10px;letter-spacing:.09em}
+.stock-note{font-family:'IBM Plex Mono';font-size:10px;letter-spacing:.08em;color:#8A97A3;margin-top:6px}
+.stk-low{box-shadow:0 0 0 2px rgba(196,71,46,.14)}
 </style>
 </head>
 <body>
@@ -1477,7 +1482,7 @@ function selectorHTML(cat, u){
         <div class="add" style="margin-top:12px">
           <input type="number" min="1" value="${qtyBuf[k]||1}" class="qty" data-sku="${p.upn}"
                  aria-label="${isFt?'Feet':'Quantity'}" placeholder="${isFt?'ft':'qty'}">
-          <button class="btn btn-y addbtn" data-sku="${p.upn}" style="flex:1">Add ${isFt?'feet':'to cart'}</button>
+          <div style="flex:1;min-width:0">${stockHTML(p.sku, 'lg')}<button class="btn btn-y addbtn" data-sku="${p.upn}" style="width:100%;margin-top:6px">Add ${isFt?'feet':'to cart'}</button></div>
         </div>
         ${isFt?`<p class="note" style="margin-top:8px">Straight cut only — enter length in feet.</p>`:''}`
       : `<div class="locked" style="margin-top:14px">${LOCK}<b>Sign in for pricing</b></div>
@@ -1786,7 +1791,7 @@ function cartHTML(u){
           <tbody>
           ${u.cart.map(l => { const p = byId(l.sku), net = netPrice(p,u);
             return `<tr>
-              <td><b>${p.name}</b><div class="sku">${p.sku} · ${p.spec}</div></td>
+              <td><b>${p.name}</b><div class="sku">${p.sku} · ${p.spec}</div>${cartStockHTML(p.sku, l.qty)}</td>
               <td><input class="qtybox cartqty" data-sku="${p.sku}" type="number" min="1" value="${l.qty}" aria-label="${p.uom==='ft'?'Feet':'Quantity'}">
                   ${p.uom==='ft'?'<div class="sku">ft</div>':''}</td>
               <td class="r mono">${money(net)}</td>
@@ -2009,12 +2014,25 @@ renderDemoRows();
    ============================================================ */
 const STOCK = {};
 
-function stockHTML(sku){
+function stockHTML(sku, size){
+  const lg = size === 'lg' ? ' stk-lg' : '';
   const n = STOCK[sku];
-  if(n === undefined || n === null) return '<span class="stk stk-ask">call for stock</span>';
-  if(n <= 0) return '<span class="stk stk-out">backordered</span>';
-  if(n <= 5) return '<span class="stk stk-low">only ' + n + ' left</span>';
-  return '<span class="stk stk-in">' + n + ' in stock</span>';
+  if(n === undefined || n === null) return '<span class="stk stk-ask'+lg+'">call for stock</span>';
+  if(n <= 0) return '<span class="stk stk-out'+lg+'">backordered</span>';
+  if(n <= 5) return '<span class="stk stk-low'+lg+'">only ' + n + ' left</span>';
+  return '<span class="stk stk-in'+lg+'">' + n + ' in stock</span>';
+}
+
+/* On the order screen, repeating "call for stock" on every line reads as broken.
+   When a count is unknown we say nothing alarming; when it IS known we show it,
+   and we flag an oversell before the buyer reaches Place order. */
+function cartStockHTML(sku, qty){
+  const n = STOCK[sku];
+  if(n === undefined || n === null) return '<div class="stock-note">Availability confirmed at ship</div>';
+  if(n <= 0) return '<span class="stk stk-out stk-lg" style="margin-top:7px">backordered &mdash; ships when restocked</span>';
+  if(qty > n) return '<span class="stk stk-low stk-lg" style="margin-top:7px">only ' + n + ' left &mdash; reduce qty</span>';
+  if(n <= 5) return '<span class="stk stk-low stk-lg" style="margin-top:7px">only ' + n + ' left in stock</span>';
+  return '<span class="stk stk-in stk-lg" style="margin-top:7px">' + n + ' in stock</span>';
 }
 
 function paintStock(){

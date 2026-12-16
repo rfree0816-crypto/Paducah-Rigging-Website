@@ -770,6 +770,11 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
   .sizechip{min-height:46px;padding:6px 8px}
   .sizechip .sz{font-size:13px}
 }
+
+.sizepick{position:relative}
+.pickwrap{position:relative}
+.pickwrap::after{content:"";position:absolute;left:0;right:0;bottom:0;height:16px;pointer-events:none;
+  background:linear-gradient(180deg,rgba(247,249,251,0),rgba(247,249,251,.95))}
 </style>
 </head>
 <body>
@@ -1491,11 +1496,11 @@ function selectorHTML(cat, u){
           ${groups.map(g => `<button class="subtab ${g===grp?'on':''}" data-grp="${g}" data-gcat="${cat}">${g}</button>`).join('')}
         </div>` : ''}
         <div class="field" style="margin-bottom:0">
-          <div class="picklbl"><span>${cat}${grp?' — '+grp:''}</span><span>${list.length} options</span></div>
-          <div class="sizepick" role="listbox" aria-label="Choose a size">
+          <div class="picklbl"><span>${cat}${grp?' — '+grp:''}</span><span>${list.length} options${list.length > 12 ? ' &middot; scroll' : ''}</span></div>
+          <div class="pickwrap"><div class="sizepick" role="listbox" aria-label="Choose a size">
             ${list.map(i => { const pr = splitSize(i.name);
               return `<button type="button" class="sizechip ${i.upn===p.upn?'on':''}" data-upn="${i.upn}" data-key="${k}" role="option" aria-selected="${i.upn===p.upn}"><span class="sz">${pr.size}</span>${pr.variant?`<span class="vr">${pr.variant}</span>`:''}</button>`; }).join('')}
-          </div>
+          </div></div>
         </div>
       </div>
     </div>
@@ -2061,7 +2066,15 @@ const STOCK = {};
 function splitSize(name){
   const m = String(name).match(/^([0-9][0-9\/\.\-]*\s*(?:"|in\.?)?)\s+(.*)$/);
   if(!m) return { size:String(name), variant:'' };
-  return { size:m[1].trim(), variant:m[2].trim() };
+  return { size:m[1].trim(), variant:shortVar(m[2].trim()) };
+}
+/* keep the chip's second line short on a word boundary — "LONG REACH SHACKLE"
+   becomes "LONG REACH", never "LONG REACH S_" */
+function shortVar(v){
+  if(!v || v.length <= 13) return v;
+  const words = v.split(/\s+/); let out = '';
+  for(const w of words){ const t = out ? out + ' ' + w : w; if(t.length > 13) break; out = t; }
+  return out || words[0].slice(0, 13);
 }
 
 function stockHTML(sku, size){

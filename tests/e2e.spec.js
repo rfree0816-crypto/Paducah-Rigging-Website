@@ -121,6 +121,23 @@ async function main() {
   ok((await details.textContent()).includes('Rated capacity (WLL)'), 'item details retain the rated capacity');
   await page.selectOption('#itemsel', { index: 1 });
   ok(await details.evaluate(el => el.open), 'switching sizes preserves the open specs panel');
+
+  // Regression: picking a size rebuilt the <select>, so its popup reopened
+  // pinned to the old option and the choice appeared to snap back.
+  const picker = await page.$('#itemsel');
+  const opts = await page.$$eval('#itemsel option', els => els.map(e => e.value));
+  await page.selectOption('#itemsel', opts[2]);
+  ok(await page.evaluate(h => h.isConnected, picker), 'the option picker is not rebuilt while in use');
+  ok(await page.$eval('.order-card h4', el => el.textContent) !== '', 'the card still renders after a size change');
+  ok(await page.$eval('#itemsel', el => el.value) === opts[2], 'the chosen option stays selected');
+  await page.focus('#itemsel');
+  await page.keyboard.press('ArrowDown');
+  await page.waitForTimeout(60);
+  ok(await page.evaluate(() => document.activeElement && document.activeElement.id === 'itemsel'),
+    'focus stays on the picker after choosing');
+  ok(await page.$eval('#itemsel', el => el.value) === opts[3], 'one arrow press advances exactly one option');
+  ok(await page.$eval('.order-card h4', el => el.textContent) === await page.$eval('#itemsel option:checked', el => el.textContent),
+    'the card shows the item the picker says is selected');
   await page.click('.filters [data-pcat="All"]');
 
   for (const cat of pubCats) {

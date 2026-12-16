@@ -1673,78 +1673,53 @@ function filterSizeOptions(field){
   }
 }
 
-function updateItemSelection(select, redraw){
-  const search = document.getElementById('sizefilter');
-  const query = search ? search.value : '';
-  const hadFocus = document.activeElement === select;
-  const detailsOpen = document.querySelector('.item-details')?.open;
-  itemSel[select.dataset.key] = select.value;
-  redraw();
-  const nextSearch = document.getElementById('sizefilter');
-  if(nextSearch){ nextSearch.value = query; filterSizeOptions(nextSearch); }
-  const nextDetails = document.querySelector('.item-details');
-  if(nextDetails && detailsOpen) nextDetails.open = true;
-  if(hadFocus) document.getElementById('itemsel')?.focus({preventScroll:true});
+/* Choosing a size must never rebuild the picker. Re-rendering the <select>
+   mid-click replaces the node the popup belongs to, so Chrome reopens the new
+   one pinned to the old option — the chosen size snapped back until the popup
+   lost focus. Only the card on the right is replaced; the picker, its popup
+   and its focus are left alone. */
+function activeUser(){
+  return (typeof session !== 'undefined' && session) ? me() : null;
 }
 
-/* category tiles shown when no category is picked */
-function tilesHTML(){
-  return `<div class="sechead"><h3>Product lines</h3><div class="rule"></div>
-      <span class="tile-count">${ITEMS.length} catalog items</span></div>
-    <div class="tiles">
-      ${CATS_META.map(c => `<button class="tag tile" data-cat="${c.name}">
-        ${photoHTML(c.name, '', '')}
-        <div class="tile-body">
-          <h4>${c.name}</h4>
-          <div class="tile-count">${c.count} items</div>
-        </div>
-      </button>`).join('')}
-    </div>`;
-}
-
-/* the selector panel: group tabs -> item dropdown -> part numbers + price */
-function selectorHTML(cat, u){
-  const groups = groupsOf(cat);
-  const grp = groups.length ? (grpSel[cat] || groups[0]) : '';
-  const k = keyOf(cat, grp);
-  const list = scopeItems(cat, grp);
-  const hasWLL = list.some(x => x.wll), hasCAP = list.some(x => x.cap);
+function refreshOrderCard(select){
+  const key = select.dataset.key;
+  itemSel[key] = select.value;
+  const cut = key.indexOf('|');
+  const cat = key.slice(0, cut), grp = key.slice(cut + 1);
+  const card = document.getElementById('orderSlot');
+  if(!card) return;
+  const wasOpen = card.querySelector('.item-details')?.open;
+  card.innerHTML = orderCardHTML(cat, grp, activeUser());
+  if(wasOpen){ const d = card.querySelector('.item-details'); if(d) d.open = true; }
+  wireOrderCard(card);
+  const shot = document.querySelector('.order-picker .phwrap');
   const p = currentItem(cat, grp);
-  if(!p){                                   // group exists but holds no items
-    return `${DESC[cat] ? `<p class="catdesc">${DESC[cat]}</p>` : ''}
-      <div class="tag empty"><h3>Nothing stocked here right now</h3>
-      <p class="muted">${cat}${grp?' — '+grp:''} has no items in the catalog.</p></div>`;
-  }
+  if(shot && p) shot.outerHTML = photoHTML(cat, grp, p.upn);
+}
+
+function wireOrderCard(root){
+  root.querySelectorAll('.addbtn').forEach(b => b.onclick = () => addToCart(b.dataset.sku));
+  root.querySelectorAll('.pubcta').forEach(b => b.onclick = showLogin);
+}
+
+function addToCart(sku){
+  const box = document.querySelector(`.qty[data-sku="${sku}"]`);
+  const qty = Math.max(1, parseInt(box ? box.value : 1) || 1);
+  const u = me(), line = u.cart.find(l => l.sku === sku);
+  if(line) line.qty += qty; else u.cart.push({sku, qty});
+  save(); render(); toast(`${byId(sku).name} ×${qty} added`);
+}
+
+/* the order card on its own, so a size change can re-render it in place */
+function orderCardHTML(cat, grp, u){
+  const k = keyOf(cat, grp);
+  const p = currentItem(cat, grp);
+  if(!p) return '';
   const isFt = p.uom === 'ft';
   const priced = u ? netPrice(p, u) : null;
   const t = u ? tierOf(u.spend) : null;
-  const note = noteFor(cat, grp);
-  return `
-  ${DESC[cat] ? `<p class="catdesc">${DESC[cat]}</p>` : ''}
-  ${note ? `<div class="notice ${note.level}">
-      <span class="notice-tag">${note.level==='warn'?'Important':'Note'}</span>
-      <span>${note.text}</span>
-    </div>` : ''}
-  <div class="two" style="align-items:stretch">
-    <div class="tag order-picker" style="overflow:hidden">
-      ${photoHTML(cat, grp, p.upn)}
-      <div style="padding:16px">
-        ${groups.length ? `<div class="subtabs">
-          ${groups.map(g => `<button class="subtab ${g===grp?'on':''}" data-grp="${g}" data-gcat="${cat}">${g}</button>`).join('')}
-        </div>` : ''}
-        <div class="field" style="margin-bottom:0">
-          <div class="picklbl"><label for="itemsel">Choose an option</label><span>${list.length} ${list.length===1?'option':'options'}</span></div>
-          ${list.length > 20 ? `<input class="sizefilter" id="sizefilter" type="search" autocomplete="off"
-              placeholder="Type to narrow ${list.length} options…" aria-label="Filter options">` : ''}
-          <span class="selwrap"><select class="sizesel sizesel-lg" id="itemsel" data-key="${k}" aria-label="${cat}${grp?' '+grp:''} size">
-            ${list.map(i => `<option value="${i.upn}" ${i.upn===p.upn?'selected':''}>${i.name}</option>`).join('')}
-          </select></span>
-        </div>
-      </div>
-    </div>
-
-    <div class="tag order-card">
-      <h4>${p.name}</h4>
+  return `<h4>${p.name}</h4>
       ${u ? `
         <div class="price-row">
           <span class="price">${money(priced)}</span>
@@ -1775,8 +1750,63 @@ function selectorHTML(cat, u){
       ${u ? `<p class="note" style="margin-top:8px">${t.name} pricing${t.disc>0 ? ` · ${Math.round(t.disc*100)}% off ${money(p.list)} list` : ''}</p>
         ${STOCK[p.sku] == null ? `<div class="order-stock">${buyStockHTML(p.sku)}</div>` : ''}` : ''}
       ${p.ply ? slingChartHTML(p.ply, p.width) : ''}
-      </details>
+      </details>`;
+}
+
+/* category tiles shown when no category is picked */
+function tilesHTML(){
+  return `<div class="sechead"><h3>Product lines</h3><div class="rule"></div>
+      <span class="tile-count">${ITEMS.length} catalog items</span></div>
+    <div class="tiles">
+      ${CATS_META.map(c => `<button class="tag tile" data-cat="${c.name}">
+        ${photoHTML(c.name, '', '')}
+        <div class="tile-body">
+          <h4>${c.name}</h4>
+          <div class="tile-count">${c.count} items</div>
+        </div>
+      </button>`).join('')}
+    </div>`;
+}
+
+/* the selector panel: group tabs -> item dropdown -> part numbers + price */
+function selectorHTML(cat, u){
+  const groups = groupsOf(cat);
+  const grp = groups.length ? (grpSel[cat] || groups[0]) : '';
+  const k = keyOf(cat, grp);
+  const list = scopeItems(cat, grp);
+  const hasWLL = list.some(x => x.wll), hasCAP = list.some(x => x.cap);
+  const p = currentItem(cat, grp);
+  if(!p){                                   // group exists but holds no items
+    return `${DESC[cat] ? `<p class="catdesc">${DESC[cat]}</p>` : ''}
+      <div class="tag empty"><h3>Nothing stocked here right now</h3>
+      <p class="muted">${cat}${grp?' — '+grp:''} has no items in the catalog.</p></div>`;
+  }
+  const note = noteFor(cat, grp);
+  return `
+  ${DESC[cat] ? `<p class="catdesc">${DESC[cat]}</p>` : ''}
+  ${note ? `<div class="notice ${note.level}">
+      <span class="notice-tag">${note.level==='warn'?'Important':'Note'}</span>
+      <span>${note.text}</span>
+    </div>` : ''}
+  <div class="two" style="align-items:stretch">
+    <div class="tag order-picker" style="overflow:hidden">
+      ${photoHTML(cat, grp, p.upn)}
+      <div style="padding:16px">
+        ${groups.length ? `<div class="subtabs">
+          ${groups.map(g => `<button class="subtab ${g===grp?'on':''}" data-grp="${g}" data-gcat="${cat}">${g}</button>`).join('')}
+        </div>` : ''}
+        <div class="field" style="margin-bottom:0">
+          <div class="picklbl"><label for="itemsel">Choose an option</label><span>${list.length} ${list.length===1?'option':'options'}</span></div>
+          ${list.length > 20 ? `<input class="sizefilter" id="sizefilter" type="search" autocomplete="off"
+              placeholder="Type to narrow ${list.length} options…" aria-label="Filter options">` : ''}
+          <span class="selwrap"><select class="sizesel sizesel-lg" id="itemsel" data-key="${k}" aria-label="${cat}${grp?' '+grp:''} size">
+            ${list.map(i => `<option value="${i.upn}" ${i.upn===p.upn?'selected':''}>${i.name}</option>`).join('')}
+          </select></span>
+        </div>
+      </div>
     </div>
+
+    <div class="tag order-card" id="orderSlot">${orderCardHTML(cat, grp, u)}</div>
   </div>
 
   <details class="specs" style="margin-top:14px">
@@ -1842,8 +1872,8 @@ function wirePublic(){
   document.querySelectorAll('[data-pcat]').forEach(b => b.onclick = () => { pubFilter = b.dataset.pcat; pubRender(); });
   document.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { grpSel[b.dataset.gcat] = b.dataset.grp; pubRender(); });
   const s = document.getElementById('itemsel');
-  if(s) s.onchange = () => updateItemSelection(s, pubRender);
-  document.querySelectorAll('.pubcta').forEach(b => b.onclick = showLogin);
+  if(s) s.onchange = () => refreshOrderCard(s);
+  wireOrderCard(document);
 }
 
 function showPublic(){
@@ -2202,17 +2232,10 @@ function wire(){
   document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { filter = b.dataset.cat; render(); });
   document.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { grpSel[b.dataset.gcat] = b.dataset.grp; render(); });
   const isel = document.getElementById('itemsel');
-  if(isel) isel.onchange = () => updateItemSelection(isel, render);
+  if(isel) isel.onchange = () => refreshOrderCard(isel);
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { view = b.dataset.go; render(); });
 
-  document.querySelectorAll('.addbtn').forEach(b => b.onclick = () => {
-    const sku = b.dataset.sku;
-    const box = document.querySelector(`.qty[data-sku="${sku}"]`);
-    const qty = Math.max(1, parseInt(box ? box.value : 1) || 1);
-    const u = me(), line = u.cart.find(l => l.sku === sku);
-    if(line) line.qty += qty; else u.cart.push({sku, qty});
-    save(); render(); toast(`${byId(sku).name} ×${qty} added`);
-  });
+  wireOrderCard(document);
   document.querySelectorAll('.cartqty').forEach(i => i.onchange = () => {
     const u = me(), line = u.cart.find(l => l.sku === i.dataset.sku);
     line.qty = Math.max(1, parseInt(i.value) || 1); save(); render();

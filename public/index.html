@@ -843,7 +843,7 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
           <div id="loginErr" class="err hidden">That email and password don't match an account. Try a demo account below.</div>
           <div class="demo-list">
             <div class="demo-flag">Sample accounts for preview only &mdash; no real customer data</div>
-            <h4>Demo accounts &mdash; tap to load</h4>
+            <h4>Preview accounts &mdash; tap one to sign in</h4>
             <div id="demoRows"></div>
             <p class="note" style="margin-top:10px">Password for all demo accounts: <b>demo</b></p>
           </div>
@@ -2296,6 +2296,18 @@ document.addEventListener('DOMContentLoaded', function(){
   const home = $('lpHome'); if(home) home.onclick = backHome;
   const ph = $('pubHome'); if(ph) ph.onclick = backHome;
   const reqSignIn = $('reqSignIn'); if(reqSignIn) reqSignIn.onclick = openSignIn;
+
+  /* ?review=1 lands a reviewer straight on the preview accounts, so a link sent to
+     an owner opens on something they can click instead of a password prompt. */
+  if(/[?&]review=1(&|$)/.test(location.search)){
+    setTimeout(function(){
+      openSignIn();
+      const sf = document.querySelector('.split-form');
+      if(!mq.matches && sf) sf.scrollIntoView({block:'center'});
+      const dl = document.querySelector('.demo-list');
+      if(dl) dl.style.outline = '3px solid var(--amber)';
+    }, 320);
+  }
 
   /* size picker: native select (OS wheel on phones, handles 45-char labels)
      plus a live filter for the big categories */

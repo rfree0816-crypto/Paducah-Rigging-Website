@@ -789,6 +789,28 @@ body:has(#loginPage:not(.hidden)){padding-bottom:0;background:#08111C}
   .specs-hint{display:block}
   .specs .panel{padding-bottom:86px}   /* clears the fixed buy bar */
 }
+
+/* ---------- tables scroll instead of bleeding out of their panel ---------- */
+.tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;margin:0 -4px;padding:0 4px}
+.tscroll table{min-width:520px}
+.tscroll::-webkit-scrollbar{height:6px}
+.tscroll::-webkit-scrollbar-thumb{background:#C2CFDA;border-radius:3px}
+@media(max-width:760px){
+  /* Account tab was overflowing by ~30px on every element: tighter panel, scrollable tables */
+  .panel{padding:12px;margin-bottom:10px}
+  .panel h3{font-size:14px}
+  th,td{padding:7px 8px;font-size:12px}
+  .panel .field{margin-bottom:10px}
+  .panel .field input{font-size:13.5px;padding:9px 10px}
+  .note{font-size:10.5px}
+  .sechead h3{font-size:20px}
+}
+
+/* grid/flex children default to min-width:auto, which refuses to shrink below
+   their content — that is what kept the panel 561px wide on a 390px phone */
+.two > div, .two > .panel{min-width:0}
+.panel{min-width:0}
+.tscroll{max-width:100%;min-width:0}
 </style>
 </head>
 <body>
@@ -2296,6 +2318,26 @@ document.addEventListener('DOMContentLoaded', function(){
   const home = $('lpHome'); if(home) home.onclick = backHome;
   const ph = $('pubHome'); if(ph) ph.onclick = backHome;
   const reqSignIn = $('reqSignIn'); if(reqSignIn) reqSignIn.onclick = openSignIn;
+
+  /* Any table inside a panel scrolls sideways on narrow screens rather than
+     pushing its container past the viewport. Covers Account, cart and catalog. */
+  function wrapTables(){
+    document.querySelectorAll('.panel > table, .tag > table, .panel table').forEach(function(t){
+      var par = t.parentNode;
+      if(par && par.classList && (par.classList.contains('tscroll') || par.classList.contains('specs'))) return;
+      if(par && par.tagName === 'DIV' && par.classList.contains('tscroll')) return;
+      var w = document.createElement('div'); w.className = 'tscroll';
+      par.insertBefore(w, t); w.appendChild(t);
+    });
+  }
+  function hookFn(name){
+    var orig = window[name];
+    if(typeof orig !== 'function' || orig.__wrapped) return;
+    var wrapped = function(){ var r = orig.apply(this, arguments); wrapTables(); return r; };
+    wrapped.__wrapped = true;
+    window[name] = wrapped;
+  }
+  hookFn('render'); hookFn('pubRender');
 
   /* ?review=1 lands a reviewer straight on the preview accounts, so a link sent to
      an owner opens on something they can click instead of a password prompt. */

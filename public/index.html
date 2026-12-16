@@ -953,6 +953,16 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.sc-h b,.terms-box h5,.lp-foot h4,.split-brand .c
 .item-details>.idgrid{margin-top:4px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow-wrap:anywhere}
 .item-details>.panel{margin-top:12px}
 .item-details>summary:focus-visible,.tile:focus-visible{outline:2px solid var(--safety);outline-offset:3px}
+
+/* =========================================================================
+   LAYOUT PASS — one list of product lines, not three
+   The hero receipt card is gone; the 7x2 text nav and the chip row are gone
+   until a line is picked. The photo tiles are the chooser, so they answer
+   "what am I moving?" once. Same 14 lines, one place, ~900px less page.
+   ========================================================================= */
+.hero-in{grid-template-columns:1fr;gap:0}
+.filters[hidden]{display:none}
+.home-proof{margin:18px 0 0}
 </style>
 </head>
 <body>
@@ -1091,27 +1101,18 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.sc-h b,.terms-box h5,.lp-foot h4,.split-brand .c
           <button class="btn btn-out" id="pubRequest">Request an account</button>
         </div>
       </div>
-      <aside class="spectag">
-        <div class="spectag-h"><span>Stock &amp; service</span><span>PHT&ndash;01</span></div>
-        <div class="srow"><span>Product lines</span><b>14</b></div>
-        <div class="srow"><span>Catalogue</span><b id="pubCount">0</b></div>
-        <div class="srow"><span>Locations</span><b>1</b></div>
-        <div class="srow"><span>Mill certs</span><b>Free</b></div>
-        <div class="srow"><span>Will-call</span><b>None</b></div>
-        <div class="srow"><span>Shop hours</span><b>7&ndash;5 Mo&ndash;Fri</b></div>
-        <div class="spectag-f"><span>4150 Cairo Rd</span><span>Paducah KY</span></div>
-        <div class="barcode"></div>
-      </aside>
     </div>
   </section>
 
   <div class="wrap">
-    <div class="sechead">
-      <h3>Fourteen lines, one shop</h3>
+
+    <div class="sechead" id="gridAnchor">
+      <h3 id="gridHead">Product lines</h3>
       <div class="rule"></div>
-      <button class="go" id="allItems">All 372 items &rarr;</button>
+      <span class="gh-count" id="gridCount"></span>
     </div>
-    <div class="home-cats" id="homeCats"></div>
+    <div class="filters" id="pubFilters"></div>
+    <div class="grid" id="pubGrid"></div>
 
     <div class="home-proof">
       <div class="hp"><span class="n">Documentation</span><h4>Mill certs, free</h4>
@@ -1121,14 +1122,6 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.sc-h b,.terms-box h5,.lp-foot h4,.split-brand .c
       <div class="hp"><span class="n">Fulfilment</span><h4>Shipped by us</h4>
         <p>Packed and shipped by our own crew at 4150 Cairo Rd &mdash; no will-call, no drop-ship.</p></div>
     </div>
-
-    <div class="sechead" id="gridAnchor">
-      <h3 id="gridHead">All items</h3>
-      <div class="rule"></div>
-      <span class="gh-count" id="gridCount"></span>
-    </div>
-    <div class="filters" id="pubFilters"></div>
-    <div class="grid" id="pubGrid"></div>
   </div>
   <div class="distro-footer">
     <div class="distro-footer-in">
@@ -1843,7 +1836,8 @@ function catalogHTML(u){
 }
 
 function pubRender(){
-  document.getElementById('pubCount').textContent = ITEMS.length;
+  const pubCount = document.getElementById('pubCount');
+  if(pubCount) pubCount.textContent = ITEMS.length;
   document.getElementById('brandList').innerHTML = BRANDS.map(b => {
     const sz = b.size || 'clamp(26px,4vw,40px)';
     const css = `font-family:${b.font};font-size:${sz};` +
@@ -1853,8 +1847,10 @@ function pubRender(){
       `letter-spacing:${b.tracking||'0'};text-transform:uppercase;`;
     return `<span class="dbrand" style="${css}">${b.name}</span>`;
   }).join('');
-  document.getElementById('pubFilters').innerHTML =
-    `<button class="chip ${pubFilter==='All'?'on':''}" data-pcat="All">All lines</button>` +
+  const pf = document.getElementById('pubFilters');
+  pf.hidden = pubFilter === 'All';
+  pf.innerHTML = pf.hidden ? '' :
+    `<button class="chip" data-pcat="All">All lines</button>` +
     CATS_META.map(c => `<button class="chip ${pubFilter===c.name?'on':''}" data-pcat="${c.name}">${c.name}</button>`).join('');
   document.getElementById('pubGrid').className = pubFilter === 'All' ? 'tiles' : '';
   document.getElementById('pubGrid').innerHTML =
@@ -2544,7 +2540,7 @@ document.addEventListener('DOMContentLoaded', function(){
     pubFilter = cat;
     if(typeof itemSel !== 'undefined') for(const k in itemSel) delete itemSel[k];
     pubRender();
-    const gh = $('gridHead'); if(gh) gh.textContent = cat === 'All' ? 'All items' : cat;
+    const gh = $('gridHead'); if(gh) gh.textContent = cat === 'All' ? 'Product lines' : cat;
     const gc = $('gridCount');
     if(gc) gc.textContent = document.querySelectorAll('#pubGrid > *').length + ' shown';
     const a = $('gridAnchor'); if(a) a.scrollIntoView({behavior:'smooth', block:'start'});

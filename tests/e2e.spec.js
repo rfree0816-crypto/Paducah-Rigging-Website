@@ -112,7 +112,13 @@ async function main() {
   ok(pubCats.length > 0, 'public catalog should list categories');
 
   ok(await page.locator('#pubGrid .tile').count() === pubCats.length, 'category tiles represent all product lines');
-  await page.click('.filters [data-pcat="Shackles"]');
+  ok(await page.locator('.spectag').count() === 0, 'the hero receipt card is gone');
+  ok(await page.locator('#homeCats').count() === 0, 'the duplicate text-tile nav is gone');
+  ok(await page.locator('#pubFilters').isHidden(), 'chips stay hidden while the tiles are the chooser');
+  ok(await page.locator('#pubGrid .tile').first().isVisible(), 'the product-line tiles are visible on arrival');
+  await page.click('#pubGrid .tile[data-pcat="Shackles"]');
+  ok(!await page.locator('#pubFilters').isHidden(), 'chips appear once a line is chosen');
+  ok(await page.locator('#pubFilters [data-pcat="All"]').count() === 1, 'and offer a way back to all lines');
   const details = page.locator('.order-card .item-details');
   ok(!await details.evaluate(el => el.open), 'item specs are initially folded');
   await details.locator('summary').focus();

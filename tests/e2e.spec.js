@@ -111,6 +111,18 @@ async function main() {
     .filter(c => c !== 'All');
   ok(pubCats.length > 0, 'public catalog should list categories');
 
+  ok(await page.locator('#pubGrid .tile').count() === pubCats.length, 'category tiles represent all product lines');
+  await page.click('.filters [data-pcat="Shackles"]');
+  const details = page.locator('.order-card .item-details');
+  ok(!await details.evaluate(el => el.open), 'item specs are initially folded');
+  await details.locator('summary').focus();
+  await page.keyboard.press('Enter');
+  ok(await details.locator('.idgrid').isVisible(), 'keyboard opens item specs');
+  ok((await details.textContent()).includes('Rated capacity (WLL)'), 'item details retain the rated capacity');
+  await page.selectOption('#itemsel', { index: 1 });
+  ok(await details.evaluate(el => el.open), 'switching sizes preserves the open specs panel');
+  await page.click('.filters [data-pcat="All"]');
+
   for (const cat of pubCats) {
     await page.click(`[data-pcat="${cat}"]`);
     await page.waitForTimeout(80);
@@ -183,7 +195,14 @@ async function main() {
       }
       if (!addedOne) {
         const addBtn = await page.$('.addbtn');
-        if (addBtn) { await addBtn.click(); await page.waitForTimeout(60); addedOne = true; }
+        if (addBtn) {
+          const sku = await addBtn.getAttribute('data-sku');
+          await page.fill('#orderQty', '2');
+          await addBtn.click();
+          ok(await page.evaluate(id => me().cart.some(line => line.sku === id && line.qty === 2), sku),
+            `card adds the displayed SKU and quantity for ${email}`);
+          addedOne = true;
+        }
       }
     }
     ok(addedOne, `should be able to add at least one item to cart for ${email}`);

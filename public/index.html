@@ -936,6 +936,23 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.sc-h b,.terms-box h5,.lp-foot h4,.split-brand .c
 
 /* caps kept only where it is chrome, and tracking pulled back to match the bigger size */
 .btn,.nav button{letter-spacing:.015em;line-height:1.35}
+
+/* Card pass: the order controls are the face; reference data folds underneath. */
+.tile .tile-count{font-size:15px;color:var(--steel)}
+.order-picker .picklbl label{font-size:16px;font-weight:700;color:var(--ink)}
+.order-picker .picklbl span:last-child{color:var(--steel)}
+.order-card{padding:18px;min-width:0;border-top:3px solid var(--amber)}
+.order-card h4{font-size:21px;margin:0 0 8px;overflow-wrap:anywhere}
+.order-card .add{position:static;z-index:auto;width:auto;box-shadow:none;background:transparent;border:0;padding:0;align-items:stretch;gap:8px}
+.order-card .add button{min-width:0;text-transform:none;padding-inline:12px}
+.order-card .qty{min-height:44px;max-width:76px}
+.order-card .order-unit{display:block;margin:10px 0 4px;font-size:14px;font-weight:600}
+.order-card .order-stock{margin-top:8px}
+.item-details{margin-top:16px;border-top:1px solid var(--line)}
+.item-details>summary{cursor:pointer;min-height:44px;padding:10px 0;font-size:16px;font-weight:700;color:var(--steel)}
+.item-details>.idgrid{margin-top:4px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow-wrap:anywhere}
+.item-details>.panel{margin-top:12px}
+.item-details>summary:focus-visible,.tile:focus-visible{outline:2px solid var(--safety);outline-offset:3px}
 </style>
 </head>
 <body>
@@ -1645,17 +1662,41 @@ function currentItem(cat, grp){
   return list.find(i => i.upn === itemSel[keyOf(cat,grp)]) || list[0];
 }
 
+function filterSizeOptions(field){
+  const select = document.getElementById('itemsel');
+  if(!select) return;
+  const query = field.value.trim().toLowerCase();
+  for(const option of select.options){
+    const hide = !option.selected && !option.text.toLowerCase().includes(query);
+    option.hidden = hide;
+    option.disabled = hide;
+  }
+}
+
+function updateItemSelection(select, redraw){
+  const search = document.getElementById('sizefilter');
+  const query = search ? search.value : '';
+  const hadFocus = document.activeElement === select;
+  const detailsOpen = document.querySelector('.item-details')?.open;
+  itemSel[select.dataset.key] = select.value;
+  redraw();
+  const nextSearch = document.getElementById('sizefilter');
+  if(nextSearch){ nextSearch.value = query; filterSizeOptions(nextSearch); }
+  const nextDetails = document.querySelector('.item-details');
+  if(nextDetails && detailsOpen) nextDetails.open = true;
+  if(hadFocus) document.getElementById('itemsel')?.focus({preventScroll:true});
+}
+
 /* category tiles shown when no category is picked */
 function tilesHTML(){
   return `<div class="sechead"><h3>Product lines</h3><div class="rule"></div>
-      <span class="mono" style="font-size:13px;color:var(--steel)">${ITEMS.length} items in stock</span></div>
+      <span class="tile-count">${ITEMS.length} catalog items</span></div>
     <div class="tiles">
       ${CATS_META.map(c => `<button class="tag tile" data-cat="${c.name}">
         ${photoHTML(c.name, '', '')}
         <div class="tile-body">
           <h4>${c.name}</h4>
-          <div class="mono" style="font-size:13px;color:var(--steel)">${c.count} items${
-            c.groups.filter(g=>g).length ? ' · ' + c.groups.filter(g=>g).join(' / ') : ''}</div>
+          <div class="tile-count">${c.count} items</div>
         </div>
       </button>`).join('')}
     </div>`;
@@ -1685,14 +1726,14 @@ function selectorHTML(cat, u){
       <span>${note.text}</span>
     </div>` : ''}
   <div class="two" style="align-items:stretch">
-    <div class="tag" style="overflow:hidden">
+    <div class="tag order-picker" style="overflow:hidden">
       ${photoHTML(cat, grp, p.upn)}
       <div style="padding:16px">
         ${groups.length ? `<div class="subtabs">
           ${groups.map(g => `<button class="subtab ${g===grp?'on':''}" data-grp="${g}" data-gcat="${cat}">${g}</button>`).join('')}
         </div>` : ''}
         <div class="field" style="margin-bottom:0">
-          <div class="picklbl"><span>${cat}${grp?' — '+grp:''}</span><span>${list.length} options</span></div>
+          <div class="picklbl"><label for="itemsel">Choose an option</label><span>${list.length} ${list.length===1?'option':'options'}</span></div>
           ${list.length > 20 ? `<input class="sizefilter" id="sizefilter" type="search" autocomplete="off"
               placeholder="Type to narrow ${list.length} options…" aria-label="Filter options">` : ''}
           <span class="selwrap"><select class="sizesel sizesel-lg" id="itemsel" data-key="${k}" aria-label="${cat}${grp?' '+grp:''} size">
@@ -1702,9 +1743,23 @@ function selectorHTML(cat, u){
       </div>
     </div>
 
-    <div class="tag" style="padding:16px">
-      <div class="mono" style="font-size:13px;letter-spacing:.16em;color:var(--steel)">SELECTED ITEM</div>
-      <h4 style="font-size:19px;margin:4px 0 12px">${p.name}</h4>
+    <div class="tag order-card">
+      <h4>${p.name}</h4>
+      ${u ? `
+        <div class="price-row">
+          <span class="price">${money(priced)}</span>
+          <span class="uom">/ ${isFt?'ft':'each'}</span>
+        </div>
+        <label class="order-unit" for="orderQty">${isFt?'Length (ft)':'Quantity'}</label>
+        ${STOCK[p.sku] != null ? `<div class="order-stock">${buyStockHTML(p.sku)}</div>` : ''}
+        <div class="add" style="margin-top:4px">
+          <input id="orderQty" type="number" min="1" value="${qtyBuf[k]||1}" class="qty" data-sku="${p.upn}" aria-label="${isFt?'Feet':'Quantity'}">
+          <button class="btn btn-y addbtn" type="button" data-sku="${p.upn}">Add to cart</button>
+        </div>
+        ${isFt?`<p class="note" style="margin-top:8px">Straight cut only — enter length in feet.</p>`:''}`
+      : `<div class="add"><button class="btn btn-ghost pubcta" type="button">Sign in for pricing</button></div>`}
+      <details class="item-details">
+        <summary>Specs and part numbers</summary>
       <div class="idgrid">
         <span>Unique part #</span><b class="mono">${p.upn}</b>
         ${p.part?`<span>Part #</span><b class="mono">${p.part}</b>`:''}
@@ -1717,20 +1772,10 @@ function selectorHTML(cat, u){
       ${p.cap?`<p class="note" style="margin-top:8px">Source: ${p.cap.src}. Verify against the physical marking on the piece and current manufacturer literature before use — this is a draft reference figure, not a substitute for the stamped rating.</p>`:''}
       ${p.wllSrc?`<p class="note" style="margin-top:8px">Source: ${p.wllSrc}. Verify against the tag on the sling itself before use — this is a draft reference figure, not a substitute for the stamped rating.</p>`:''}
       ${p.wtSrc?`<p class="note" style="margin-top:8px">Ship weight source: ${p.wtSrc}. This is a manufacturer/distributor-published unit weight, not a re-weigh of Phatrigging's own stock — actual shipment weight (with packaging) may vary slightly.</p>`:''}
-      ${ u ? `
-        <div class="price-row" style="margin-top:14px">
-          <span class="price">${money(priced)}</span>
-          <span class="uom">/ ${p.uom}</span>
-          ${t.disc>0?`<span class="list-strike">${money(p.list)}</span><span class="save">−${Math.round(t.disc*100)}%</span>`:''}
-        </div>
-        <div class="add" style="margin-top:12px">
-          <input type="number" min="1" value="${qtyBuf[k]||1}" class="qty" data-sku="${p.upn}"
-                 aria-label="${isFt?'Feet':'Quantity'}" placeholder="${isFt?'ft':'qty'}">
-          <div style="flex:1;min-width:0">${buyStockHTML(p.sku)}<button class="btn btn-y addbtn" data-sku="${p.upn}" style="width:100%;margin-top:6px">Add ${isFt?'feet':'to cart'}</button></div>
-        </div>
-        ${isFt?`<p class="note" style="margin-top:8px">Straight cut only — enter length in feet.</p>`:''}`
-      : `<div class="locked" style="margin-top:14px">${LOCK}<b>Sign in for pricing</b></div>
-         <div class="add"><button class="btn btn-ghost pubcta" style="flex:1">Sign in to order</button></div>` }
+      ${u ? `<p class="note" style="margin-top:8px">${t.name} pricing${t.disc>0 ? ` · ${Math.round(t.disc*100)}% off ${money(p.list)} list` : ''}</p>
+        ${STOCK[p.sku] == null ? `<div class="order-stock">${buyStockHTML(p.sku)}</div>` : ''}` : ''}
+      ${p.ply ? slingChartHTML(p.ply, p.width) : ''}
+      </details>
     </div>
   </div>
 
@@ -1753,8 +1798,7 @@ function selectorHTML(cat, u){
       </tbody>
     </table>
   </div>
-  </details>
-  ${p && p.ply ? slingChartHTML(p.ply, p.width) : ''}`;
+  </details>`;
 }
 
 function catalogHTML(u){
@@ -1788,8 +1832,7 @@ function pubRender(){
       ? CATS_META.map(c => `<button class="tag tile" data-pcat="${c.name}">
           ${photoHTML(c.name, '', '')}
           <div class="tile-body"><h4>${c.name}</h4>
-            <div class="mono" style="font-size:13px;color:var(--steel)">${c.count} items${
-              c.groups.filter(g=>g).length ? ' · ' + c.groups.filter(g=>g).join(' / ') : ''}</div>
+            <div class="tile-count">${c.count} items</div>
           </div></button>`).join('')
       : selectorHTML(pubFilter, null);
   wirePublic();
@@ -1799,7 +1842,7 @@ function wirePublic(){
   document.querySelectorAll('[data-pcat]').forEach(b => b.onclick = () => { pubFilter = b.dataset.pcat; pubRender(); });
   document.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { grpSel[b.dataset.gcat] = b.dataset.grp; pubRender(); });
   const s = document.getElementById('itemsel');
-  if(s) s.onchange = () => { itemSel[s.dataset.key] = s.value; pubRender(); };
+  if(s) s.onchange = () => updateItemSelection(s, pubRender);
   document.querySelectorAll('.pubcta').forEach(b => b.onclick = showLogin);
 }
 
@@ -2159,7 +2202,7 @@ function wire(){
   document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { filter = b.dataset.cat; render(); });
   document.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { grpSel[b.dataset.gcat] = b.dataset.grp; render(); });
   const isel = document.getElementById('itemsel');
-  if(isel) isel.onchange = () => { itemSel[isel.dataset.key] = isel.value; render(); };
+  if(isel) isel.onchange = () => updateItemSelection(isel, render);
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { view = b.dataset.go; render(); });
 
   document.querySelectorAll('.addbtn').forEach(b => b.onclick = () => {
@@ -2552,32 +2595,10 @@ document.addEventListener('DOMContentLoaded', function(){
   /* the branded split-screen page is still in the file, now behind an explicit route */
   if(/[?&]home=1(&|$)/.test(location.search)) showLogin();
 
-  /* size picker: native select (OS wheel on phones, handles 45-char labels)
-     plus a live filter for the big categories */
-  const reRender = () => { if(typeof session !== 'undefined' && session) render(); else pubRender(); };
-  document.addEventListener('change', function(e){
-    const s = e.target;
-    if(!s || s.id !== 'itemsel') return;
-    itemSel[s.dataset.key] = s.value;
-    reRender();
-  });
+  /* Filtering must never silently select a different SKU. */
   document.addEventListener('input', function(e){
     const f = e.target;
-    if(!f || f.id !== 'sizefilter') return;
-    const sel = document.getElementById('itemsel');
-    if(!sel) return;
-    const q = f.value.trim().toLowerCase();
-    let firstVisible = null;
-    [...sel.options].forEach(o => {
-      const hit = !q || o.text.toLowerCase().includes(q);
-      o.hidden = !hit;
-      o.disabled = !hit;
-      if(hit && !firstVisible) firstVisible = o;
-    });
-    if(firstVisible && !firstVisible.selected){
-      const cur = sel.selectedOptions[0];
-      if(!cur || cur.hidden){ sel.value = firstVisible.value; itemSel[sel.dataset.key] = firstVisible.value; }
-    }
+    if(f && f.id === 'sizefilter') filterSizeOptions(f);
   });
 })();</script>
 </body>

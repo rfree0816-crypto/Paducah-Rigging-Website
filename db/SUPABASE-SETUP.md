@@ -1,0 +1,128 @@
+# Supabase setup — phase 1
+
+Real accounts, server-side pricing, and orders that reach an inbox. **The custom
+domain stays unconnected** — everything below points at the GitHub Pages URL.
+
+---
+
+## Why Supabase and not something else
+
+The site is one static file on GitHub Pages. Pages can't run a server, so the
+backend has to be a hosted service the page calls directly. Supabase gives us
+Postgres, real authentication, and row-level security — which is what makes it
+safe to ship a public page that holds the *only* copy of your contract pricing.
+
+Rule that makes it work: **the anon key is public and that's fine.** It's a
+public identifier, not a password. What protects the data is the SQL in
+`schema.sql` — column grants and RLS. The `service_role` key is a master key and
+must never appear in the page, in the repo, or in a screenshot.
+
+---
+
+## 1. Create the project
+
+1. Sign up at [supabase.com](https://supabase.com) — free tier is enough to build and test.
+2. **New project.** Name it `phatrigging`. Region: **us-east-1** (closest to Paducah).
+3. Save the database password it generates somewhere safe. You won't need it for the site, only for direct database access.
+
+## 2. Collect two values
+
+Project Settings → API:
+
+| Value | Goes where | Secret? |
+|---|---|---|
+| Project URL (`https://xxxx.supabase.co`) | `SUPABASE_URL` in the page | No |
+| `anon` `public` key | `SUPABASE_ANON_KEY` in the page | No |
+
+Send me those two and I'll wire the client. Never send the `service_role` key.
+
+## 3. Run the schema
+
+SQL Editor → New query → paste all of `db/schema.sql` → **Run**.
+
+Creates: `accounts`, `items`, `orders`, `order_lines`, `tiers`, `freight_rates`,
+plus the functions `place_order`, `approve_account`, `set_account_tier`,
+`pending_accounts`, and the price-hiding grants.
+
+Re-running it is safe — every statement is idempotent.
+
+## 4. Point auth at the Pages URL (not the domain)
+
+Authentication → URL Configuration:
+
+- **Site URL:** `https://rfree0816-crypto.github.io/Paducah-Rigging-Website/`
+- **Redirect URLs:** add the same URL, plus `https://rfree0816-crypto.github.io/Paducah-Rigging-Website/**`
+
+For a prototype, turn **Confirm email** off (Authentication → Providers → Email).
+Otherwise every test signup needs a real inbox click, and the built-in email
+sender is rate-limited to a handful per hour.
+
+**When you later connect the domain**, this is the only place that changes: set
+Site URL to the new domain and add it to Redirect URLs. Nothing in the code.
+
+## 5. Make yourself the admin
+
+Sign up once through the site, then in the SQL editor:
+
+```sql
+update public.accounts
+   set role = 'admin', approved = true, tier = 'Gold'
+ where email = 'ryan@phatrigging.com';   -- your address
+```
+
+You now have the approval queue. Everyone else who signs up lands in it as
+unapproved and can browse but not order.
+
+## 6. Load the catalog
+
+`items` is the price list now. Export from the existing `ITEMS` array and import
+as CSV (Table Editor → `items` → Import), or run:
+
+```sql
+insert into public.items (sku, part, name, category, grp, uom, ship_weight_lb, list_price)
+values ('PH-00150', '1018375', '1/4" SPA', 'Shackles', 'Domestic', 'ea', 0.1, 10.00);
+```
+
+Until this is done the site has no catalog — the page reads items from the
+database instead of the embedded array.
+
+## 7. Verify before trusting it
+
+```bash
+./db/verify.sh
+```
+
+Runs against a real Postgres and asserts, among other things:
+
+- an anonymous visitor **cannot read `list_price`** — a naked `select *` errors rather than leaking
+- a cart claiming `"unit_price": 0.01` is still billed at the database price
+- one customer cannot read another's orders
+- a customer cannot raise their own tier or approve themselves
+- an unapproved account cannot place an order
+
+Last run: **29 passed, 0 failed.**
+
+---
+
+## What changes on the site
+
+| Today | After |
+|---|---|
+| `SEED_ACCOUNTS` array with `pw: 'demo'` in the page source | Supabase Auth, hashed passwords |
+| Prices embedded in `ITEMS` for all 372 items | Prices in Postgres, unreadable without sign-in |
+| `localStorage` per browser | Real rows, same on every device |
+| Formspree (50 submissions/month) | Database record + email to `orders@` |
+| Anyone sees every tier's discount off list | Only their own tier's net price |
+
+## Order of work
+
+1. Schema + verify ← **done**
+2. Client wiring: sign-in, sign-up, catalog from DB, order via `place_order()`
+3. Admin screen: pending queue, one-click approve at a tier
+4. Email on new order (Resend or Postmark — not Formspree)
+5. Stripe payment links, once freight weights are real
+
+## Not in phase 1
+
+- **Card payments.** Waiting on real weights; freight is still estimated, so a charged total would be a guess. Order → rep confirms freight → payment link is the honest path.
+- **The custom domain.** Deliberately deferred.

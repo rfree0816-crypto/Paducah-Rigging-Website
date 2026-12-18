@@ -1069,6 +1069,14 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
 .stock-note{color:var(--steel)}
 .subtab.on{color:#fff}
 </style>
+<style id="fixes-dec18c">
+/* phone number inside the signed-in top bar — same look as the nav buttons, 44px tap target */
+.nav a.navcall{display:inline-flex;align-items:center;min-height:44px;padding:8px 12px;border:1px solid #39424c;border-radius:2px;
+  color:#C2CCD5;text-decoration:none;font-size:15px;letter-spacing:.01em;white-space:nowrap;flex:none}
+.nav a.navcall:hover,.nav a.navcall:focus-visible{color:#fff;border-color:#fff}
+.nav a.navcall .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:600}
+@media(max-width:700px){ .nav a.navcall{min-height:44px;padding:8px 10px} }
+</style>
 </head>
 <body>
 
@@ -1369,6 +1377,7 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
         <button data-view="orders">Orders</button>
         <button data-view="account">Account</button>
         <button data-view="admin" id="navAdmin" hidden>Approvals</button>
+        <a class="navcall" href="tel:+12704433953" aria-label="Call Phatrigging at (270) 443-3953"><span class="mono">(270) 443-3953</span></a>
         <button id="signOut">Sign out</button>
       </nav>
     </div>

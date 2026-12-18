@@ -1809,9 +1809,7 @@ function orderCardHTML(cat, grp, u){
         <span>Basket</span><b class="mono">${p.wll.b.toLocaleString()} lb</b>`:''}
         ${p.cap?`<span>Rated capacity (WLL)</span><b class="mono">${p.cap.rating}</b>`:''}
       </div>
-      ${p.cap?`<p class="note" style="margin-top:8px">Source: ${p.cap.src}. Verify against the physical marking on the piece and current manufacturer literature before use — this is a draft reference figure, not a substitute for the stamped rating.</p>`:''}
-      ${p.wllSrc?`<p class="note" style="margin-top:8px">Source: ${p.wllSrc}. Verify against the tag on the sling itself before use — this is a draft reference figure, not a substitute for the stamped rating.</p>`:''}
-      ${p.wtSrc?`<p class="note" style="margin-top:8px">Ship weight source: ${p.wtSrc}. This is a manufacturer/distributor-published unit weight, not a re-weigh of Phatrigging's own stock — actual shipment weight (with packaging) may vary slightly.</p>`:''}
+      ${srcNoteHTML(p)}
       ${u ? `<p class="note" style="margin-top:8px">${t.name} pricing${t.disc>0 ? ` · ${Math.round(t.disc*100)}% off ${money(p.list)} list` : ''}</p>
         ${STOCK[p.sku] == null ? `<div class="order-stock">${buyStockHTML(p.sku)}</div>` : ''}` : ''}
       ${p.ply ? slingChartHTML(p.ply, p.width) : ''}
@@ -1819,6 +1817,22 @@ function orderCardHTML(cat, grp, u){
 }
 
 /* category tiles shown when no category is picked */
+/* one short source line per item — the long research notes stay in the data, not on the page */
+function srcBrand(src){
+  const s = String(src || '');
+  const R = [[/crosby|mckissick/i,'Crosby'],[/columbus mckinnon|\bCM\b/,'Columbus McKinnon'],[/dura?bilt/i,'Durabilt'],[/lift-all/i,'Lift-All'],[/harrington/i,'Harrington'],[/tiger lifting/i,'Tiger Lifting'],[/tulsa chain/i,'Tulsa Chain'],[/arabi/i,'Arabi Sling'],[/industrial wire rope/i,'Industrial Wire Rope'],[/cartec/i,'CARTEC'],[/green pin/i,'Green Pin'],[/campbell/i,'Campbell'],[/black bear/i,'Black Bear'],[/datrex/i,'Datrex'],[/cordage/i,'Cordage']];
+  for(const [re,n] of R) if(re.test(s)) return n;
+  return '';
+}
+function srcNoteHTML(p){
+  const b = [];
+  if(p.cap && p.cap.src) b.push(srcBrand(p.cap.src));
+  if(p.wllSrc) b.push(srcBrand(p.wllSrc));
+  if(p.wtSrc) b.push(srcBrand(p.wtSrc));
+  const names = [...new Set(b.filter(Boolean))];
+  if(!names.length) return '';
+  return `<p class="note" style="margin-top:8px">${names.join(' · ')} catalog figures — check the stamp or tag on the piece before use.</p>`;
+}
 function tilesHTML(){
   return `<div class="sechead"><h3>Product lines</h3><div class="rule"></div>
       <span class="tile-count">${ITEMS.length} catalog items</span></div>

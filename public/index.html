@@ -2785,9 +2785,10 @@ document.addEventListener('DOMContentLoaded', function(){
   document.addEventListener('keydown', e => { if(e.key === 'Escape') closeSignIn(); });
 
   const _signIn = signIn;
-  signIn = function(){ _signIn(); if(!$('app').classList.contains('hidden')) closeSignIn(); };
+  /* `await`: the real sign-in is async, so the app only becomes visible after it
+     resolves. Checking synchronously left the pop-up on screen after a successful sign-in. */
+  signIn = async function(){ await _signIn(); if(!$('app').classList.contains('hidden')) closeSignIn(); };
   $('signIn').onclick = signIn;
-  $('pw').addEventListener('keydown', e => { if(e.key === 'Enter') signIn(); });
   const _out = $('signOut').onclick;
   $('signOut').onclick = () => { _out(); place(); if(mq.matches) openSignIn(); };
 

@@ -2353,7 +2353,7 @@ function acctHeaderHTML(u){
       <div class="mono" style="font-size:15px;letter-spacing:.16em;color:var(--steel)">RIG CREDIT BALANCE</div>
       <div class="pts">${u.points.toLocaleString()} <small>PTS</small></div>
       <div class="muted" style="margin-top:6px">Worth <b>${money(Math.floor(u.points/POINTS_PER_CREDIT)*CREDIT_VALUE)}</b> at checkout.
-      ${tierOf(u.spend).name} earns <b>${ptsText(earnRate(u))} per $1</b> (${+(earnRate(u) * 100).toFixed(2)}% back);
+      ${tierOf(u.spend).name} earns <b>${ptsText(earnRate(u))} per $1</b> (${+(earnRate(u)).toFixed(2)}% back);
       ${POINTS_PER_CREDIT.toLocaleString()} pts = ${money(CREDIT_VALUE)}.</div>
     </div>
   </div>`;

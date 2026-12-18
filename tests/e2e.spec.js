@@ -383,6 +383,22 @@ async function main() {
   const pref = { GR70: 'CHAIN70', GR100: 'CHAIN100', GR120: 'CHAIN120' };
   const badCode = chainCodes.filter(c => !c.part || !c.part.startsWith(pref[c.grp]) || !/^CHAIN(70|100|120)\d{4}$/.test(c.part));
   ok(badCode.length === 0, `every chain row needs a CHAIN+grade+YY+NN barrel code: ${JSON.stringify(badCode)}`);
+  const labels = await page.evaluate(() => {
+    const chainHtml = selectorHTML('Chain', null);
+    const shackleHtml = selectorHTML('Shackles', null);
+    const it = ITEMS.find(i => i.upn === 'PH-00596');
+    return {
+      chainSpec: it.spec,
+      chainHead: chainHtml.includes('<th>Barrel code</th>'), chainPartHead: chainHtml.includes('<th>Part #</th>'),
+      chainChip: chainHtml.includes('<span>Barrel code</span>'),
+      shackleHead: shackleHtml.includes('<th>Part #</th>'), shackleChip: shackleHtml.includes('<span>Part #</span>'),
+      note: (noteFor('Chain', 'GR100') || {}).text || ''
+    };
+  });
+  ok(labels.chainSpec === 'Barrel code CHAIN1002501', `chain cart line should read Barrel code: ${labels.chainSpec}`);
+  ok(labels.chainHead && !labels.chainPartHead && labels.chainChip, 'chain uses "Barrel code" as the column / specs label');
+  ok(labels.shackleHead && labels.shackleChip, 'other lines keep "Part #"');
+  ok(/barrel codes/.test(labels.note), 'the chain note explains the barrel code');
 
   ok(pageErrors.length === 0, `no uncaught JS errors expected, got: ${JSON.stringify(pageErrors)}`);
 

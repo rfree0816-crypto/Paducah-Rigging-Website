@@ -1040,6 +1040,23 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
   .carttbl .rm{min-height:44px;padding:8px 4px}
   .cardrow .linkbtn{min-height:44px;padding:10px 4px}
 }
+/* ---------- catalog search ---------- */
+.searchrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}
+.srlabel{font-family:'IBM Plex Mono';font-size:15px;letter-spacing:.1em;text-transform:uppercase;color:var(--steel);font-weight:600}
+.catsearch{flex:1 1 320px;min-height:48px;padding:10px 14px;font-family:inherit;font-size:17px;color:var(--ink);background:#fff;border:1.5px solid var(--steel);border-radius:2px}
+.catsearch::placeholder{color:#55697D;opacity:1}
+.catsearch:focus{outline:2px solid var(--safety);outline-offset:1px}
+.searchcount{font-family:'IBM Plex Mono';font-size:15px;color:var(--steel);margin:0 0 8px}
+.searchlist{display:flex;flex-direction:column;gap:8px}
+.sres{display:flex;justify-content:space-between;gap:14px;align-items:center;text-align:left;width:100%;min-height:56px;padding:10px 14px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--safety);border-radius:2px;cursor:pointer;font-family:inherit;color:var(--ink);font-size:17px}
+.sres:hover,.sres:focus-visible{border-color:var(--safety);background:var(--paper)}
+.sres:focus-visible{outline:2px solid var(--safety);outline-offset:2px}
+.sres-main{display:block;min-width:0}
+.sres-main b{font-size:18px}
+.sres-main .sku{display:block;margin-top:3px;letter-spacing:.02em}
+.sres-side{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.sres-side b{font-size:18px}
+.sres-wll{font-family:'IBM Plex Mono';font-size:15px;color:var(--steel);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1187,6 +1204,11 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
       <h3 id="gridHead">Product lines</h3>
       <div class="rule"></div>
       <span class="gh-count" id="gridCount"></span>
+    </div>
+    <div class="searchrow">
+      <label class="srlabel" for="pubSearch">Find an item</label>
+      <input id="pubSearch" class="catsearch" type="search" autocomplete="off"
+        placeholder="Part number, size, or name — e.g. 1018375 or 5/8 shackle">
     </div>
     <div class="filters" id="pubFilters"></div>
     <div class="grid" id="pubGrid"></div>
@@ -1485,6 +1507,7 @@ let DB = (function(){
 let session = null;   // email of signed-in user
 let view = 'catalog';
 let filter = 'All';
+let search = '';           // signed-in catalog search text
 const payMethod = 'card';
 let agreed = false;
 let applyCredit = false;
@@ -1614,6 +1637,7 @@ function renderDemoRows(){
 }
 /* ---------- public (logged-out) catalog ---------- */
 let pubFilter = 'All';
+let pubSearch = '';       // public catalog search text
 const LOCK = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
   <rect x="4" y="11" width="16" height="10" rx="1"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg>`;
 
@@ -1979,15 +2003,61 @@ function selectorHTML(cat, u){
   </details>`;
 }
 
+/* ---------- catalog search: part number, size, or words, across every line ---------- */
+function searchItems(q){
+  const terms = String(q || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if(!terms.length) return [];
+  return ITEMS.filter(i => {
+    const hay = [i.name, nameSub(i.name), i.part, i.upn, i.cat, i.grp, i.size, i.grade, i.uom === 'ft' ? 'feet' : ''].join(' ').toLowerCase();
+    return terms.every(t => hay.includes(t));
+  });
+}
+function searchResultsHTML(q, u){
+  const res = searchItems(q);
+  const clean = escHtml(q.trim());
+  if(!res.length) return `<div class="tag empty"><h3>No match for &ldquo;${clean}&rdquo;</h3>
+    <p class="muted">Try a part number like 1018375, a size like 5/8 shackle, or a word like choker or binder.</p></div>`;
+  const shown = res.slice(0, 60);
+  return `<p class="searchcount">${res.length} item${res.length===1?'':'s'} match &ldquo;${clean}&rdquo;${res.length>shown.length?` — showing the first ${shown.length}`:''}</p>
+  <div class="searchlist">
+    ${shown.map(i => {
+      const cap = i.cap && i.cap.rating ? i.cap.rating : (i.wll ? i.wll.v.toLocaleString() + ' lb vertical' : '');
+      return `<button class="sres" type="button" data-sres="${escHtml(i.upn)}">
+        <span class="sres-main"><b>${escHtml(i.name)}</b>${nameSub(i.name)?` <span class="name-sub">${nameSub(i.name)}</span>`:''}
+          <span class="sku">${escHtml(i.cat)}${i.grp?' · '+escHtml(i.grp):''} · Part ${escHtml(i.part||'—')} · ${escHtml(i.upn)}</span></span>
+        <span class="sres-side">${u ? `<b class="mono">${money(netPrice(i, u))}</b>` : ''}${cap?`<span class="sres-wll">${escHtml(cap)}</span>`:''}</span>
+      </button>`;
+    }).join('')}
+  </div>`;
+}
+function openSearchHit(sku, signedIn){
+  const i = ITEMS.find(x => x.upn === sku); if(!i) return;
+  /* select the item under the same key the picker renders with: a line with no
+     group tabs (Shackles) is keyed "Category|", even though its items carry a group name */
+  const gs = groupsOf(i.cat);
+  const g = gs.length ? (gs.indexOf(i.grp) >= 0 ? i.grp : gs[0]) : '';
+  itemSel[keyOf(i.cat, g)] = i.upn;
+  if(gs.length) grpSel[i.cat] = g;
+  if(signedIn){ filter = i.cat; search = ''; render(); }
+  else { pubFilter = i.cat; pubSearch = ''; const ps = document.getElementById('pubSearch'); if(ps) ps.value = ''; pubRender(); }
+  const os = document.getElementById('orderSlot');
+  if(os && os.scrollIntoView) os.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
 function catalogHTML(u){
   const t = tierOf(u.spend);
   return `<div class="sechead"><h3>Catalog</h3><div class="rule"></div>
       <span class="mono" style="font-size:15px;color:var(--steel)">${ITEMS.length} items · ${DEMO_MODE ? '<b style="color:var(--oxide)">DEMO ACCOUNT</b> — sample pricing' : 'your ' + t.name + ' pricing'}</span></div>
-    <div class="filters">
-      <button class="chip ${filter==='All'?'on':''}" data-cat="All">All lines</button>
-      ${CATS_META.map(c => `<button class="chip ${filter===c.name?'on':''}" data-cat="${c.name}">${c.name}</button>`).join('')}
+    <div class="searchrow">
+      <label class="srlabel" for="catSearch">Find an item</label>
+      <input id="catSearch" class="catsearch" type="search" autocomplete="off" value="${escHtml(search)}"
+        placeholder="Part number, size, or name — e.g. 1018375 or 5/8 shackle">
     </div>
-    ${ filter === 'All' ? tilesHTML() : selectorHTML(filter, u) }`;
+    <div class="filters">
+      <button class="chip ${filter==='All' && !search.trim()?'on':''}" data-cat="All">All lines</button>
+      ${CATS_META.map(c => `<button class="chip ${filter===c.name && !search.trim()?'on':''}" data-cat="${c.name}">${c.name}</button>`).join('')}
+    </div>
+    <div id="searchOut">${ search.trim() ? searchResultsHTML(search, u) : (filter === 'All' ? tilesHTML() : selectorHTML(filter, u)) }</div>`;
 }
 
 function pubRender(){
@@ -2007,20 +2077,29 @@ function pubRender(){
   pf.innerHTML = pf.hidden ? '' :
     `<button class="chip" data-pcat="All">All lines</button>` +
     CATS_META.map(c => `<button class="chip ${pubFilter===c.name?'on':''}" data-pcat="${c.name}">${c.name}</button>`).join('');
-  document.getElementById('pubGrid').className = pubFilter === 'All' ? 'tiles' : '';
-  document.getElementById('pubGrid').innerHTML =
-    pubFilter === 'All'
+  const searching = pubSearch.trim().length > 0;
+  document.getElementById('pubGrid').className = searching ? 'searchwrap' : (pubFilter === 'All' ? 'tiles' : '');
+  document.getElementById('pubGrid').innerHTML = searching
+    ? searchResultsHTML(pubSearch, null)
+    : (pubFilter === 'All'
       ? CATS_META.map(c => `<button class="tag tile" data-pcat="${c.name}">
           ${photoHTML(c.name, '', '')}
           <div class="tile-body"><h4>${c.name}</h4>
             <div class="tile-count">${c.count} items</div>
           </div></button>`).join('')
-      : selectorHTML(pubFilter, null);
+      : selectorHTML(pubFilter, null));
   wirePublic();
 }
 
 function wirePublic(){
-  document.querySelectorAll('[data-pcat]').forEach(b => b.onclick = () => { pubFilter = b.dataset.pcat; pubRender(); });
+  const ps = document.getElementById('pubSearch');
+  if(ps) ps.oninput = () => { pubSearch = ps.value; pubRender(); };
+  document.querySelectorAll('[data-sres]').forEach(b => b.onclick = () => openSearchHit(b.dataset.sres, false));
+  document.querySelectorAll('[data-pcat]').forEach(b => b.onclick = () => {
+    pubFilter = b.dataset.pcat; pubSearch = '';
+    const p = document.getElementById('pubSearch'); if(p) p.value = '';
+    pubRender();
+  });
   document.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { grpSel[b.dataset.gcat] = b.dataset.grp; pubRender(); });
   const s = document.getElementById('itemsel');
   if(s) s.onchange = () => refreshOrderCard(s);
@@ -2572,8 +2651,20 @@ function wireAdmin(){
 
 /* =======================  EVENTS  ======================= */
 function wire(){
-  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { filter = b.dataset.cat; render(); });
+  document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { filter = b.dataset.cat; search = ''; render(); });
   document.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { grpSel[b.dataset.gcat] = b.dataset.grp; render(); });
+  document.querySelectorAll('[data-sres]').forEach(b => b.onclick = () => openSearchHit(b.dataset.sres, true));
+  const cs = document.getElementById('catSearch');
+  if(cs){
+    cs.oninput = () => {
+      search = cs.value;
+      const out = document.getElementById('searchOut'), u = me();
+      if(!out || !u) return;
+      out.innerHTML = search.trim() ? searchResultsHTML(search, u) : (filter === 'All' ? tilesHTML() : selectorHTML(filter, u));
+      wire();
+    };
+    cs.onkeydown = e => { if(e.key === 'Escape' && cs.value){ e.stopPropagation(); cs.value = ''; search = ''; cs.oninput(); } };
+  }
   const isel = document.getElementById('itemsel');
   if(isel) isel.onchange = () => refreshOrderCard(isel);
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { view = b.dataset.go; render(); });
@@ -2846,7 +2937,15 @@ document.addEventListener('DOMContentLoaded', function(){
   function place(){ if(!form) return; const t = mq.matches ? mobHost : deskHost;
     if(t && form.parentNode !== t) t.appendChild(form); }
   place();
-  function onMq(){ place(); if(!mq.matches && form && form.parentNode === deskHost && !$('signInModal').classList.contains('hidden')) closeSignIn(); }
+  /* crossing the breakpoint with the dialog open: put the form in the inline column and close
+     when that column is on screen; otherwise keep the form inside the dialog so it never goes blank */
+  function onMq(){
+    place();
+    const m = $('signInModal');
+    if(!m || m.classList.contains('hidden') || mq.matches) return;
+    if(!$('loginPage').classList.contains('hidden')) closeSignIn();
+    else if(form && form.parentNode !== mobHost) mobHost.appendChild(form);
+  }
   if(mq.addEventListener) mq.addEventListener('change', onMq);
   else if(mq.addListener) mq.addListener(onMq);
 

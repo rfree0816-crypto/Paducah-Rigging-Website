@@ -341,6 +341,43 @@ async function main() {
   await page.evaluate(() => { afterSignIn = window.__savedAfter; sb = window.__savedSb;
     document.getElementById('app').classList.add('hidden'); document.getElementById('loginPage').classList.remove('hidden'); session = null; });
 
+  // ---------- catalog search: part number, across every line ----------
+  await page.evaluate(() => showPublic());
+  await page.waitForTimeout(250);
+  await page.fill('#pubSearch', '1018375');
+  await page.waitForTimeout(200);
+  let hits = await page.$$eval('.sres', els => els.map(e => e.innerText.replace(/\s+/g, ' ')));
+  ok(hits.length === 1 && /1\/4" SPA/.test(hits[0]), `public search for part 1018375 should find the 1/4" SPA, got ${JSON.stringify(hits)}`);
+  ok(!/\$/.test(await page.$eval('#pubGrid', el => el.innerText)), 'public search results must not show prices');
+  await page.click('.sres');
+  await page.waitForTimeout(300);
+  ok(await page.$eval('.order-card h4', el => el.textContent) === '1/4" SPA', 'clicking a search result should open that item');
+  await page.fill('#pubSearch', 'zzzz');
+  await page.waitForTimeout(200);
+  ok(/No match/.test(await page.$eval('#pubGrid', el => el.innerText)), 'a search with no hits should say so');
+  await page.fill('#pubSearch', '');
+  await page.waitForTimeout(200);
+  ok(await page.$$eval('.sres', els => els.length) === 0, 'clearing the search returns to the normal view');
+
+  await page.evaluate(() => window.openSignIn());
+  await page.waitForTimeout(300);
+  await page.fill('#email', 'ops@midsouthcrane.com'); await page.fill('#pw', 'demo'); await page.click('#signIn');
+  await page.waitForTimeout(500);
+  await page.click('[data-view="catalog"]'); await page.waitForTimeout(200);
+  await page.fill('#catSearch', '1019470');
+  await page.waitForTimeout(200);
+  hits = await page.$$eval('.sres', els => els.map(e => e.innerText.replace(/\s+/g, ' ')));
+  ok(hits.length === 1 && /3\/8" SAS/.test(hits[0]), `signed-in search for 1019470 should find 3/8" SAS, got ${JSON.stringify(hits)}`);
+  ok(/\$/.test(hits[0]), 'signed-in search results show the account price');
+  await page.click('.sres');
+  await page.waitForTimeout(400);
+  ok(await page.$eval('#view .order-card h4', el => el.textContent) === '3/8" SAS', 'signed-in search hit opens the item card');
+  await page.fill('#catSearch', 'choker hook');
+  await page.waitForTimeout(250);
+  hits = await page.$$eval('.sres', els => els.length);
+  ok(hits >= 3, `signed-in word search "choker hook" should return several items, got ${hits}`);
+  await page.click('#signOut'); await page.waitForTimeout(250);
+
   ok(pageErrors.length === 0, `no uncaught JS errors expected, got: ${JSON.stringify(pageErrors)}`);
 
   await browser.close();

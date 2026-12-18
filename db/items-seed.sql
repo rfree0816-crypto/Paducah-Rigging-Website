@@ -1,5 +1,5 @@
 -- ============================================================================
--- Phatrigging catalog seed — 371 items from the live site's ITEMS array.
+-- Phatrigging catalog seed — 372 items from the live site's ITEMS array.
 -- Run in the Supabase SQL Editor AFTER schema.sql. Idempotent: re-running
 -- updates prices and names rather than erroring on duplicate SKUs.
 -- ============================================================================
@@ -369,8 +369,8 @@ values
 ('PH-00587', 'CHAIN702502', '5/16" GR70 Alloy Chain — cut to length', 'Chain', 'GR70', 'ft', 0.93, false, null, null, null, '4,700 lb', 3.0636),
 ('PH-00588', 'CHAIN702402', '3/8" GR70 Alloy Chain — cut to length', 'Chain', 'GR70', 'ft', 1.31, false, null, null, null, '6,600 lb', 4.3159),
 ('PH-00589', 'CHAIN702601', '1/2" GR70 Alloy Chain — cut to length', 'Chain', 'GR70', 'ft', 2.4, false, null, null, null, '11,300 lb', 4.9059),
-('PH-00590', '', '1/4" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 0.6, false, null, null, null, null, 3.5604),
-('PH-00591', '', '5/16" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 1.06, false, null, null, null, '5,700 lb', 4.4608),
+('PH-00597', 'CHAIN1002401', '1/16" (7/32") GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 0.6, false, null, null, null, '3,100 lb', 5.4337),
+('PH-00590', '', '1/4" (9/32") GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 0.73, false, null, null, null, '4,300 lb', 3.5604),
 ('PH-00592', 'CHAIN1002504', '3/8" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 1.52, false, null, null, null, '8,800 lb', 5.3613),
 ('PH-00593', '', '1/2" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 2.72, false, null, null, null, '15,000 lb', 9.4806),
 ('PH-00594', '', '5/8" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 3.72, false, null, null, null, '22,600 lb', 13.2169),
@@ -392,5 +392,5 @@ on conflict (sku) do update set
   cap_rating = excluded.cap_rating,
   list_price = excluded.list_price;
 
--- sanity: should print 371
+-- sanity: should print 372
 select count(*) as items_loaded from public.items;

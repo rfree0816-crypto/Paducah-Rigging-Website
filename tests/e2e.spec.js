@@ -378,6 +378,15 @@ async function main() {
   ok(hits >= 3, `signed-in word search "choker hook" should return several items, got ${hits}`);
   await page.click('#signOut'); await page.waitForTimeout(250);
 
+  // ---------- chain barrel codes follow CHAIN + grade + YY + NN; a code is never shared by two sizes ----------
+  const chainCodes = await page.evaluate(() => ITEMS.filter(i => i.cat === 'Chain').map(i => ({ upn: i.upn, grp: i.grp, part: i.part || '' })));
+  const pref = { GR70: 'CHAIN70', GR100: 'CHAIN100', GR120: 'CHAIN120' };
+  const badPrefix = chainCodes.filter(c => c.part && !c.part.startsWith(pref[c.grp]));
+  ok(badPrefix.length === 0, `chain barrel code must start with CHAIN + grade: ${JSON.stringify(badPrefix)}`);
+  const seen = {}; const dup = [];
+  chainCodes.forEach(c => { if (c.part) { if (seen[c.part]) dup.push(c.part + ' on ' + seen[c.part] + ' and ' + c.upn); else seen[c.part] = c.upn; } });
+  ok(dup.length === 0, `a barrel code cannot sit on two chain sizes: ${JSON.stringify(dup)}`);
+
   ok(pageErrors.length === 0, `no uncaught JS errors expected, got: ${JSON.stringify(pageErrors)}`);
 
   await browser.close();

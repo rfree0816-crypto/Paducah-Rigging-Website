@@ -317,6 +317,30 @@ async function main() {
   ok(await page.$eval('#publicPage', el => !el.classList.contains('hidden')), 'Back to catalog should return to the public catalog');
   await page.setViewportSize({ width: 1280, height: 720 });
 
+  // ---------- pop-up closes after an async sign-in (the real Supabase path) ----------
+  await page.evaluate(() => window.openSignIn());
+  await page.waitForTimeout(250);
+  ok(await page.$eval('#signInModal', el => !el.classList.contains('hidden')), 'pop-up should open for the async sign-in check');
+  await page.evaluate(() => {
+    window.__savedAfter = afterSignIn; window.__savedSb = sb;
+    sb = { auth: { signInWithPassword: async () => ({ data: { user: { id: 'async-test' } }, error: null }) } };
+    afterSignIn = async () => {   // behaves like the real one: reveals the app a moment later
+      await new Promise(r => setTimeout(r, 120));
+      document.getElementById('loginPage').classList.add('hidden');
+      document.getElementById('publicPage').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+    };
+  });
+  await page.fill('#email', 'someone@realsignin.com');
+  await page.fill('#pw', 'password123');
+  await page.click('#signIn');
+  await page.waitForTimeout(500);
+  ok(await page.$eval('#signInModal', el => el.classList.contains('hidden')), 'pop-up must close after an async sign-in resolves');
+  ok(await page.evaluate(() => document.body.style.overflow === ''), 'page scroll must be unlocked after sign-in');
+  ok(await page.$eval('#app', el => !el.classList.contains('hidden')), 'app should be visible after async sign-in');
+  await page.evaluate(() => { afterSignIn = window.__savedAfter; sb = window.__savedSb;
+    document.getElementById('app').classList.add('hidden'); document.getElementById('loginPage').classList.remove('hidden'); session = null; });
+
   ok(pageErrors.length === 0, `no uncaught JS errors expected, got: ${JSON.stringify(pageErrors)}`);
 
   await browser.close();

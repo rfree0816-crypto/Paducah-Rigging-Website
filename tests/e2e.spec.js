@@ -274,7 +274,7 @@ async function main() {
 
   // ---------- admin approvals (preview mode) ----------
   await page.waitForTimeout(120);
-  await page.fill('#email', 'ops@midsouthcrane.com');
+  await page.fill('#email', 'shop@paducahmarine.com');
   await page.fill('#pw', 'demo');
   await page.click('#signIn');
   await page.waitForTimeout(300);

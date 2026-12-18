@@ -436,5 +436,14 @@ grant execute on function public.approve_account(uuid, text)         to authenti
 grant execute on function public.set_account_tier(uuid, text)        to authenticated;
 grant execute on function public.pending_accounts()                  to authenticated;
 
+-- Postgres grants EXECUTE on every new function to PUBLIC by default, which
+-- would make these callable by anon regardless of the grants above. Take that
+-- back so the API surface is exactly the roles named here.
+revoke all on function public.place_order(jsonb, text, text) from public;
+revoke all on function public.approve_account(uuid, text)        from public;
+revoke all on function public.set_account_tier(uuid, text)       from public;
+revoke all on function public.pending_accounts()                 from public;
+revoke all on function public.is_admin()                         from public;
+
 -- no insert/update/delete on orders for anyone but the definer functions
 grant usage on sequence public.order_seq to service_role;

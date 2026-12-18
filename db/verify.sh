@@ -138,6 +138,9 @@ echo "-- 7. anon cannot create orders at all --"
 expect_err  "set role anon; insert into public.orders (id, account_id, tier_at_order) values ('X','$A','Gold');" \
             "permission denied" "anon cannot insert an order row directly"
 
+expect_err  "set role anon; select * from public.place_order('[{\"sku\":\"PH-00150\",\"qty\":1}]'::jsonb);" \
+            "permission denied|not signed in" "anon cannot call place_order via default PUBLIC execute"
+
 echo
 echo "======================================"
 echo "  $pass passed, $fail failed"

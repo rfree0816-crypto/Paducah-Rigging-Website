@@ -22,19 +22,30 @@ must never appear in the page, in the repo, or in a screenshot.
 ## 1. Create the project
 
 1. Sign up at [supabase.com](https://supabase.com) — free tier is enough to build and test.
-2. **New project.** Name it `phatrigging`. Region: **us-east-1** (closest to Paducah).
-3. Save the database password it generates somewhere safe. You won't need it for the site, only for direct database access.
+2. **New project.** Name it `PhatRigging`.
+3. **Region.** The dropdown shows `Americas`; click "Need a specific region?" and pick **East US (North Virginia)** — closest to Paducah.
+4. **GitHub (optional):** leave it blank. Not needed.
+5. **Database password:** save it in a password manager. You won't need it for the site.
+6. **Data access** — the three checkboxes:
+
+| Checkbox | Set it to | Why |
+|---|---|---|
+| Enable Data API | **ON** | The page talks to Postgres through this |
+| Grant API access to new tables automatically | **OFF** | Auto-grant hands `anon` table-level SELECT, which includes `list_price` — that undoes the column-level price wall in `schema.sql` |
+| Enable RLS on new tables automatically | **ON** (optional) | Harmless safety net; `schema.sql` already enables RLS on every table it creates |
 
 ## 2. Collect two values
 
-Project Settings → API:
+**Settings → API Keys** (Supabase has no separate "Settings → API" page now; the **Connect** dialog also shows both):
 
 | Value | Goes where | Secret? |
 |---|---|---|
 | Project URL (`https://xxxx.supabase.co`) | `SUPABASE_URL` in the page | No |
-| `anon` `public` key | `SUPABASE_ANON_KEY` in the page | No |
+| **Publishable** key (`sb_publishable_...`) | `SUPABASE_KEY` in the page | No |
 
-Send me those two and I'll wire the client. Never send the `service_role` key.
+Send me those two and I'll wire the client. Use the **publishable** key, not a long `eyJ...` string — the legacy `anon` and `service_role` keys are being deprecated in early 2027, and `eyJ...` means you copied a legacy key.
+
+Never send the **secret** key (`sb_secret_...`) or the legacy `service_role` key.
 
 ## 3. Run the schema
 

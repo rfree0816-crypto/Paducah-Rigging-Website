@@ -279,6 +279,9 @@ async function main() {
   await page.click('#signIn');
   await page.waitForTimeout(300);
   ok(await page.$eval('#navAdmin', el => !el.hidden), 'preview mode should show the Approvals button');
+  const call = await page.$eval('#app .topbar a.navcall', el => ({ href: el.getAttribute('href'), text: el.innerText, shown: !!el.offsetParent, h: Math.round(el.getBoundingClientRect().height) }));
+  ok(call.shown && call.href === 'tel:+12704433953' && /270.*443-3953/.test(call.text), `signed-in top bar shows the shop phone as a call link: ${JSON.stringify(call)}`);
+  ok(call.h >= 44, `phone link tap target is at least 44px (got ${call.h})`);
   await page.click('#navAdmin');
   await page.waitForTimeout(300);
   ok(await page.$eval('#view', el => /Waiting for approval/.test(el.innerHTML)), 'admin view should render the approval queue');

@@ -1963,6 +1963,14 @@ document.getElementById('pubSignIn2').onclick = showLogin;
 const ACCOUNT_ENDPOINT = 'https://formspree.io/f/xeaaalbb';
 
 function showRequest(){
+  /* reached from inside the sign-in pop-up: close it, or it stays on top and the
+     sign-in button never seems to go away */
+  const sm = document.getElementById('signInModal');
+  if(sm) sm.classList.add('hidden');
+  document.body.style.overflow = '';
+  /* put the form back on the landing page if it was parked in the pop-up host */
+  const fm = document.getElementById('signInForm'), dh = document.getElementById('deskFormHost');
+  if(fm && dh && fm.parentNode && fm.parentNode.id === 'mobFormHost') dh.appendChild(fm);
   document.getElementById('publicPage').classList.add('hidden');
   document.getElementById('loginPage').classList.add('hidden');
   document.getElementById('reqPage').classList.remove('hidden');

@@ -299,6 +299,24 @@ async function main() {
   await page.click('#signOut');
   await page.waitForTimeout(150);
 
+  // ---------- Request one from inside the sign-in pop-up closes the pop-up ----------
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.evaluate(() => window.openSignIn());
+  await page.waitForTimeout(300);
+  ok(await page.$eval('#signInModal', el => !el.classList.contains('hidden')), 'sign-in pop-up should open on a phone viewport');
+  ok(await page.$eval('#loginRequest', el => el.offsetParent !== null), 'Request one link should be visible in the pop-up');
+  await page.click('#loginRequest');
+  await page.waitForTimeout(250);
+  ok(await page.$eval('#signInModal', el => el.classList.contains('hidden')), 'clicking Request one must close the sign-in pop-up');
+  ok(await page.$eval('#reqPage', el => !el.classList.contains('hidden')), 'clicking Request one should show the request page');
+  ok(await page.evaluate(() => document.body.style.overflow === ''), 'page scroll must be unlocked after Request one');
+  ok(await page.evaluate(() => document.getElementById('signInForm').parentNode.id !== 'mobFormHost'), 'sign-in form should be moved back out of the pop-up host');
+  ok(!/\bundefined\b|\bNaN\b/.test(await page.$eval('#reqPage', el => el.innerHTML)), 'REQUEST PAGE BAD RENDER');
+  await page.click('#reqBack');
+  await page.waitForTimeout(200);
+  ok(await page.$eval('#publicPage', el => !el.classList.contains('hidden')), 'Back to catalog should return to the public catalog');
+  await page.setViewportSize({ width: 1280, height: 720 });
+
   ok(pageErrors.length === 0, `no uncaught JS errors expected, got: ${JSON.stringify(pageErrors)}`);
 
   await browser.close();

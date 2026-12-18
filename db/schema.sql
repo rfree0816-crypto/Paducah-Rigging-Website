@@ -72,8 +72,8 @@ create table if not exists public.freight_rates (
 );
 
 insert into public.freight_rates (mode, per_cwt, min_charge, accessorial) values
-  ('LTL',     4.19, 45.00, 35.00),
-  ('Courier', 0.00, 18.00,  0.00)
+  ('LTL',     19.00, 0.00, 145.00),
+  ('Courier', 42.00, 0.00,  18.00)
 on conflict (mode) do update set
   per_cwt = excluded.per_cwt,
   min_charge = excluded.min_charge,
@@ -183,12 +183,14 @@ create table if not exists public.orders (
   weight_lb    numeric(10,2) not null default 0,
   subtotal     numeric(12,2) not null default 0,
   freight      numeric(10,2) not null default 0,
+  tax          numeric(12,2) not null default 0,
   total        numeric(12,2) not null default 0,
   stripe_payment_intent text,
   card_last4   text
 );
 
 create index if not exists orders_account_idx on public.orders (account_id, placed_at desc);
+alter table public.orders add column if not exists tax numeric(12,2) not null default 0;
 
 create table if not exists public.order_lines (
   id             bigserial primary key,
@@ -232,6 +234,7 @@ declare
   v_sub     numeric(12,2) := 0;
   v_wt      numeric(10,2) := 0;
   v_freight numeric(10,2);
+  v_tax     numeric(12,2) := 0;
   v_order   text;
 begin
   if v_uid is null then
@@ -295,12 +298,14 @@ begin
     round((v_wt / 100.0) * v_rate.per_cwt, 2)
   ) + v_rate.accessorial;
   v_freight := round(v_freight * (1 - v_tier.freight_discount), 2);
+  v_tax := round(v_sub * 0.06, 2);
 
   update public.orders set
     weight_lb = round(v_wt, 2),
     subtotal  = v_sub,
     freight   = v_freight,
-    total     = round(v_sub + v_freight, 2)
+    tax       = v_tax,
+    total     = round(v_sub + v_freight + v_tax, 2)
   where id = v_order;
 
   return (select to_jsonb(o) from public.orders o where o.id = v_order);

@@ -86,9 +86,9 @@ echo "-- 3. server recomputes price; the browser cannot influence it --"
 expect_val  "set request.jwt.claim.sub='$A'; set role authenticated; select (public.place_order('[{\"sku\":\"PH-00150\",\"qty\":2,\"unit_price\":0.01,\"price\":0.01,\"extended\":0.02}]'::jsonb,'1 A St','LTL')->>'subtotal')::numeric;" \
             "16.20" "subtotal uses DB price x tier (8.27 x .98 x 2), not the sent 0.01"
 expect_val  "set request.jwt.claim.sub='$A'; set role authenticated; select (public.place_order('[{\"sku\":\"PH-00150\",\"qty\":2}]'::jsonb,'1 A St','LTL')->>'freight')::numeric;" \
-            "80.00" "freight computed server-side (min_charge + accessorial)"
+            "145.04" "freight computed server-side from the rate card"
 expect_val  "set request.jwt.claim.sub='$A'; set role authenticated; select (public.place_order('[{\"sku\":\"PH-00150\",\"qty\":2}]'::jsonb,'1 A St','LTL')->>'total')::numeric;" \
-            "96.20" "total = recomputed subtotal + freight"
+            "162.21" "total = recomputed subtotal + freight + tax"
 expect_val  "select unit_price from public.order_lines order by id desc limit 1;" \
             "8.10" "stored line price is the Bronze net price"
 expect_val  "select count(*) from public.order_lines where unit_price = 0.01;" \

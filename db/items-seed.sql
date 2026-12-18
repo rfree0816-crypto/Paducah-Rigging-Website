@@ -370,14 +370,15 @@ values
 ('PH-00588', 'CHAIN702402', '3/8" GR70 Alloy Chain — cut to length', 'Chain', 'GR70', 'ft', 1.31, false, null, null, null, '6,600 lb'),
 ('PH-00589', 'CHAIN702601', '1/2" GR70 Alloy Chain — cut to length', 'Chain', 'GR70', 'ft', 2.4, false, null, null, null, '11,300 lb'),
 ('PH-00597', 'CHAIN1002401', '1/16" (7/32") GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 0.6, false, null, null, null, '3,100 lb'),
-('PH-00590', '', '1/4" (9/32") GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 0.73, false, null, null, null, '4,300 lb'),
+('PH-00590', 'CHAIN1002601', '1/4" (9/32") GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 0.73, false, null, null, null, '4,300 lb'),
+('PH-00591', 'CHAIN1002601', '5/16" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 1.06, false, null, null, null, '5,700 lb'),
 ('PH-00592', 'CHAIN1002504', '3/8" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 1.52, false, null, null, null, '8,800 lb'),
-('PH-00593', '', '1/2" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 2.72, false, null, null, null, '15,000 lb'),
-('PH-00594', '', '5/8" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 3.72, false, null, null, null, '22,600 lb'),
-('PH-00595', '', '3/4" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 5.78, false, null, null, null, '35,300 lb'),
-('PH-00596', '', '7/8" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 7.32, false, null, null, null, '42,700 lb'),
-('PH-00598', '', '3/8" GR120 Alloy Chain — cut to length', 'Chain', 'GR120', 'ft', 1.75, false, null, null, null, '10,600 lb'),
-('PH-00599', '', '1/2" GR120 Alloy Chain — cut to length', 'Chain', 'GR120', 'ft', 3.09, false, null, null, null, '17,900 lb')
+('PH-00593', 'CHAIN1002603', '1/2" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 2.72, false, null, null, null, '15,000 lb'),
+('PH-00594', 'CHAIN1002603', '5/8" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 3.72, false, null, null, null, '22,600 lb'),
+('PH-00595', 'CHAIN1002601', '3/4" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 5.78, false, null, null, null, '35,300 lb'),
+('PH-00596', 'CHAIN1002501', '7/8" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 7.32, false, null, null, null, '42,700 lb'),
+('PH-00598', 'CHAIN1202601', '3/8" GR120 Alloy Chain — cut to length', 'Chain', 'GR120', 'ft', 1.75, false, null, null, null, '10,600 lb'),
+('PH-00599', 'CHAIN1202501', '1/2" GR120 Alloy Chain — cut to length', 'Chain', 'GR120', 'ft', 3.09, false, null, null, null, '17,900 lb')
 on conflict (sku) do update set
   part = excluded.part,
   name = excluded.name,

@@ -1,5 +1,5 @@
 -- ============================================================================
--- Chain cleanup v2 — run in the Supabase SQL Editor (New query → Run). Safe to re-run.
+-- Chain cleanup v3 — run in the Supabase SQL Editor (New query → Run). Safe to re-run.
 --
 -- Naming (per the shop): "1/16" = 7/32 chain, "1/4" = 9/32 chain.
 --   1. restores PH-00597 (shop "1/16" = 7/32 GR100) with the real 7/32 figures
@@ -7,7 +7,7 @@
 --   3. names both rows with the actual diameter in brackets
 --   4. corrects GR100 / GR120 per-foot weights from the Tulsa Chain charts
 --   5. adds the GR120 working load limits (3/8 = 10,600 lb, 1/2 = 17,900 lb)
---   6. clears chain part numbers that were shared across several sizes
+--   6. loads the shop's barrel codes for the 8 rows that were blank
 -- ============================================================================
 begin;
 
@@ -41,9 +41,12 @@ update public.items set ship_weight_lb = 3.091 where sku = 'PH-00599'; -- 1/2 GR
 update public.items set cap_rating = '10,600 lb' where sku = 'PH-00598';
 update public.items set cap_rating = '17,900 lb' where sku = 'PH-00599';
 
--- 6. part numbers that were reused across sizes are not trustworthy — clear them
-update public.items set part = '' where sku in
-  ('PH-00590','PH-00591','PH-00593','PH-00594','PH-00595','PH-00596','PH-00598','PH-00599');
+-- 6. barrel codes from the shop: CHAIN + grade + year + barrel number
+update public.items set part = 'CHAIN1002601' where sku in ('PH-00590','PH-00591','PH-00595');
+update public.items set part = 'CHAIN1002603' where sku in ('PH-00593','PH-00594');
+update public.items set part = 'CHAIN1002501' where sku = 'PH-00596';
+update public.items set part = 'CHAIN1202601' where sku = 'PH-00598';
+update public.items set part = 'CHAIN1202501' where sku = 'PH-00599';
 
 -- check: 13 chain rows
 select sku, part, name, ship_weight_lb, cap_rating from public.items where category = 'Chain' order by grp, sku;

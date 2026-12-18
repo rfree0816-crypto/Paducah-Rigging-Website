@@ -1036,7 +1036,7 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
 @media(max-width:520px){
   .cart-hint{display:block}
   .carttbl th,.carttbl td{padding:8px 6px;font-size:15px}
-  .carttbl .qtybox{width:56px;min-height:44px}
+  .carttbl .qtybox{width:66px;min-height:44px}
   .carttbl .rm{min-height:44px;padding:8px 4px}
   .cardrow .linkbtn{min-height:44px;padding:10px 4px}
 }
@@ -1971,7 +1971,7 @@ function selectorHTML(cat, u){
           ${hasWLL?`<td class="r sku">${i.wll?`${i.wll.v.toLocaleString()} / ${i.wll.c.toLocaleString()} / ${i.wll.b.toLocaleString()} lb`:'—'}</td>`:''}
           ${hasCAP?`<td class="r sku">${i.cap?i.cap.rating:'—'}</td>`:''}
           ${ u ? `<td class="r mono">${money(netPrice(i,u))}</td>
-                 <td class="r"><button class="linkbtn addbtn" type="button" data-sku="${i.upn}" aria-label="Add ${i.name} to cart">Add</button></td>` : '' }
+                 <td class="r"><button class="linkbtn addbtn" type="button" data-sku="${i.upn}" aria-label="Add ${escHtml(i.name)} to cart">Add</button></td>` : '' }
         </tr>`).join('')}
       </tbody>
     </table>
@@ -2328,7 +2328,7 @@ function cartHTML(u){
           <tbody>
           ${u.cart.map(l => { const p = byId(l.sku), net = netPrice(p,u);
             return `<tr>
-              <td><b>${p.name}</b><div class="sku">${p.sku} · ${p.spec}</div>${cartStockHTML(p.sku, l.qty)}</td>
+              <td><b>${p.name}</b>${nameSub(p.name)?` <span class="name-sub">${nameSub(p.name)}</span>`:''}<div class="sku">${p.sku} · ${p.spec}</div>${cartStockHTML(p.sku, l.qty)}</td>
               <td><input class="qtybox cartqty" data-sku="${p.sku}" type="number" min="1" value="${l.qty}" aria-label="${p.uom==='ft'?'Feet':'Quantity'}">
                   ${p.uom==='ft'?'<div class="sku">ft</div>':''}</td>
               <td class="r mono">${money(net)}</td>

@@ -996,6 +996,21 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
 .hero-eyebrow{font-size:16px;letter-spacing:.1em;color:#C9D8E6}
 .brag{font-size:16px;line-height:1.55}
 .split-lede{font-size:16px;line-height:1.55}
+
+/* ---- admin approvals ---- */
+.nav button[hidden]{display:none}
+.admincard{background:var(--paper);border:1px solid var(--line);border-left:4px solid var(--safety);border-radius:3px;padding:18px 18px 14px;margin-bottom:14px}
+.admincard h4{font-size:22px;line-height:1.15;margin-bottom:4px}
+.admincard .muted{font-size:16px;line-height:1.5}
+.admin-meta{margin:10px 0 0;font-family:'IBM Plex Mono';font-size:15px;letter-spacing:.04em;color:var(--steel)}
+.admin-act{display:flex;flex-wrap:wrap;gap:14px;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.admin-act label{font-family:'IBM Plex Mono';font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--steel);display:flex;align-items:center;gap:10px}
+.admin-act select,.tiersel{min-height:44px;font-family:'IBM Plex Mono';font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:2px;background:#fff;color:var(--ink)}
+.admin-table{width:100%;border-collapse:collapse;font-size:17px}
+.admin-table th{text-align:left;font-family:'IBM Plex Mono';font-size:15px;letter-spacing:.06em;text-transform:uppercase;color:var(--steel);border-bottom:1px solid var(--ink);padding:0 12px 8px 0;white-space:nowrap}
+.admin-table td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:middle}
+.admin-table .r{text-align:right}
+.admin-table .muted{font-size:15px}
 </style>
 </head>
 <body>
@@ -1291,6 +1306,7 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
         <button data-view="cart">Cart <span class="count mono" id="cartCount">(0)</span></button>
         <button data-view="orders">Orders</button>
         <button data-view="account">Account</button>
+        <button data-view="admin" id="navAdmin" hidden>Approvals</button>
         <button id="signOut">Sign out</button>
       </nav>
     </div>
@@ -2102,6 +2118,9 @@ document.querySelectorAll('.nav button[data-view]').forEach(b => b.onclick = () 
 /* =======================  RENDER  ======================= */
 function render(){
   const u = me(); if(!u) return;
+  if(view === 'admin' && !canAdmin(u)) view = 'catalog';
+  const navAdmin = document.getElementById('navAdmin');
+  if(navAdmin) navAdmin.hidden = !canAdmin(u);
   document.getElementById('cartCount').textContent = '(' + u.cart.reduce((s,l)=>s+l.qty,0) + ')';
   document.querySelectorAll('.nav button[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
   document.getElementById('acctHeader').innerHTML = acctHeaderHTML(u);
@@ -2110,6 +2129,7 @@ function render(){
   if(view === 'cart')    v.innerHTML = cartHTML(u);
   if(view === 'orders')  v.innerHTML = ordersHTML(u);
   if(view === 'account') v.innerHTML = accountHTML(u);
+  if(view === 'admin'){ v.innerHTML = adminHTML(u); if(!ADMIN.loaded && !ADMIN.loading) loadAdmin(); }
   wire();
   save();
 }
@@ -2316,6 +2336,133 @@ function accountHTML(u){
   </div>`;
 }
 
+/* =======================  ADMIN — account approvals  ======================= */
+/* Shown only to rows with role = 'admin'. In preview (?demo=1) it shows a sample
+   queue so the screen can be seen without a live project. The real screen calls
+   pending_accounts(), approve_account() and set_account_tier() — all three are
+   guarded inside the database, so hiding the button is convenience, not security. */
+let ADMIN = { pending: [], active: [], loaded: false, loading: false, err: '' };
+const TIER_OPTS = ['Standard','Bronze','Silver','Gold'];
+
+function escHtml(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function canAdmin(u){ return !!u && (u.role === 'admin' || (!u.id && (SB_DEMO || !sb))); }
+function demoPending(){
+  return [
+    { id:'demo-p1', email:'ap@bluffcityiron.com', company:'Bluff City Iron Works', contact_name:'Tanya Reeves',
+      phone:'(270) 555-0142', ship_to:'900 Wayne Sullivan Dr, Paducah, KY 42003', created_at:'2026-12-18T13:40:00Z' },
+    { id:'demo-p2', email:'buyer@jmmarine.com', company:'JM Marine Towing', contact_name:'Curtis Hale',
+      phone:'(270) 555-0188', ship_to:'88 Dycus Ln, Calvert City, KY 42029', created_at:'2026-12-17T15:10:00Z' }
+  ];
+}
+function adminDate(iso){
+  const d = new Date(iso); if(isNaN(d)) return '';
+  return d.toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+}
+async function loadAdmin(){
+  const u = me(); if(!canAdmin(u)) return;
+  if(!u.id || SB_DEMO || !sb){
+    if(!ADMIN.loaded){
+      ADMIN.pending = demoPending();
+      ADMIN.active = Object.values(DB.accounts).filter(a => a.email !== u.email)
+        .map(a => ({ id:a.email, email:a.email, company:a.company, contact_name:a.contact, phone:a.phone,
+                     ship_to:a.ship, tier:a.tier || tierOf(a.spend).name, spend:a.spend }));
+      ADMIN.loaded = true; ADMIN.err = '';
+    }
+    render(); return;
+  }
+  ADMIN.loading = true; ADMIN.err = '';
+  try {
+    const [p, a] = await Promise.all([
+      sb.rpc('pending_accounts'),
+      sb.from('accounts').select('id,email,company,contact_name,phone,ship_to,tier,role,spend,created_at').order('created_at', {ascending:false})
+    ]);
+    if(p.error) throw p.error;
+    if(a.error) throw a.error;
+    ADMIN.pending = p.data || [];
+    ADMIN.active = (a.data || []).filter(x => !ADMIN.pending.some(y => y.id === x.id));
+  } catch(e){ ADMIN.err = (e && e.message) || String(e); }
+  ADMIN.loading = false; ADMIN.loaded = true;
+  render();
+}
+async function approveRow(id, tier){
+  const u = me();
+  if(!u.id || SB_DEMO || !sb){
+    const i = ADMIN.pending.findIndex(x => x.id === id); if(i < 0) return;
+    const row = ADMIN.pending.splice(i,1)[0];
+    ADMIN.active.unshift({ ...row, tier, role:'customer', spend:0 });
+    render(); toast((row.company || row.email) + ' approved at ' + tier); return;
+  }
+  const { error } = await sb.rpc('approve_account', { p_account:id, p_tier:tier });
+  if(error) return toast('Could not approve: ' + error.message);
+  toast('Approved at ' + tier + ' — they can order now');
+  await loadAdmin();
+}
+async function changeTier(id, tier){
+  const u = me();
+  if(!u.id || SB_DEMO || !sb){
+    const a = ADMIN.active.find(x => x.id === id); if(!a) return;
+    a.tier = tier; render(); toast('Tier set to ' + tier); return;
+  }
+  const { error } = await sb.rpc('set_account_tier', { p_account:id, p_tier:tier });
+  if(error) return toast('Could not change tier: ' + error.message);
+  toast('Tier set to ' + tier);
+  await loadAdmin();
+}
+function tierSelectHTML(cls, id, cur){
+  return `<select class="tiersel${cls ? ' ' + cls : ''}"${id ? ` data-id="${escHtml(id)}"` : ''}>` +
+    TIER_OPTS.map(t => `<option${t === cur ? ' selected' : ''}>${t}</option>`).join('') + '</select>';
+}
+function adminHTML(u){
+  if(!canAdmin(u)) return '';
+  if(ADMIN.err) return `<div class="tag empty"><h3>Could not load the queue</h3><p class="muted">${escHtml(ADMIN.err)}</p>
+    <button class="btn btn-ghost" data-admin-reload style="margin-top:10px">Try again</button></div>`;
+  if(!ADMIN.loaded) return `<div class="tag empty"><h3>Loading…</h3></div>`;
+  const P = ADMIN.pending, A = ADMIN.active;
+  const pend = P.length ? P.map(p => `<div class="admincard">
+      <h4>${escHtml(p.company || '— no company given —')}</h4>
+      <div class="muted">${escHtml(p.contact_name || '—')} · ${escHtml(p.email)}</div>
+      ${p.phone ? `<div class="muted">${escHtml(p.phone)}</div>` : ''}
+      ${p.ship_to ? `<div class="muted">${escHtml(p.ship_to)}</div>` : ''}
+      <div class="admin-meta">Requested ${escHtml(adminDate(p.created_at))}</div>
+      <div class="admin-act">
+        <label>Tier <select class="tiersel" id="tier-${escHtml(p.id)}">${TIER_OPTS.map(t => `<option${t === 'Standard' ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
+        <button class="btn btn-y" data-approve="${escHtml(p.id)}">Approve</button>
+      </div>
+    </div>`).join('')
+    : `<div class="tag empty" style="padding:36px 20px"><h3>Nothing waiting</h3><p class="muted">New sign-ups show up here.</p></div>`;
+  const act = A.length ? `<div style="overflow-x:auto"><table class="admin-table">
+      <thead><tr><th>Company</th><th>Contact</th><th>Tier</th><th class="r">12-mo spend</th></tr></thead>
+      <tbody>${A.map(a => `<tr>
+        <td><b>${escHtml(a.company || '—')}</b>${a.role === 'admin' ? ' <span class="sku">admin</span>' : ''}</td>
+        <td>${escHtml(a.contact_name || '—')}<br><span class="muted">${escHtml(a.email)}</span></td>
+        <td>${tierSelectHTML('tierchange', a.id, a.tier)}</td>
+        <td class="r mono">${money(Number(a.spend) || 0)}</td>
+      </tr>`).join('')}</tbody></table></div>`
+    : `<p class="muted">No approved accounts yet.</p>`;
+  return `<div class="sechead"><h3>Approvals</h3><div class="rule"></div>
+      <button class="btn btn-ghost" data-admin-reload>Refresh</button></div>
+    <p class="muted" style="margin-bottom:14px">New accounts cannot place an order until one is approved. Set the tier they start at, then approve.</p>
+    <div class="sechead"><h4>Waiting for approval · ${P.length}</h4><div class="rule"></div></div>
+    ${pend}
+    <div class="sechead"><h4>Approved accounts · ${A.length}</h4><div class="rule"></div></div>
+    ${act}`;
+}
+function wireAdmin(){
+  document.querySelectorAll('[data-approve]').forEach(b => b.onclick = () => {
+    const sel = document.getElementById('tier-' + b.dataset.approve);
+    b.disabled = true;
+    approveRow(b.dataset.approve, sel ? sel.value : 'Standard');
+  });
+  document.querySelectorAll('.tierchange').forEach(s => s.onchange = () => changeTier(s.dataset.id, s.value));
+  document.querySelectorAll('[data-admin-reload]').forEach(b => b.onclick = () => {
+    ADMIN = { pending:[], active:[], loaded:false, loading:false, err:'' };
+    if(view === 'admin'){ ADMIN.loading = true; }   // shows nothing new; loadAdmin re-renders
+    loadAdmin();
+  });
+}
+
 /* =======================  EVENTS  ======================= */
 function wire(){
   document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { filter = b.dataset.cat; render(); });
@@ -2325,6 +2472,7 @@ function wire(){
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { view = b.dataset.go; render(); });
 
   wireOrderCard(document);
+  wireAdmin();
   document.querySelectorAll('.cartqty').forEach(i => i.onchange = () => {
     const u = me(), line = u.cart.find(l => l.sku === i.dataset.sku);
     line.qty = Math.max(1, parseInt(i.value) || 1); save(); render();

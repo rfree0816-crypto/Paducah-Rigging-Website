@@ -272,6 +272,33 @@ async function main() {
     await page.waitForTimeout(80);
   }
 
+  // ---------- admin approvals (preview mode) ----------
+  await page.waitForTimeout(120);
+  await page.fill('#email', 'ops@midsouthcrane.com');
+  await page.fill('#pw', 'demo');
+  await page.click('#signIn');
+  await page.waitForTimeout(300);
+  ok(await page.$eval('#navAdmin', el => !el.hidden), 'preview mode should show the Approvals button');
+  await page.click('#navAdmin');
+  await page.waitForTimeout(300);
+  ok(await page.$eval('#view', el => /Waiting for approval/.test(el.innerHTML)), 'admin view should render the approval queue');
+  let pendN = await page.$$eval('[data-approve]', els => els.length);
+  ok(pendN === 2, `admin queue should start with 2 sample signups, got ${pendN}`);
+  ok(!/\bundefined\b|\bNaN\b/.test(await page.$eval('#view', el => el.innerHTML)), 'ADMIN BAD RENDER');
+  await page.selectOption('#tier-demo-p1', 'Bronze');
+  await page.click('[data-approve]');
+  await page.waitForTimeout(250);
+  pendN = await page.$$eval('[data-approve]', els => els.length);
+  ok(pendN === 1, `approving should remove one row from the queue, got ${pendN}`);
+  const approvedRow = await page.evaluate(() => ADMIN.active.find(a => a.id === 'demo-p1'));
+  ok(approvedRow && approvedRow.tier === 'Bronze', 'approved account should carry the tier chosen in the dropdown');
+  await page.selectOption('.tierchange', 'Gold');
+  await page.waitForTimeout(200);
+  ok(await page.evaluate(() => ADMIN.active[0].tier === 'Gold'), 'changing the tier dropdown should update the account');
+  ok(!/\bundefined\b|\bNaN\b/.test(await page.$eval('#view', el => el.innerHTML)), 'ADMIN BAD RENDER after tier change');
+  await page.click('#signOut');
+  await page.waitForTimeout(150);
+
   ok(pageErrors.length === 0, `no uncaught JS errors expected, got: ${JSON.stringify(pageErrors)}`);
 
   await browser.close();

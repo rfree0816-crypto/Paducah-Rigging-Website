@@ -44,7 +44,7 @@ async function main() {
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) });
   });
 
-  await page.goto(BASE);
+  await page.goto(BASE + (BASE.includes('?') ? '&' : '?') + 'demo=1');
   await page.waitForTimeout(200);
 
   // ---------- pure-logic checks, run inside the page so they use the real constants ----------

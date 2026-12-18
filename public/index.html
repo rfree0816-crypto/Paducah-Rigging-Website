@@ -1226,6 +1226,7 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
         <div class="card-fields">
           <div class="field"><label for="q_name">Contact name *</label><input id="q_name" required></div>
           <div class="field"><label for="q_title">Title</label><input id="q_title"></div>
+          <div class="field"><label for="q_pw">Choose a password *</label><input id="q_pw" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"></div>
           <div class="field"><label for="q_email">Work email *</label><input id="q_email" type="email" required></div>
           <div class="field"><label for="q_phone">Phone *</label><input id="q_phone" type="tel" required></div>
           <div class="field full"><label for="q_ap">Accounts payable email</label><input id="q_ap" type="email" placeholder="If different from above"></div>
@@ -1300,6 +1301,7 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
 <script>
 /* =======================================================================
    PHATRIGGING — client order portal prototype
@@ -1395,7 +1397,16 @@ const CATS = CATS_META.map(c => c.name);
 
 /* Flip to false once real sign-in replaces SEED_ACCOUNTS below — it labels every
    signed-in screen as sample data so a preview can never be mistaken for a live account. */
-const DEMO_MODE = true;
+const DEMO_MODE = false;
+
+/* ---------- live backend: Supabase ---------- */
+const SUPABASE_URL = 'https://lybtrfoubeyyjmhqvkhh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Ed072ZsQ11zUFOQFE2ZdCQ_6b_D9oxP';
+const SB_DEMO = /[?&]demo=1/.test(location.search);
+let sb = null;
+try { sb = (window.supabase && window.supabase.createClient) ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null; }
+catch(e){ console.warn('Supabase client unavailable:', e); }
+let FREIGHT_RATES = { LTL:{per_cwt:19, min_charge:0, accessorial:145}, Courier:{per_cwt:42, min_charge:0, accessorial:18} };
 
 /* ---------- seeded accounts ---------- */
 const SEED_ACCOUNTS = [
@@ -1459,7 +1470,16 @@ const me = () => DB.accounts[session];
 
 /* ---------- money / tier helpers ---------- */
 const money = n => '$' + n.toLocaleString('en-US',{minimumFractionDigits:2, maximumFractionDigits:2});
-const tierOf = spend => TIERS.filter(t => spend >= t.min).pop();
+const tierOf = spend => {
+  try{
+    const u = (typeof session !== 'undefined' && session) ? DB.accounts[session] : null;
+    if(u && u.tierName && spend === u.spend){
+      const t = TIERS.find(x => x.name === u.tierName);
+      if(t) return t;
+    }
+  }catch(e){}
+  return TIERS.filter(t => spend >= t.min).pop();
+};
 const nextTier = spend => TIERS.find(t => spend < t.min) || null;
 const netPrice = (p, u) => p.list * (1 - tierOf(u.spend).disc);
 
@@ -1469,17 +1489,15 @@ const shipZone = u => (shipTo === 1 && u.ship2) ? (u.zone2 || u.zone) : u.zone;
 
 function freight(cart, user, subtotal){
   const wt = cart.reduce((s,l) => s + (byId(l.sku).wt * l.qty), 0);
-  const zoneMult = [1, 1.00, 1.15, 1.30][shipZone(user)] || 1;
   const t = tierOf(user.spend);
-  let mode, base;
-  if(wt === 0){ mode='—'; base=0; }
-  else if(wt <= 150){ mode='UPS Ground'; base = 18 + wt * 0.42; }
-  else { mode='LTL freight'; base = 145 + wt * 0.19; }
-  base = base * zoneMult;
+  if(wt === 0) return { wt:0, mode:'—', zoneMult:1, base:0, discount:0, waived:false, total:0 };
+  const mode = wt <= 150 ? 'Courier' : 'LTL';
+  const r = FREIGHT_RATES[mode];
+  const base = Math.max(r.min_charge, (wt / 100) * r.per_cwt) + r.accessorial;
   let discount = 0, waived = false;
   if(t.freeOver !== null && subtotal >= t.freeOver){ waived = true; discount = base; }
   else if(t.shipDisc > 0){ discount = base * t.shipDisc; }
-  return { wt, mode, zoneMult, base, discount, waived, total: Math.max(0, base - discount) };
+  return { wt, mode, zoneMult: 1, base, discount, waived, total: Math.max(0, base - discount) };
 }
 
 const MISSING = {sku:'—', name:'Discontinued item', part:'', spec:'no longer in the catalog',
@@ -1937,74 +1955,56 @@ function hideRequest(){
 }
 const val = id => (document.getElementById(id).value || '').trim();
 
-function submitRequest(){
-  const required = ['q_company','q_name','q_email','q_phone','q_bill','q_ship1'];
+async function submitRequest(){
+  const demoForm = SB_DEMO || !sb;
+  const required = ['q_company','q_name','q_email','q_phone','q_bill','q_ship1'].concat(demoForm ? [] : ['q_pw']);
   const missing = required.filter(id => !val(id));
   const okEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('q_email'));
   const agreedTerms = document.getElementById('q_terms').checked;
   const err = document.getElementById('reqErr');
-  if(missing.length || !okEmail || !agreedTerms){
+  const pw = (document.getElementById('q_pw') && document.getElementById('q_pw').value) || '';
+  if(missing.length || !okEmail || !agreedTerms || (!demoForm && pw.length < 8)){
     err.textContent = missing.length ? 'Fill in every field marked with an asterisk.'
-      : !okEmail ? 'That email address doesn\'t look right.'
+      : !okEmail ? "That email address doesn't look right."
+      : (!demoForm && pw.length < 8) ? 'Choose a password of at least 8 characters.'
       : 'Please acknowledge the credit card payment terms.';
     err.classList.remove('hidden');
-    const first = document.getElementById(missing[0] || (okEmail ? 'q_terms' : 'q_email'));
+    const first = document.getElementById(missing[0] || (pw.length < 8 ? 'q_pw' : (okEmail ? 'q_terms' : 'q_email')));
     if(first && first.focus) first.focus();
     return;
   }
   err.classList.add('hidden');
-  const payload = {
-    // Formspree uses "_subject" to set the email subject line it sends you.
-    _subject: `New account request — ${val('q_company')}`,
-    submitted: new Date().toISOString(),
-    company: val('q_company'), dba: val('q_dba'), work_type: val('q_type'),
-    contact: val('q_name'), title: val('q_title'), email: val('q_email'), phone: val('q_phone'),
-    ap_email: val('q_ap'), billing: val('q_bill'), ship_to_1: val('q_ship1'), ship_to_2: val('q_ship2'),
-    est_annual_spend: val('q_spend'), domestic_required: val('q_domestic'),
-    tax_exempt: val('q_exempt'), exemption_cert: val('q_cert'),
-    buys_most: val('q_lines'), notes: val('q_notes'), card_terms_accepted: true
-  };
-
-  if(!ACCOUNT_ENDPOINT){
-    console.info('ACCOUNT_ENDPOINT is empty — nothing was transmitted. Payload:', payload);
-    document.getElementById('reqEcho').textContent = 'Prototype — not transmitted. Captured for ' + payload.company + '.';
+  if(demoForm){
+    document.getElementById('reqEcho').textContent = 'Preview — request captured locally, not sent.';
     document.getElementById('reqForm').classList.add('hidden');
     document.getElementById('reqDone').classList.remove('hidden');
     window.scrollTo(0,0);
     return;
   }
-
+  if(!sb){ err.textContent = 'Account signup is unavailable right now — please call the shop.'; err.classList.remove('hidden'); return; }
   const submitBtn = document.getElementById('reqSubmit');
-  submitBtn.disabled = true;
-  submitBtn.textContent = 'Sending…';
-
-  fetch(ACCOUNT_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-    body: JSON.stringify(payload)
-  })
-    .then(r => {
-      if(r.ok){
-        document.getElementById('reqEcho').textContent = 'Sent for ' + payload.company + '. We\'ll be in touch shortly.';
-        document.getElementById('reqForm').classList.add('hidden');
-        document.getElementById('reqDone').classList.remove('hidden');
-        window.scrollTo(0,0);
-      } else {
-        return r.json().then(data => {
-          const msg = (data && data.errors && data.errors.map(e => e.message).join(', ')) || 'Something went wrong submitting your request.';
-          throw new Error(msg);
-        });
-      }
-    })
-    .catch(e => {
-      console.warn('Account request failed:', e);
-      err.textContent = 'Could not send your request (' + e.message + '). Please try again, or call us directly.';
-      err.classList.remove('hidden');
-    })
-    .finally(() => {
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'Submit request';
-    });
+  submitBtn.disabled = true; submitBtn.textContent = 'Sending…';
+  const { data, error } = await sb.auth.signUp({
+    email: val('q_email').toLowerCase(),
+    password: pw,
+    options: { data: {
+      company: val('q_company'), contact_name: val('q_name'), phone: val('q_phone'),
+      ship_to: val('q_ship1'), ship_to_2: val('q_ship2')
+    } }
+  });
+  submitBtn.disabled = false; submitBtn.textContent = 'Submit request';
+  if(error){
+    err.textContent = error.message || 'Could not create the account.';
+    err.classList.remove('hidden');
+    return;
+  }
+  const confirmed = !!(data && data.session);
+  document.getElementById('reqEcho').textContent = confirmed
+    ? 'Account created for ' + val('q_company') + ' — your rep will review and approve it. You can sign in now.'
+    : 'Check your email at ' + val('q_email') + ' to confirm the address, then sign in.';
+  document.getElementById('reqForm').classList.add('hidden');
+  document.getElementById('reqDone').classList.remove('hidden');
+  window.scrollTo(0,0);
 }
 
 document.getElementById('pubRequest').onclick = showRequest;
@@ -2016,22 +2016,82 @@ document.getElementById('reqSignIn').onclick = () => {
   document.getElementById('reqPage').classList.add('hidden'); showLogin();
 };
 
-function signIn(){
-  const em = document.getElementById('email').value.trim().toLowerCase();
-  const pw = document.getElementById('pw').value;
-  const acct = DB.accounts[em];
-  if(!acct || acct.pw !== pw){ document.getElementById('loginErr').classList.remove('hidden'); return; }
+async function afterSignIn(authUser){
+  const uid = authUser.id;
+  const { data: acct, error } = await sb.from('accounts').select('*').eq('id', uid).single();
+  if(error || !acct) throw error || new Error('No account record for this sign-in.');
+  const { data: prices, error: pe } = await sb.from('items').select('sku,list_price');
+  if(!pe && prices){ prices.forEach(r => { const p = CATALOG.find(x => x.sku === r.sku); if(p) p.list = Number(r.list_price); }); }
+  const { data: rates } = await sb.from('freight_rates').select('*');
+  if(rates && rates.length){ rates.forEach(r => { FREIGHT_RATES[r.mode] = { per_cwt:Number(r.per_cwt), min_charge:Number(r.min_charge), accessorial:Number(r.accessorial) }; }); }
+  const { data: orders } = await sb.from('orders').select('*').eq('account_id', uid).order('placed_at',{ascending:false});
+  let lines = [];
+  if(orders && orders.length){
+    const lr = await sb.from('order_lines').select('*').in('order_id', orders.map(o => o.id));
+    lines = lr.data || [];
+  }
+  const byOrder = {};
+  lines.forEach(l => { (byOrder[l.order_id] = byOrder[l.order_id] || []).push(l); });
+  const mappedOrders = (orders || []).map(o => {
+    const ls = byOrder[o.id] || [];
+    const st = ({pending_payment:'In review', paid:'In production', picking:'In production', shipped:'Shipped'})[o.status] || 'In review';
+    return { id:o.id, date:new Date(o.placed_at).toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric'}),
+      lines: ls.map(l => ({sku:l.sku, qty:l.qty})), total:Number(o.total), ship:Number(o.freight), mode:o.freight_mode,
+      wt:Number(o.weight_lb), pay:'Awaiting payment link', shipTo:o.ship_to || '', pts:0, credit:0, status:st };
+  });
+  const u = {
+    id: uid, email: acct.email, company: acct.company || '', contact: acct.contact_name || '',
+    phone: acct.phone || '', ship: acct.ship_to || '', ship2: acct.ship_to_2 || '',
+    zone:1, zone2:1, spend: Number(acct.spend) || 0, points: 0, terms: 'Card on file',
+    cardBrand: '', cardLast4: '', cardExp: '', cart: [], orders: mappedOrders,
+    tierName: acct.tier, approved: !!acct.approved, role: acct.role
+  };
+  DB.accounts[u.email] = u;
+  session = u.email; view = 'catalog'; agreed = false; applyCredit = false; shipTo = 0; newCard = false;
   document.getElementById('loginErr').classList.add('hidden');
-  session = em; view = 'catalog'; agreed = false; applyCredit = false; shipTo = 0;
   document.getElementById('loginPage').classList.add('hidden');
   document.getElementById('publicPage').classList.add('hidden');
   document.getElementById('reqPage').classList.add('hidden');
   document.getElementById('app').classList.remove('hidden');
   render();
+  if(!u.approved) toast('Account pending approval — ordering unlocks once your rep approves it.');
+  return u;
+}
+
+async function signIn(){
+  const em = document.getElementById('email').value.trim().toLowerCase();
+  const pw = document.getElementById('pw').value;
+  const errBox = document.getElementById('loginErr');
+  const demoAcct = SEED_ACCOUNTS.find(a => a.email === em);
+  if(demoAcct){
+    if(demoAcct.pw !== pw){ errBox.classList.remove('hidden'); return; }
+    errBox.classList.add('hidden');
+    session = em; view = 'catalog'; agreed = false; applyCredit = false; shipTo = 0;
+    document.getElementById('loginPage').classList.add('hidden');
+    document.getElementById('publicPage').classList.add('hidden');
+    document.getElementById('reqPage').classList.add('hidden');
+    document.getElementById('app').classList.remove('hidden');
+    render();
+    return;
+  }
+  if(!sb){ errBox.textContent = "That email and password don't match an account."; errBox.classList.remove('hidden'); return; }
+  errBox.classList.add('hidden');
+  const btn = document.getElementById('signIn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Signing in…'; }
+  try{
+    const { data, error } = await sb.auth.signInWithPassword({ email: em, password: pw });
+    if(error){ errBox.textContent = error.message || "That email and password don't match an account."; errBox.classList.remove('hidden'); return; }
+    await afterSignIn(data.user);
+  }catch(e){
+    console.error(e);
+    errBox.textContent = 'Could not sign in: ' + (e.message || e);
+    errBox.classList.remove('hidden');
+  }finally{ if(btn){ btn.disabled = false; btn.textContent = 'Sign in'; } }
 }
 document.getElementById('signIn').onclick = signIn;
 document.getElementById('pw').addEventListener('keydown', e => { if(e.key === 'Enter') signIn(); });
-document.getElementById('signOut').onclick = () => {
+document.getElementById('signOut').onclick = async () => {
+  try{ if(sb) await sb.auth.signOut(); }catch(e){}
   session = null;
   document.getElementById('app').classList.add('hidden');
   document.getElementById('loginPage').classList.remove('hidden');
@@ -2294,29 +2354,52 @@ function wire(){
   };
 }
 
-function placeOrder(){
+async function placeOrder(){
   const u = me(), T = totals();
   if(!agreed) return;
-  if(newCard || !u.cardLast4){
-    const res = readNewCard(u);
-    if(!res.ok) return toast(res.msg);
+  if(!u.id || SB_DEMO || !sb){
+    if(newCard || !u.cardLast4){
+      const res = readNewCard(u);
+      if(!res.ok) return toast(res.msg);
+    }
+    const order = {
+      id: 'PR-' + (100480 + u.orders.length * 7),
+      date: new Date().toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric'}),
+      lines: u.cart.map(l => ({...l})),
+      total: T.grand, ship: T.fr.total, mode: T.fr.mode, wt: T.fr.wt,
+      pay: 'Card on file — ' + (u.cardBrand || 'Card') + ' ···· ' + (u.cardLast4 || '—'),
+      shipTo: shipAddr(u),
+      pts: T.earned, credit: T.credit,
+      status: 'In production'
+    };
+    u.orders.unshift(order);
+    u.points = u.points - Math.round(T.credit / CREDIT_VALUE * POINTS_PER_CREDIT) + T.earned;
+    u.spend += T.subtotal - T.credit;
+    u.cart = []; agreed = false; applyCredit = false; shipTo = 0; newCard = false; view = 'orders';
+    save(); notifyOrder(order, u); render();
+    toast(`${order.id} placed — card authorized, released to the floor`);
+    return;
   }
-  const order = {
-    id: 'PR-' + (100480 + u.orders.length * 7),
-    date: new Date().toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric'}),
-    lines: u.cart.map(l => ({...l})),
-    total: T.grand, ship: T.fr.total, mode: T.fr.mode, wt: T.fr.wt,
-    pay: 'Card on file — ' + (u.cardBrand || 'Card') + ' ···· ' + (u.cardLast4 || '—'),
-    shipTo: shipAddr(u),
-    pts: T.earned, credit: T.credit,
-    status: 'In production'
-  };
-  u.orders.unshift(order);
-  u.points = u.points - Math.round(T.credit / CREDIT_VALUE * POINTS_PER_CREDIT) + T.earned;
-  u.spend += T.subtotal - T.credit;
-  u.cart = []; agreed = false; applyCredit = false; shipTo = 0; newCard = false; view = 'orders';
-  save(); notifyOrder(order, u); render();
-  toast(`${order.id} placed — card authorized, released to the floor`);
+  if(!u.approved) return toast('This account is not approved for ordering yet.');
+  const btn = document.getElementById('placeOrder');
+  if(btn){ btn.disabled = true; btn.textContent = 'Placing…'; }
+  const lines = u.cart.map(l => ({ sku: l.sku, qty: l.qty }));
+  const mode = (T.fr.mode === 'Courier') ? 'Courier' : 'LTL';
+  try{
+    const { data, error } = await sb.rpc('place_order', { p_lines: lines, p_ship_to: shipAddr(u), p_freight_mode: mode });
+    if(error) throw error;
+    notifyOrder({ id:data.id, lines, total:Number(data.total), ship:Number(data.freight), mode:data.freight_mode,
+                  wt:Number(data.weight_lb), credit:0, pay:'Pending payment link', shipTo:data.ship_to }, u);
+    const meNow = (await sb.auth.getUser()).data.user;
+    await afterSignIn(meNow);
+    view = 'orders'; render();
+    toast(data.id + ' placed — we will email the payment link');
+    return data;
+  }catch(e){
+    console.error('place_order failed', e);
+    toast(e.message || 'Could not place the order');
+    if(btn){ btn.disabled = false; btn.textContent = 'Place order'; }
+  }
 }
 
 /* =======================  SOW / TERMS  ======================= */
@@ -2344,6 +2427,8 @@ const SOW_TERMS = `
 
 /* boot */
 renderDemoRows();
+if(sb){ sb.auth.getSession().then(({data}) => { if(data && data.session && data.session.user) afterSignIn(data.session.user).catch(e => console.warn('Session restore failed:', e)); }); }
+if(sb && !SB_DEMO) document.querySelectorAll('.demo-list').forEach(el => el.style.display = 'none');
 </script>
 
 

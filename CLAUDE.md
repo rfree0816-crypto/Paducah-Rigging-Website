@@ -3,6 +3,43 @@
 Context for continuing this project. Written at handoff from a chat session
 where the prototype was built. Read this before changing anything.
 
+## Current state — updated Dec 20, 2026
+
+Read this section first. The rest of the file is the original handoff and still holds for data
+provenance, safety rules and commercial decisions, but its counts and "next steps" are older.
+
+- **Live:** https://rfree0816-crypto.github.io/Paducah-Rigging-Website/ — GitHub Pages, deployed
+  from the root of branch `genspark_ai_developer` (also the repo default branch). That branch is
+  the source of truth. `squash-tmp` on origin is stale — ignore it.
+- **Preview / demo:** append `?demo=1` to the live URL. `shop@paducahmarine.com` / `demo` is the
+  shop admin (sees Approvals); `ops@midsouthcrane.com` / `demo` and
+  `purchasing@ohioovalleyfab.com` / `demo` are customers.
+- **Files:** `public/index.html` is still the whole site (one file, ~400 KB, no build step).
+  `public/fonts/` holds 10 self-hosted font files; `public/images/gallery/<category>/01.png` are
+  the 14 tile photos (all 600×450). `tests/e2e.spec.js` + `tests/run.js` = `npm test` (starts its
+  own server on 8791; Formspree is stubbed). `db/` holds the Supabase SQL. A tracked `.tmp/`
+  folder of earlier documents/mockups is not part of the site.
+- **Tests:** 324 passed, 0 failed at commit `d523eb6`. Keep them green before every push.
+- **Design (Dec 20):** navy #0B2545, slate #4A5568, field #F2F4F7, paper #FFFFFF, safety orange
+  #F26B1D (primary action and arrows only; orange buttons carry navy type because white on
+  orange is only 3.05:1). Headlines Archivo Black, labels IBM Plex Mono. Style blocks are layered
+  in order and the LAST one wins: `#fixes-dec20f` (tokens), `#fixes-dec20g` (flat navy hero, white
+  product tiles), `#fixes-dec20j` (quiet signed-in Cart / Orders / Account / Approvals). Blocks
+  `#fixes-dec20c`…`-20e` are older passes kept in the file and partly overridden.
+- **Palette preview (pending owner decision):** an inline `<script id="palPreview">` at the end of
+  `<body>` reads `?pal=b` (charcoal #141618 + safety yellow #FFC20E) or `?pal=c` (navy + red
+  #D62828) and adds a floating `#palBar` A/B/C switcher for phone testing. With no `?pal=`
+  parameter nothing is added. When the owner picks one, bake it into the tokens, then delete the
+  preview script, the bar and the unused palettes.
+- **Removed on purpose:** the quick-order pad/panel (commit `31fc530`) — do not re-add it unless
+  asked.
+- **Constraints carried forward:** keep the 50+ audience rules (body 16–16.5px, nothing below
+  13px, 16px inputs, ≥44px phone targets, no sideways scroll at 390px); stay on `github.io` — do
+  NOT connect the bought custom domain; never drop Supabase tables; copy promises "no added card
+  fee"; never commit raw costs (`PHAT_Summary.xlsx`).
+- **Still open:** owner inputs (wire-rope-clip WLL chart, stock counts, hours, real product
+  photos), photo shot-list one-pager, light-hero test, the walkthrough doc's quick-order step.
+
 ## What this is
 
 A B2B client ordering portal for Phatrigging, a rigging supply company.

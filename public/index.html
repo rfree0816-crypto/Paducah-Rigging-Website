@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<meta name="pr-build" content="25">
+<meta name="pr-build" content="26">
 <title>PHATRIGGING — Client Order Portal</title>
 <meta name="description" content="Phatrigging client order portal — rigging hardware, slings, chain, and hoists. Browse the catalog, sign in for contract pricing.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='14' fill='%230C1C2E'/%3E%3Cpath d='M30 46a20 20 0 0 1 40 0' stroke='%232563A8' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3Cpath d='M30 46v10M70 46v10' stroke='%232563A8' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3Cpath d='M22 58h56' stroke='%232563A8' stroke-width='7' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -1255,6 +1255,52 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
 .misslist{display:flex;flex-wrap:wrap;gap:8px}
 .missitem{display:inline-flex;gap:6px;align-items:baseline;background:var(--plate);border:1px solid var(--line);padding:6px 10px;font-size:16px}
 </style>
+<style id="fixes-dec22">
+/* ---- quick order pad (catalog) ---- */
+.qo{margin:0 0 14px;border:1px solid var(--line);background:var(--paper);border-radius:3px}
+.qo>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:10px 14px;font-weight:700;font-size:17px;color:var(--ink)}
+.qo>summary:focus-visible{outline:2px solid var(--safety);outline-offset:2px}
+.qo-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+.qo textarea{width:100%;font-family:'IBM Plex Mono';font-size:16px;padding:10px 12px;border:1px solid var(--steel);border-radius:2px;background:#fff;color:var(--ink);resize:vertical;min-height:84px;line-height:1.45}
+.qo textarea:focus{outline:2px solid var(--safety);outline-offset:1px}
+.qo-foot{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
+.qo-foot .note{margin:0;max-width:56ch}
+.qo-msg{margin:0;font-size:16px}
+.qo-row{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-top:1px dashed var(--line);font-size:16px;line-height:1.4}
+.qo-row .tick{color:var(--ok);font-weight:700}
+.qo-row.bad{color:#8A2E1A}
+
+/* ---- request a quote (cart summary) ---- */
+.quote-alt{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px;align-items:stretch}
+.quote-alt .btn{width:100%;justify-content:center;min-height:48px}
+.quote-alt .note{margin:0}
+
+/* ---- order status: cancelled, quote, and the progress steps ---- */
+.s-cxl{background:#F6E3DE;color:#7A2A17}
+.s-quote{background:#FBEFD3;color:#6B4A00}
+.osteps{list-style:none;display:flex;flex-wrap:wrap;gap:4px 0;margin:0;padding:0 14px 12px;font-family:'IBM Plex Mono';font-size:15px;letter-spacing:.04em;line-height:1.5}
+.osteps li{display:inline-flex;align-items:center;color:var(--steel)}
+.osteps li+li::before{content:"\2192";margin:0 7px;color:var(--galv)}
+.osteps li.done{color:var(--ok)}
+.osteps li.now{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+
+/* ---- forgot password + recovery ---- */
+.pwrow{display:flex;justify-content:flex-end;margin-top:2px}
+.pwforgot{background:none;border:none;color:var(--safety);text-decoration:underline;font-family:'Atkinson Hyperlegible',system-ui,sans-serif;font-size:16px;min-height:44px;padding:6px 2px;cursor:pointer;text-align:right}
+.pwforgot:hover{color:var(--ink)}
+.pwforgot:focus-visible{outline:2px solid var(--safety);outline-offset:2px}
+.forgot{margin-top:4px;padding:12px 14px;border:1px solid var(--line);background:var(--paper);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.forgot .note{margin:0}
+.forgot .btn{width:100%;justify-content:center}
+.note.err{color:var(--oxide)}
+#recoverModal{position:fixed;inset:0;z-index:130;display:flex;align-items:center;justify-content:center;padding:18px}
+#recoverModal .scrim{position:absolute;inset:0;background:rgba(5,11,19,.8)}
+#recoverModal .sc-card .btn{width:100%;justify-content:center}
+#recoverModal .btn-ghost{margin-top:10px}
+/* the quick-order pad sits after the catalog output at every width, so the first product tile stays where it was */
+.catmain{display:flex;flex-direction:column}
+.catmain>.qo{order:9}
+</style>
 </head>
 <body>
 
@@ -1306,6 +1352,12 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
           <div class="field"><label for="pw">Password</label><input id="pw" type="password" autocomplete="current-password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;"></div>
           <button class="btn btn-y wide" id="signIn">Sign in</button>
           <div id="loginErr" class="err hidden">That email and password don't match an account. Try a demo account below.</div>
+          <div class="pwrow"><button type="button" id="forgotLink" class="pwforgot" aria-expanded="false" aria-controls="forgotBox">Forgot password?</button></div>
+          <div id="forgotBox" class="forgot hidden">
+            <p class="note">Type your work email in the box above, then email yourself a link to choose a new password.</p>
+            <button class="btn btn-ghost" type="button" id="forgotSend">Email me a reset link</button>
+            <div id="forgotMsg" class="note" role="status"></div>
+          </div>
           <div class="demo-list">
             <div class="demo-flag">Sample accounts for preview only &mdash; no real customer data</div>
             <h4>Preview accounts &mdash; tap one to sign in</h4>
@@ -1366,6 +1418,19 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
   <div class="sc-card">
     <div class="sc-h"><div><b>Sign in</b><small>Client portal</small></div><button class="sc-x" id="scClose" aria-label="Close">&times;</button></div>
     <div class="sc-body"><div id="mobFormHost"></div></div>
+  </div>
+</div>
+<div id="recoverModal" class="hidden" role="dialog" aria-modal="true" aria-labelledby="recTitle">
+  <div class="scrim"></div>
+  <div class="sc-card">
+    <div class="sc-h"><div><b id="recTitle">Choose a new password</b><small>Password reset</small></div></div>
+    <div class="sc-body">
+      <div class="field"><label for="newPw">New password</label><input id="newPw" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters"></div>
+      <div class="field"><label for="newPw2">Type it again</label><input id="newPw2" type="password" autocomplete="new-password" minlength="8"></div>
+      <div id="recoverErr" class="err hidden"></div>
+      <button class="btn btn-y" id="recoverSave" type="button">Save password</button>
+      <button class="btn btn-ghost" id="recoverCancel" type="button">Not now</button>
+    </div>
   </div>
 </div>
 
@@ -1593,15 +1658,15 @@ const ORDER_ENDPOINT = 'https://formspree.io/f/xzegdndy';
    so a live order can never be mistaken for a trial one. Set to false to go live. */
 const ORDER_TEST_MODE = false;
 
-function notifyOrder(order, user){
+function notifyOrder(order, user, kind){
   if(!ORDER_ENDPOINT){
     console.info('ORDER_ENDPOINT is empty — order kept in this browser only. Payload:', order);
     return;
   }
   const payload = {
-    _subject: (ORDER_TEST_MODE ? '[TEST] ' : '') + 'Order ' + order.id + ' — ' + (user.company || 'Customer') + ' — ' + (order.lines ? order.lines.length : 0) + ' line(s)',
+    _subject: (ORDER_TEST_MODE ? '[TEST] ' : '') + (kind || 'Order') + ' ' + order.id + ' — ' + (user.company || 'Customer') + ' — ' + (order.lines ? order.lines.length : 0) + ' line(s)',
     test_mode: ORDER_TEST_MODE,
-    order_id: order.id, placed: new Date().toISOString(),
+    kind: kind || 'Order', order_id: order.id, placed: new Date().toISOString(),
     company: user.company, contact: user.contact, email: user.email,
     tier: tierOf(user.spend).name, ship_to: order.shipTo,
     payment: order.pay, freight_mode: order.mode, freight: order.ship,
@@ -1711,6 +1776,7 @@ let session = null;   // email of signed-in user
 let view = 'catalog';
 let filter = 'All';
 let search = '';           // signed-in catalog search text
+let qo = { open:false, text:'', out:'' };   // quick-order pad state (survives the full re-render)
 const payMethod = 'card';
 let agreed = false;
 let applyCredit = false;
@@ -2284,6 +2350,45 @@ function searchResultsHTML(q, u){
     }).join('')}
   </div>`;
 }
+/* ---------- quick order: type part numbers, add them all at once ---------- */
+function findByPart(key){
+  const k = String(key || '').trim().toLowerCase(); if(!k) return null;
+  return ITEMS.find(i => (i.part && String(i.part).toLowerCase() === k) || String(i.upn || '').toLowerCase() === k) || null;
+}
+function parseQuickOrder(text){
+  const out = [];
+  String(text || '').split(/\r?\n/).forEach(line => {
+    const t = line.trim(); if(!t) return;
+    const parts = t.split(/[\s,;]+/).filter(Boolean);
+    const key = parts[0];
+    let qty = 1, badQty = false;
+    if(parts.length > 1){ const n = parseInt(parts[1].replace(/^[x×*]/i, ''), 10); if(!isFinite(n) || n < 1) badQty = true; else qty = Math.min(MAXQTY, n); }
+    out.push({ key, qty, badQty });
+  });
+  return out;
+}
+function quickOrderAdd(){
+  const u = me(); if(!u) return;
+  const ta = document.getElementById('qoText'); if(ta) qo.text = ta.value;
+  const rows = parseQuickOrder(qo.text);
+  qo.open = true;
+  if(!rows.length){ qo.out = '<p class="qo-msg">Type at least one part number first.</p>'; render(); return; }
+  const html = []; let added = 0, lines = 0, bad = 0;
+  rows.forEach(r => {
+    const p = findByPart(r.key);
+    if(!p){ bad++; html.push(`<div class="qo-row bad"><b class="mono">${escHtml(r.key)}</b>&nbsp;— not found. Check the number, or call (270) 443-3953.</div>`); return; }
+    if(r.badQty){ bad++; html.push(`<div class="qo-row bad"><b class="mono">${escHtml(r.key)}</b>&nbsp;— quantity not understood. Put a whole number after the part number, like <span class="mono">${escHtml(r.key)} 12</span>.</div>`); return; }
+    const line = u.cart.find(c => c.sku === p.upn);
+    if(line) line.qty = Math.min(MAXQTY, line.qty + r.qty); else u.cart.push({ sku: p.upn, qty: r.qty });
+    added += r.qty; lines++;
+    html.push(`<div class="qo-row ok"><span class="tick" aria-hidden="true">✓</span><b class="mono">${escHtml(r.key)}</b> ×${r.qty} — ${escHtml(p.name)} added</div>`);
+  });
+  qo.out = html.join('');
+  if(!bad) qo.text = '';          // everything landed — clear the pad so the same list is not added twice
+  render();
+  if(lines) toast(`${lines} line${lines === 1 ? '' : 's'} added to the cart${bad ? ' — ' + bad + ' need' + (bad === 1 ? 's' : '') + ' attention' : ''}`);
+  else toast('Nothing added — check the part numbers');
+}
 function openSearchHit(sku, signedIn){
   const i = ITEMS.find(x => x.upn === sku); if(!i) return;
   /* select the item under the same key the picker renders with: a line with no
@@ -2302,16 +2407,30 @@ function catalogHTML(u){
   const t = tierOf(u.spend);
   return `<div class="sechead"><h3>Catalog</h3><div class="rule"></div>
       <span class="mono" style="font-size:15px;color:var(--steel)">${ITEMS.length} items · ${DEMO_MODE ? '<b style="color:var(--oxide)">DEMO ACCOUNT</b> — sample pricing' : 'your ' + t.name + ' pricing'}</span></div>
+    <div class="catmain">
     <div class="searchrow">
       <label class="srlabel" for="catSearch">Find an item</label>
       <input id="catSearch" class="catsearch" type="search" autocomplete="off" value="${escHtml(search)}"
         placeholder="Part number, size, or name — e.g. 1018375 or 5/8 shackle">
     </div>
+    <details class="qo" id="quickOrder"${qo.open ? ' open' : ''}>
+      <summary>Quick order — type part numbers</summary>
+      <div class="qo-body">
+        <label class="srlabel" for="qoText">Part numbers and quantities, one per line</label>
+        <textarea id="qoText" rows="3" spellcheck="false" autocomplete="off" placeholder="1018375 12&#10;PH-00150 4">${escHtml(qo.text)}</textarea>
+        <div class="qo-foot">
+          <button class="btn btn-y" id="qoAdd" type="button">Add all to cart</button>
+          <span class="note">One item per line: the part number (or Phatrigging item #, like PH-00150), then how many. No quantity means 1.</span>
+        </div>
+        <div id="qoOut" aria-live="polite">${qo.out}</div>
+      </div>
+    </details>
     <div class="filters">
       <button class="chip ${filter==='All' && !search.trim()?'on':''}" data-cat="All">All lines</button>
       ${CATS_META.map(c => `<button class="chip ${filter===c.name && !search.trim()?'on':''}" data-cat="${c.name}">${c.name}</button>`).join('')}
     </div>
-    <div id="searchOut">${ search.trim() ? searchResultsHTML(search, u) : (filter === 'All' ? tilesHTML() : selectorHTML(filter, u)) }</div>`;
+    <div id="searchOut">${ search.trim() ? searchResultsHTML(search, u) : (filter === 'All' ? tilesHTML() : selectorHTML(filter, u)) }</div>
+    </div>`;
 }
 
 function pubRender(){
@@ -2477,18 +2596,33 @@ async function afterSignIn(authUser){
   }
   const byOrder = {};
   lines.forEach(l => { (byOrder[l.order_id] = byOrder[l.order_id] || []).push(l); });
+  const fmtDay = iso => new Date(iso).toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric'});
   const mappedOrders = (orders || []).map(o => {
     const ls = byOrder[o.id] || [];
-    const st = ({pending_payment:'In review', paid:'In production', picking:'In production', shipped:'Shipped'})[o.status] || 'In review';
-    return { id:o.id, date:new Date(o.placed_at).toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric'}),
+    return { id:o.id, date:fmtDay(o.placed_at), ts:o.placed_at,
       lines: ls.map(l => ({sku:l.sku, qty:l.qty})), total:Number(o.total), ship:Number(o.freight), mode:o.freight_mode,
-      wt:Number(o.weight_lb), pay:'Awaiting payment link', shipTo:o.ship_to || '', pts:0, credit:0, status:st };
+      wt:Number(o.weight_lb), pay:'Awaiting payment link', shipTo:o.ship_to || '', pts:0, credit:0, status:KEY_STATUS[o.status] || 'Received' };
   });
+  /* quote requests live in their own tables (added Dec 21). Until that SQL has been run the
+     select errors — the error is ignored and the customer simply sees no quotes yet. */
+  let mappedQuotes = [];
+  try {
+    const qr = await sb.from('quotes').select('id, placed_at, ship_to').eq('account_id', uid).order('placed_at', {ascending:false});
+    const qs = (qr && qr.data) || [];
+    if(qs.length){
+      const ql = await sb.from('quote_lines').select('quote_id, sku, qty').in('quote_id', qs.map(q => q.id));
+      const qBy = {};
+      ((ql && ql.data) || []).forEach(l => { (qBy[l.quote_id] = qBy[l.quote_id] || []).push(l); });
+      mappedQuotes = qs.map(q => ({ id:q.id, date:fmtDay(q.placed_at), ts:q.placed_at, lines:(qBy[q.id] || []).map(l => ({sku:l.sku, qty:l.qty})),
+        total:0, ship:0, mode:'LTL', wt:0, pay:'Quote requested', shipTo:q.ship_to || '', pts:0, credit:0, status:'Quote requested' }));
+    }
+  } catch(eq){ mappedQuotes = []; }
+  const allOrders = mappedQuotes.concat(mappedOrders).sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')));
   const u = {
     id: uid, email: acct.email, company: acct.company || '', contact: acct.contact_name || '',
     phone: acct.phone || '', ship: acct.ship_to || '', ship2: acct.ship_to_2 || '',
     zone:1, zone2:1, spend: Number(acct.spend) || 0, points: 0, terms: 'Card on file',
-    cardBrand: '', cardLast4: '', cardExp: '', cart: [], orders: mappedOrders,
+    cardBrand: '', cardLast4: '', cardExp: '', cart: [], orders: allOrders,
     tierName: acct.tier, approved: !!acct.approved, role: acct.role
   };
   DB.accounts[u.email] = u;
@@ -2545,6 +2679,71 @@ async function signIn(){
 }
 document.getElementById('signIn').onclick = signIn;
 document.getElementById('pw').addEventListener('keydown', e => { if(e.key === 'Enter') signIn(); });
+
+/* ---------- password reset by email (Supabase Auth) ---------- */
+function showForgot(show){
+  const box = document.getElementById('forgotBox'), link = document.getElementById('forgotLink');
+  if(!box || !link) return;
+  const on = show == null ? box.classList.contains('hidden') : !!show;
+  box.classList.toggle('hidden', !on);
+  link.setAttribute('aria-expanded', on ? 'true' : 'false');
+  if(on){
+    const m = document.getElementById('forgotMsg'); if(m){ m.textContent = ''; m.className = 'note'; }
+    const e = document.getElementById('email'); if(e && !e.value.trim()) e.focus();
+  }
+}
+async function sendReset(){
+  const em = (document.getElementById('email').value || '').trim().toLowerCase();
+  const msg = document.getElementById('forgotMsg'), btn = document.getElementById('forgotSend');
+  const say = (t, bad) => { msg.textContent = t; msg.className = bad ? 'note err' : 'note'; };
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) return say('Type your work email in the box above first.', true);
+  if(SEED_ACCOUNTS.some(a => a.email === em)) return say("That's a preview account — it has no mailbox. Reset links work for real accounts only.", true);
+  if(!sb || !sb.auth || !sb.auth.resetPasswordForEmail) return say('Password reset is not reachable right now — call the shop at (270) 443-3953.', true);
+  btn.disabled = true; btn.textContent = 'Sending…';
+  try{
+    const { error } = await sb.auth.resetPasswordForEmail(em, { redirectTo: location.origin + location.pathname });
+    if(error) return say((error.message || 'Could not send the reset email') + ' — try again, or call (270) 443-3953.', true);
+    say('If ' + em + ' has an account, a reset link is on its way. Open it and choose a new password. Nothing after 15 minutes? Check spam, then call (270) 443-3953.', false);
+  }catch(e){ say('Could not reach the reset service — check your connection and try again.', true); }
+  finally{ btn.disabled = false; btn.textContent = 'Email me a reset link'; }
+}
+function showRecover(){
+  const m = document.getElementById('recoverModal'); if(!m) return;
+  m.classList.remove('hidden'); document.body.style.overflow = 'hidden';
+  setTimeout(() => { const el = document.getElementById('newPw'); if(el) el.focus(); }, 40);
+}
+async function saveRecover(){
+  const a = document.getElementById('newPw').value, b = document.getElementById('newPw2').value;
+  const err = document.getElementById('recoverErr'), btn = document.getElementById('recoverSave');
+  const bad = m => { err.textContent = m; err.classList.remove('hidden'); };
+  err.classList.add('hidden');
+  if(a.length < 8) return bad('Use at least 8 characters.');
+  if(a !== b) return bad("The two passwords don't match — type the same one in both boxes.");
+  if(!sb || !sb.auth || !sb.auth.updateUser) return bad('Not connected — try again in a moment.');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try{
+    const { data, error } = await sb.auth.updateUser({ password: a });
+    if(error) return bad(error.message || 'Could not save the password — try again.');
+    document.getElementById('recoverModal').classList.add('hidden'); document.body.style.overflow = '';
+    let user = data && data.user;
+    if(!user){ try{ user = (await sb.auth.getUser()).data.user; }catch(e){} }
+    if(user){ try{ await afterSignIn(user); toast('Password saved — you are signed in.'); return; }catch(e){} }
+    toast('Password saved — sign in with your new password.');
+  }catch(e){ bad('Could not save the password — try again, or call (270) 443-3953.'); }
+  finally{ btn.disabled = false; btn.textContent = 'Save password'; }
+}
+async function cancelRecover(){
+  document.getElementById('recoverModal').classList.add('hidden'); document.body.style.overflow = '';
+  try{ const { data } = await sb.auth.getUser(); if(data && data.user) await afterSignIn(data.user); }catch(e){}
+}
+(function(){
+  const fl = document.getElementById('forgotLink'); if(fl) fl.onclick = () => showForgot();
+  const fsb = document.getElementById('forgotSend'); if(fsb) fsb.onclick = sendReset;
+  const rs = document.getElementById('recoverSave'); if(rs) rs.onclick = saveRecover;
+  const rc = document.getElementById('recoverCancel'); if(rc) rc.onclick = cancelRecover;
+  const np2 = document.getElementById('newPw2');
+  if(np2) np2.addEventListener('keydown', e => { if(e.key === 'Enter') saveRecover(); });
+})();
 document.getElementById('signOut').onclick = async () => {
   try{ if(sb) await sb.auth.signOut(); }catch(e){}
   session = null;
@@ -2740,17 +2939,40 @@ function cartHTML(u){
         </div>
         <button class="btn btn-y wide" id="placeOrder" ${agreed?'':'disabled'}>Place order</button>
         ${agreed?'':'<p class="note" style="text-align:center;margin-top:8px">Accept the terms to place the order.</p>'}
+        <div class="quote-alt">
+          <button class="btn btn-ghost" id="requestQuote" type="button">Request a quote instead</button>
+          <p class="note">No card, no commitment. Sends this cart to your rep, who emails a written quote with freight and lead times. Your cart stays as it is.</p>
+        </div>
       </div>
     </div>
   </div>`;
 }
 
+/* status chain shown on every order: the shop moves an order along, the customer sees where it is */
+const ORDER_FLOW = ['Received', 'Confirmed', 'In production', 'Shipped'];
+const KEY_STATUS = { pending_payment:'Received', paid:'Confirmed', picking:'In production', shipped:'Shipped', cancelled:'Cancelled' };
+const STATUS_KEY = { 'Received':'pending_payment', 'Confirmed':'paid', 'In production':'picking', 'Shipped':'shipped', 'Cancelled':'cancelled' };
+const ADMIN_STATUS_OPTS = ['Received', 'Confirmed', 'In production', 'Shipped', 'Cancelled'];
+function orderStatusText(s){ return s === 'In review' ? 'Received' : (s || 'Received'); }
+function statusClass(s){
+  const t = orderStatusText(s);
+  if(t === 'Shipped') return 's-ship';
+  if(t === 'Cancelled') return 's-cxl';
+  if(t === 'Quote requested') return 's-quote';
+  if(t === 'Confirmed' || t === 'In production') return 's-prod';
+  return 's-rev';
+}
+function stepsHTML(s){
+  const t = orderStatusText(s), i = ORDER_FLOW.indexOf(t);
+  if(i < 0) return '';
+  return `<ol class="osteps" aria-label="Order progress">${ORDER_FLOW.map((x, ix) => `<li class="${ix === i ? 'now' : ix < i ? 'done' : ''}"${ix === i ? ' aria-current="step"' : ''}>${x}</li>`).join('')}</ol>`;
+}
 function ordersHTML(u){
   if(!u.orders.length) return `<div class="tag empty"><h3>No orders yet</h3>
     <p class="muted">Placed orders show here with status, freight, and certs.</p>
     <button class="btn btn-y" data-go="catalog" style="margin-top:8px">Browse catalog</button></div>`;
   return `<div class="sechead"><h3>Order history</h3><div class="rule"></div></div>
-    ${u.orders.map(o => `<div class="tag" style="margin-bottom:12px">
+    ${u.orders.map(o => { const q = o.status === 'Quote requested', st = orderStatusText(o.status); return `<div class="tag" style="margin-bottom:12px">
       <div style="padding:14px 14px 10px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap">
         <div style="flex:1;min-width:200px">
           <div class="mono" style="font-size:15px;color:var(--steel)">${o.id} · ${o.date}</div>
@@ -2758,21 +2980,84 @@ function ordersHTML(u){
           <div class="muted" style="font-size:15px">${o.lines.map(l => byId(l.sku).name + ' ×' + l.qty).join(' · ')}</div>
         </div>
         <div style="text-align:right">
-          <span class="status ${o.status==='In review'?'s-rev':o.status==='In production'?'s-prod':'s-ship'}">${o.status}</span>
-          <div class="mono" style="font-size:20px;margin-top:8px"><b>${money(o.total)}</b></div>
+          <span class="status ${statusClass(o.status)}">${st}</span>
+          ${q ? (o.total > 0
+              ? `<div class="mono" style="font-size:15px;color:var(--steel);margin-top:8px">Est. ${money(o.total)}<br>final quote by email</div>`
+              : `<div class="muted" style="font-size:15px;margin-top:8px">Written quote<br>coming by email</div>`)
+            : `<div class="mono" style="font-size:20px;margin-top:8px"><b>${money(o.total)}</b></div>`}
         </div>
       </div>
+      ${q ? '' : stepsHTML(o.status)}
       <div class="stamp">
-        <span>PAY <b>${o.pay}</b></span>
-        <span>FREIGHT <b>${o.mode} · ${money(o.ship)}</b></span>
+        ${q ? `<span>PAYMENT <b>None until you approve the quote</b></span>` : `<span>PAY <b>${o.pay}</b></span>`}
+        <span>${q ? 'EST. FREIGHT' : 'FREIGHT'} <b>${o.mode} · ${money(o.ship)}</b></span>
         <span>WEIGHT <b>${o.wt.toFixed(1)} lb</b></span>
         ${o.shipTo?`<span>SHIP TO <b>${o.shipTo}</b></span>`:''}
-        <span>PTS EARNED <b>+${o.pts}</b></span>
+        ${q ? '' : `<span>PTS EARNED <b>+${o.pts}</b></span>`}
         ${o.credit>0?`<span>CREDIT USED <b>−${money(o.credit)}</b></span>`:''}
       </div>
-      <div class="ord-actions"><button class="btn btn-ghost againbtn" type="button" data-again="${escHtml(o.id)}">Order again</button>
+      <div class="ord-actions"><button class="btn btn-ghost againbtn" type="button" data-again="${escHtml(o.id)}">${q ? 'Order these instead' : 'Order again'}</button>
         <span class="note">Puts these ${o.lines.length} line${o.lines.length>1?'s':''} back in your cart so you can change quantities before ordering.</span></div>
-    </div>`).join('')}`;
+    </div>`; }).join('')}`;
+}
+
+/* quote request: the cart goes to the rep for a written quote — no terms checkbox, no charge */
+function notifyQuote(q, u){ notifyOrder(q, u, 'Quote request'); }
+async function requestQuote(){
+  const u = me(), T = totals();
+  if(!u || !u.cart.length) return;
+  const btn = document.getElementById('requestQuote');
+  const reset = () => { if(btn){ btn.disabled = false; btn.textContent = 'Request a quote instead'; } };
+  const local = (!u.id || SB_DEMO || !sb);
+  if(!local && !u.approved){ reset(); return toast('This account is not approved for ordering yet.'); }
+  if(btn){ btn.disabled = true; btn.textContent = 'Sending…'; }
+  const mk = id => ({ id, date: new Date().toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric'}),
+    lines: u.cart.map(l => ({...l})), total: T.grand, ship: T.fr.total, mode: T.fr.mode, wt: T.fr.wt,
+    pay: 'Quote requested', shipTo: shipAddr(u), pts: 0, credit: 0, status: 'Quote requested' });
+  if(local){
+    const q = mk('Q-' + (200140 + u.orders.filter(o => /^Q-/.test(o.id)).length * 7));
+    u.orders.unshift(q); save(); notifyQuote(q, u);
+    render(); toast(`${q.id} requested — your rep will email a written quote.`);
+    return;
+  }
+  try{
+    const lines = u.cart.map(l => ({ sku: l.sku, qty: l.qty }));
+    const { data, error } = await sb.rpc('request_quote', { p_lines: lines, p_ship_to: shipAddr(u) });
+    if(error) throw error;
+    notifyQuote(mk(data.id), u);
+    const meNow = (await sb.auth.getUser()).data.user;
+    await afterSignIn(meNow);
+    view = 'orders'; render();
+    toast(`${data.id} requested — your rep will email a written quote.`);
+  }catch(e){
+    console.error('request_quote failed', e);
+    reset();
+    toast('Could not send the quote request — call the shop at (270) 443-3953.');
+  }
+}
+
+/* ---------- admin: recent orders and their status ---------- */
+function demoOrders(){
+  const out = [];
+  Object.values(DB.accounts).forEach(a => (a.orders || []).forEach(o => {
+    if(!o || !o.lines || !o.lines.length) return;
+    out.push({ id:o.id, acct:a.email, company:a.company || a.email, status:orderStatusText(o.status), total:Number(o.total) || 0, date:o.date || '', lines:o.lines.length });
+  }));
+  return out.slice(0, 30);
+}
+async function setOrderStatus(acct, id, status){
+  const u = me(); if(!canAdmin(u)) return;
+  const local = (!u.id || SB_DEMO || !sb);
+  if(local){
+    const a = acct ? DB.accounts[acct] : null; if(!a) return;
+    const o = (a.orders || []).find(x => x.id === id); if(!o) return;
+    o.status = status; ADMIN.orders = demoOrders(); save(); render();
+    toast(id + ' set to ' + status); return;
+  }
+  const { error } = await sb.rpc('set_order_status', { p_order: id, p_status: STATUS_KEY[status] });
+  if(error){ toast('Could not change status: ' + error.message); return; }
+  toast(id + ' set to ' + status);
+  await loadAdmin();
 }
 
 function accountHTML(u){
@@ -2839,6 +3124,7 @@ async function loadAdmin(){
                      ship_to:a.ship, tier:a.tier || tierOf(a.spend).name, spend:a.spend }));
       ADMIN.loaded = true; ADMIN.err = '';
     }
+    ADMIN.orders = demoOrders();
     render(); return;
   }
   ADMIN.loading = true; ADMIN.err = '';
@@ -2851,10 +3137,18 @@ async function loadAdmin(){
     if(a.error) throw a.error;
     ADMIN.pending = p.data || [];
     ADMIN.active = (a.data || []).filter(x => !ADMIN.pending.some(y => y.id === x.id));
+    /* recent orders across all accounts — RLS lets an admin read every order */
+    try {
+      const o = await sb.from('orders').select('id,status,total,placed_at,accounts(company)').order('placed_at', {ascending:false}).limit(30);
+      if(o.error) throw o.error;
+      ADMIN.orders = (o.data || []).map(r => ({ id:r.id, acct:'', company:(r.accounts && r.accounts.company) || '', status:KEY_STATUS[r.status] || r.status,
+        total:Number(r.total) || 0, date:new Date(r.placed_at).toLocaleDateString('en-US',{month:'short', day:'numeric', year:'numeric'}), lines:0 }));
+    } catch(eo){ ADMIN.orders = []; }
   } catch(e){ ADMIN.err = (e && e.message) || String(e); }
   ADMIN.loading = false; ADMIN.loaded = true;
   render();
 }
+
 async function approveRow(id, tier){
   const u = me();
   if(!u.id || SB_DEMO || !sb){
@@ -2890,6 +3184,14 @@ function adminHTML(u){
   if(!ADMIN.loaded) return `<div class="tag empty"><h3>Loading…</h3></div>`;
   const P = ADMIN.pending, A = ADMIN.active;
   const M = (DB.missed || []).slice().sort((a, b) => b.n - a.n);
+  const O = (!u.id || SB_DEMO || !sb) ? demoOrders() : (ADMIN.orders || []);
+  const ord = O.length ? O.map(o => `<div class="admincard">
+      <h4>${escHtml(o.id)} <span class="status ${statusClass(o.status)}" style="vertical-align:middle">${escHtml(o.status)}</span></h4>
+      <div class="muted">${escHtml(o.company || '—')}${o.date ? ' · ' + escHtml(o.date) : ''}${o.lines ? ' · ' + o.lines + ' line' + (o.lines > 1 ? 's' : '') : ''}${o.total > 0 ? ' · ' + money(o.total) : ''}</div>
+      ${o.status === 'Quote requested' ? '<div class="admin-meta">Quote request — it reached the shop by email.</div>'
+        : `<div class="admin-act"><label>Status <select class="tiersel" data-ostat="${escHtml(o.id)}" data-oacct="${escHtml(o.acct || '')}" aria-label="Status for order ${escHtml(o.id)}">${ADMIN_STATUS_OPTS.map(x => `<option${x === o.status ? ' selected' : ''}>${x}</option>`).join('')}</select></label></div>`}
+    </div>`).join('')
+    : `<p class="muted">No orders yet. Orders placed in the portal show up here with a status you can move along.</p>`;
   const pend = P.length ? P.map(p => `<div class="admincard">
       <h4>${escHtml(p.company || '— no company given —')}</h4>
       <div class="muted">${escHtml(p.contact_name || '—')} · ${escHtml(p.email)}</div>
@@ -2918,6 +3220,8 @@ function adminHTML(u){
     ${pend}
     <div class="sechead"><h4>Approved accounts · ${A.length}</h4><div class="rule"></div></div>
     ${act}
+    <div class="sechead"><h4>Recent orders · ${O.length}</h4><div class="rule"></div></div>
+    ${ord}
     <div class="sechead"><h4>Searches with no match · ${M.length}</h4><div class="rule"></div></div>
     ${M.length ? `<div class="tag" style="padding:14px"><p class="note" style="margin:0 0 10px">Terms searched on this computer that returned nothing — candidates to add to the catalog.</p><div class="misslist">${M.slice(0, 24).map(m => `<span class="missitem"><b class="mono">${escHtml(m.q)}</b> ×${m.n}</span>`).join('')}</div></div>`
       : `<p class="muted">Nothing yet — searches with no match show up here so you can see what customers looked for and didn't find.</p>`}`;
@@ -2959,12 +3263,21 @@ function wire(){
     };
     cs.onkeydown = e => { if(e.key === 'Escape' && cs.value){ e.stopPropagation(); cs.value = ''; search = ''; cs.oninput(); } };
   }
+  const qd = document.getElementById('quickOrder');
+  if(qd){
+    qd.ontoggle = () => { qo.open = qd.open; };
+    const qt = document.getElementById('qoText');
+    if(qt) qt.oninput = () => { qo.text = qt.value; };
+    const qb = document.getElementById('qoAdd');
+    if(qb) qb.onclick = quickOrderAdd;
+  }
   const isel = document.getElementById('itemsel');
   if(isel) isel.onchange = () => refreshOrderCard(isel);
   document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { view = b.dataset.go; render(); });
 
   wireOrderCard(document);
   wireAdmin();
+  document.querySelectorAll('[data-ostat]').forEach(s => s.onchange = () => setOrderStatus(s.dataset.oacct, s.dataset.ostat, s.value));
   document.querySelectorAll('.cartqty').forEach(i => i.onchange = () => {
     const u = me(), line = u.cart.find(l => l.sku === i.dataset.sku);
     line.qty = Math.min(MAXQTY, Math.max(1, parseInt(i.value) || 1)); save(); render();
@@ -2999,6 +3312,8 @@ function wire(){
   if(cb) cb.onchange = () => { applyCredit = cb.checked; render(); };
   const po = document.getElementById('placeOrder');
   if(po) po.onclick = placeOrder;
+  const rq = document.getElementById('requestQuote');
+  if(rq) rq.onclick = requestQuote;
   const nc = document.getElementById('useNewCard');
   if(nc) nc.onclick = () => { newCard = true; render(); };
   const sc = document.getElementById('useSavedCard');
@@ -3082,7 +3397,11 @@ const SOW_TERMS = `
 
 /* boot */
 renderDemoRows();
-if(sb){ sb.auth.getSession().then(({data}) => { if(data && data.session && data.session.user) afterSignIn(data.session.user).catch(e => console.warn('Session restore failed:', e)); }); }
+const RECOVERY_LINK = /[#&?]type=recovery\b/.test(location.hash) || /[?&]type=recovery\b/.test(location.search);
+if(sb){
+  if(sb.auth && sb.auth.onAuthStateChange) sb.auth.onAuthStateChange((event) => { if(event === 'PASSWORD_RECOVERY') showRecover(); });
+  sb.auth.getSession().then(({data}) => { if(data && data.session && data.session.user){ if(RECOVERY_LINK) showRecover(); else afterSignIn(data.session.user).catch(e => console.warn('Session restore failed:', e)); } });
+}
 if(sb && !SB_DEMO) document.querySelectorAll('.demo-list').forEach(el => el.style.display = 'none');
 </script>
 

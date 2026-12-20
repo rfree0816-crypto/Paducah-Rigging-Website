@@ -602,9 +602,134 @@ async function main() {
   const liveRes = await page.evaluate(() => { const a = document.getElementById('announcer'); return { live: a ? a.getAttribute('aria-live') : '', role: a ? a.getAttribute('role') : '', text: a ? a.textContent : '' }; });
   ok(liveRes.live === 'polite' && liveRes.role === 'status' && liveRes.text === 'Line removed', `the toast is mirrored into a polite live region: ${JSON.stringify(liveRes)}`);
 
+  // ---------- Dec 22 pass: quick order pad, request a quote, order status flip (admin), forgot password ----------
+  await page.evaluate(() => { const u = me(); u.cart = []; save(); qo.open = false; qo.text = ''; qo.out = ''; view = 'catalog'; filter = 'All'; search = ''; render(); });
+  await page.waitForTimeout(300);
+  const qoPad = await page.evaluate(() => {
+    const d = document.getElementById('quickOrder');
+    const p = parseQuickOrder('1018375 3\nPH-00150\nbadqty x\n\n');
+    return { has: !!d, open: d ? d.open : null, summary: d ? d.querySelector('summary').textContent : '', p: p.map(r => r.key + '|' + r.qty + '|' + (r.badQty ? 'B' : 'ok')).join(',') };
+  });
+  const secondUpn = await page.evaluate(() => ITEMS[2].upn);
+  ok(qoPad.has && qoPad.open === false && /Quick order/.test(qoPad.summary), `catalog shows a folded quick-order pad: ${JSON.stringify(qoPad)}`);
+  ok(qoPad.p === '1018375|3|ok,PH-00150|1|ok,badqty|1|B', `quick-order parser reads "part qty" lines and flags a bad quantity: ${qoPad.p}`);
+  await page.click('#quickOrder > summary');
+  await page.waitForTimeout(150);
+  await page.fill('#qoText', '1018375 4\nNOSUCH-999 2\n' + secondUpn + ' 3');
+  await page.click('#qoAdd');
+  await page.waitForTimeout(300);
+  const qoRes = await page.evaluate(() => { const u = me(); return { cart: u.cart.map(l => l.sku + ':' + l.qty).join(','), out: document.getElementById('qoOut').innerText,
+    open: document.getElementById('quickOrder').open, text: document.getElementById('qoText').value, count: document.getElementById('cartCount').textContent, toast: (document.querySelector('.toast') || {}).textContent || '' }; });
+  ok(qoRes.cart === 'PH-00150:4,' + secondUpn + ':3', `quick order adds every found line to the cart at once: ${qoRes.cart}`);
+  ok(/NOSUCH-999/.test(qoRes.out) && /not found/.test(qoRes.out) && /×3/.test(qoRes.out), `quick order reports what went in and what was not found: ${qoRes.out.replace(/\n/g, ' | ').slice(0, 160)}`);
+  ok(qoRes.open === true && qoRes.text.includes('NOSUCH-999') && qoRes.count === '(7)', `the pad stays open with the bad line kept so it can be fixed (count ${qoRes.count})`);
+  ok(/2 lines added to the cart/.test(qoRes.toast) && /1 needs attention/.test(qoRes.toast), `the quick-order toast says how many lines went in: ${qoRes.toast}`);
+  await page.fill('#qoText', secondUpn);
+  await page.click('#qoAdd');
+  await page.waitForTimeout(250);
+  const qoClean = await page.evaluate(() => ({ text: document.getElementById('qoText').value, cart: me().cart.map(l => l.sku + ':' + l.qty).join(',') }));
+  ok(qoClean.text === '' && qoClean.cart === 'PH-00150:4,' + secondUpn + ':4', `a clean pad clears itself so the same list is not added twice: ${JSON.stringify(qoClean)}`);
+
+  await page.evaluate(() => { view = 'cart'; render(); });
+  await page.waitForTimeout(300);
+  const quoteUi = await page.evaluate(() => { const b = document.getElementById('requestQuote'); return { has: !!b, text: b ? b.textContent : '', disabled: b ? b.disabled : null }; });
+  ok(quoteUi.has && /Request a quote instead/.test(quoteUi.text) && quoteUi.disabled === false, `cart summary offers a quote request that needs no terms check: ${JSON.stringify(quoteUi)}`);
+  await page.evaluate(() => { window.__calls = []; window.__of = window.fetch; window.fetch = (url, opts) => { window.__calls.push({ url: String(url), body: opts && opts.body }); return Promise.resolve({ ok: true, json: async () => ({ ok: true }) }); }; });
+  await page.click('#requestQuote');
+  await page.waitForTimeout(400);
+  const qShot = await page.evaluate(() => { window.fetch = window.__of; const u = me(); const o = u.orders[0] || {}; let body = {}; try { body = JSON.parse(window.__calls[0].body); } catch (e) {}
+    return { id: o.id || '', status: o.status || '', lines: (o.lines || []).length, calls: window.__calls.length, kind: body.kind || '', subject: body._subject || '', cartLeft: u.cart.length,
+      toast: (document.querySelector('.toast') || {}).textContent || '', view }; });
+  ok(/^Q-2001\d\d$/.test(qShot.id) && qShot.status === 'Quote requested' && qShot.lines === 2 && qShot.cartLeft === 2, `requesting a quote records a quote request and leaves the cart alone: ${JSON.stringify(qShot)}`);
+  ok(qShot.calls === 1 && qShot.kind === 'Quote request' && /^Quote request Q-/.test(qShot.subject), `the quote request is emailed to the shop as a Quote request: ${qShot.subject}`);
+  ok(/requested — your rep will email a written quote/.test(qShot.toast), `the quote request confirms with a toast: ${qShot.toast}`);
+
+  await page.evaluate(() => { view = 'orders'; render(); });
+  await page.waitForTimeout(300);
+  const qView = await page.evaluate(() => {
+    const card = [...document.querySelectorAll('#view .tag')].find(c => /Quote requested/.test(c.innerText));
+    return { found: !!card, badge: card ? card.querySelector('.status').textContent : '', badgeClass: card ? card.querySelector('.status').className : '',
+      steps: card ? !!card.querySelector('.osteps') : null, txt: card ? card.innerText.replace(/\s+/g, ' ').slice(0, 240) : '',
+      again: card ? (card.querySelector('[data-again]') || {}).textContent || '' : '' };
+  });
+  ok(qView.found && qView.badge === 'Quote requested' && /s-quote/.test(qView.badgeClass) && qView.steps === false, `a quote request shows in order history with its own badge and no progress steps: ${JSON.stringify(qView).slice(0, 200)}`);
+  ok(/None until you approve the quote/.test(qView.txt) && /Order these instead/.test(qView.again), `the quote card says nothing is charged until approval: ${qView.again}`);
+
+  await page.evaluate(() => { view = 'admin'; render(); });
+  await page.waitForTimeout(500);
+  const admOrd = await page.evaluate(() => { const sels = [...document.querySelectorAll('#view [data-ostat]')]; return { n: sels.length, first: sels[0] ? sels[0].dataset.oacct + '|' + sels[0].dataset.ostat + '|' + sels[0].value : '', sections: /Recent orders/.test(document.getElementById('view').innerText) }; });
+  ok(admOrd.sections && admOrd.n >= 1, `Approvals lists recent orders with a status picker: ${JSON.stringify(admOrd)}`);
+  await page.selectOption('[data-ostat="PR-TEST-0001"]', 'Shipped');
+  await page.waitForTimeout(350);
+  const admFlip = await page.evaluate(() => { const o = (me().orders || []).find(x => x.id === 'PR-TEST-0001') || {}; return { status: o.status || '', toast: (document.querySelector('.toast') || {}).textContent || '', sel: (document.querySelector('[data-ostat="PR-TEST-0001"]') || {}).value || '' }; });
+  ok(admFlip.status === 'Shipped' && /set to Shipped/.test(admFlip.toast) && admFlip.sel === 'Shipped', `changing the status picker moves the order along: ${JSON.stringify(admFlip)}`);
+
+  await page.evaluate(() => { view = 'orders'; render(); });
+  await page.waitForTimeout(250);
+  const stepView = await page.evaluate(() => {
+    const card = [...document.querySelectorAll('#view .tag')].find(c => /PR-TEST-0001/.test(c.innerText));
+    const li = card ? [...card.querySelectorAll('.osteps li')].map(x => x.textContent + (x.classList.contains('now') ? '*' : '')) : [];
+    return { badge: card ? card.querySelector('.status').textContent : '', steps: li.join('>'), done: card ? card.querySelectorAll('.osteps li.done').length : -1,
+      current: card && card.querySelector('.osteps li.now') ? card.querySelector('.osteps li.now').getAttribute('aria-current') : '' };
+  });
+  ok(stepView.badge === 'Shipped' && stepView.steps === 'Received>Confirmed>In production>Shipped*' && stepView.done === 3 && stepView.current === 'step', `the order card shows the four-step progress line with the current step marked: ${JSON.stringify(stepView)}`);
+
   await page.click('#signOut');
-  await page.waitForTimeout(200);
+  await page.waitForTimeout(600);
   await page.setViewportSize({ width: 1280, height: 720 });
+  await page.waitForTimeout(200);
+
+  const fg0 = await page.evaluate(() => ({ boxHidden: document.getElementById('forgotBox').classList.contains('hidden'), linkShown: !!document.getElementById('forgotLink').offsetParent, expanded: document.getElementById('forgotLink').getAttribute('aria-expanded') }));
+  ok(fg0.boxHidden && fg0.linkShown && fg0.expanded === 'false', `the sign-in form has a Forgot password? link that starts closed: ${JSON.stringify(fg0)}`);
+  await page.click('#forgotLink');
+  await page.waitForTimeout(150);
+  const fg1 = await page.evaluate(() => ({ boxHidden: document.getElementById('forgotBox').classList.contains('hidden'), expanded: document.getElementById('forgotLink').getAttribute('aria-expanded') }));
+  ok(fg1.boxHidden === false && fg1.expanded === 'true', `clicking Forgot password? opens the reset box: ${JSON.stringify(fg1)}`);
+  await page.fill('#email', 'ops@midsouthcrane.com');
+  await page.click('#forgotSend');
+  await page.waitForTimeout(200);
+  const fg2 = await page.$eval('#forgotMsg', el => el.textContent);
+  ok(/preview account/.test(fg2), `a preview account email is refused with a plain explanation: ${fg2}`);
+  await page.fill('#email', 'nobody@example.com');
+  await page.evaluate(() => { window.__reset = null; window.__rp = sb.auth.resetPasswordForEmail; sb.auth.resetPasswordForEmail = async (em, opts) => { window.__reset = { em, opts }; return { data: {}, error: null }; }; });
+  await page.click('#forgotSend');
+  await page.waitForTimeout(250);
+  const fg3 = await page.evaluate(() => ({ sent: window.__reset, msg: document.getElementById('forgotMsg').textContent, btn: document.getElementById('forgotSend').textContent }));
+  const wantRedirect = await page.evaluate(() => location.origin + location.pathname);
+  ok(fg3.sent && fg3.sent.em === 'nobody@example.com' && fg3.sent.opts && fg3.sent.opts.redirectTo === wantRedirect, `the reset email is requested for the typed address and returns to this page: ${JSON.stringify(fg3.sent)}`);
+  ok(/reset link is on its way/.test(fg3.msg) && fg3.btn === 'Email me a reset link', `after sending, the box tells the customer what happens next: ${fg3.msg}`);
+
+  await page.evaluate(() => {
+    window.__savedA = afterSignIn;
+    afterSignIn = async () => { document.getElementById('loginPage').classList.add('hidden'); document.getElementById('app').classList.remove('hidden'); };
+    window.__uu = sb.auth.updateUser;
+    sb.auth.updateUser = async ({ password }) => { window.__pw = password; return { data: { user: { id: 'recovery-test' } }, error: null }; };
+    showRecover();
+  });
+  await page.waitForTimeout(250);
+  const rec0 = await page.evaluate(() => ({ shown: !document.getElementById('recoverModal').classList.contains('hidden'), title: document.getElementById('recTitle').textContent }));
+  ok(rec0.shown && /new password/i.test(rec0.title), 'the recovery link opens the choose-a-new-password dialog');
+  await page.fill('#newPw', 'short');
+  await page.fill('#newPw2', 'short');
+  await page.click('#recoverSave');
+  await page.waitForTimeout(150);
+  const rec1 = await page.evaluate(() => ({ err: document.getElementById('recoverErr').textContent, hidden: document.getElementById('recoverErr').classList.contains('hidden') }));
+  ok(/at least 8 characters/i.test(rec1.err) && rec1.hidden === false, `a short password is refused: ${rec1.err}`);
+  await page.fill('#newPw', 'longenough1');
+  await page.fill('#newPw2', 'longenough2');
+  await page.click('#recoverSave');
+  await page.waitForTimeout(150);
+  const rec2 = await page.evaluate(() => document.getElementById('recoverErr').textContent);
+  ok(/don't match/.test(rec2), `mismatched passwords are refused: ${rec2}`);
+  await page.fill('#newPw', 'longenough1');
+  await page.fill('#newPw2', 'longenough1');
+  await page.click('#recoverSave');
+  await page.waitForTimeout(350);
+  const rec3 = await page.evaluate(() => { sb.auth.updateUser = window.__uu; return { pw: window.__pw, hidden: document.getElementById('recoverModal').classList.contains('hidden'), overflow: document.body.style.overflow, toast: (document.querySelector('.toast') || {}).textContent || '', app: !document.getElementById('app').classList.contains('hidden') }; });
+  ok(rec3.pw === 'longenough1' && rec3.hidden === true && rec3.overflow === '' && rec3.app, `saving a valid new password updates it, closes the dialog and enters the portal: ${JSON.stringify(rec3)}`);
+  ok(/Password saved/.test(rec3.toast), `a confirmation toast says the password was saved: ${rec3.toast}`);
+  await page.evaluate(() => { sb.auth.resetPasswordForEmail = window.__rp; afterSignIn = window.__savedA; session = null;
+    document.getElementById('app').classList.add('hidden'); document.getElementById('loginPage').classList.remove('hidden'); document.body.style.overflow = ''; });
   await page.waitForTimeout(150);
 
   ok(pageErrors.length === 0, `no uncaught JS errors expected, got: ${JSON.stringify(pageErrors)}`);

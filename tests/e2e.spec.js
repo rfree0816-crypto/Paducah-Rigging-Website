@@ -533,6 +533,75 @@ async function main() {
     return { sowOpen: !!sow && sow.open, tableShown: getComputedStyle(tbl).display === 'table', thShown: getComputedStyle(th).display !== 'none' };
   });
   ok(dCart.sowOpen === true && dCart.tableShown && dCart.thShown, `desktop cart keeps the open Statement of Work and the normal table: ${JSON.stringify(dCart)}`);
+
+  // ---------- Dec 21 pass: self-hosted fonts, photo frame, name-first card, Order again, no-match help, announcer ----------
+  const fontsInfo = await page.evaluate(async () => {
+    await document.fonts.ready;
+    let localRules = 0, remote = 0;
+    [...document.styleSheets].forEach(ss => { try { [...ss.cssRules].forEach(r => { if (r.type === 5) { if (/url\(["']?fonts\//.test(r.cssText)) localRules++; if (/gstatic|googleapis/.test(r.cssText)) remote++; } }); } catch (e) {} });
+    return { links: document.querySelectorAll('link[href*="fonts.googleapis"],link[href*="fonts.gstatic"]').length, localRules, remote,
+      archivo: document.fonts.check('400 16px "Archivo Black"'), sans400: document.fonts.check('400 16px "IBM Plex Sans"'),
+      sans700: document.fonts.check('700 16px "IBM Plex Sans"'), mono: document.fonts.check('400 16px "IBM Plex Mono"'),
+      atk: document.fonts.check('400 16px "Atkinson Hyperlegible"') };
+  });
+  ok(fontsInfo.links === 0 && fontsInfo.remote === 0 && fontsInfo.localRules >= 10, `fonts are self-hosted with no Google Fonts link: ${JSON.stringify(fontsInfo)}`);
+  ok(fontsInfo.archivo && fontsInfo.sans400 && fontsInfo.sans700 && fontsInfo.mono && fontsInfo.atk, `all four self-hosted families load: ${JSON.stringify(fontsInfo)}`);
+
+  await page.evaluate(() => { search = ''; filter = 'Shackles'; view = 'catalog'; render(); });
+  await page.waitForTimeout(300);
+  const cardM = await page.evaluate(() => {
+    const h = document.querySelector('#orderSlot h4'), pr = document.querySelector('#orderSlot .price');
+    const img = document.querySelector('#view .order-picker .art img.photo');
+    const cs = getComputedStyle(img), hs = getComputedStyle(h), ps = getComputedStyle(pr);
+    return { name: parseFloat(hs.fontSize), price: parseFloat(ps.fontSize), imgH: Math.round(img.getBoundingClientRect().height),
+      imgW: Math.round(img.getBoundingClientRect().width), border: cs.borderTopWidth + ' ' + cs.borderTopStyle, pad: cs.paddingTop, bg: cs.backgroundColor };
+  });
+  ok(cardM.name >= 23 && cardM.price <= 21 && cardM.name > cardM.price + 4, `the part name leads the order card over the price (name ${cardM.name}px, price ${cardM.price}px)`);
+  ok(cardM.imgH === 240 && cardM.border === '1px solid' && cardM.pad === '12px' && cardM.bg === 'rgb(255, 255, 255)', `order-card photo sits in the standard white frame: ${JSON.stringify(cardM)}`);
+  await page.evaluate(() => { filter = 'All'; render(); });
+  await page.waitForTimeout(250);
+  const tileM = await page.evaluate(() => {
+    const imgs = [...document.querySelectorAll('#view .tile .art img.photo')].map(i => Math.round(i.getBoundingClientRect().height));
+    return { n: imgs.length, min: Math.min(...imgs), max: Math.max(...imgs) };
+  });
+  ok(tileM.n === 14 && tileM.min === 240 && tileM.max === 240, `all 14 product-line tiles share the same 240px photo frame: ${JSON.stringify(tileM)}`);
+
+  const againSetup = await page.evaluate(() => {
+    const u = me(); const a = ITEMS[0].upn, b = ITEMS[1].upn;
+    u.cart = [{ sku: a, qty: 2 }];
+    u.orders.unshift({ id: 'PR-TEST-0001', date: '12/20/2026', status: 'In production', total: 123.45, pay: 'CARD', mode: 'LTL', ship: 0, wt: 10, pts: 10, credit: 0, lines: [{ sku: a, qty: 3 }, { sku: b, qty: 1 }] });
+    save(); view = 'orders'; render();
+    const mine = document.querySelector('[data-again="PR-TEST-0001"]');
+    return { n: document.querySelectorAll('[data-again]').length, txt: mine ? mine.textContent : '' };
+  });
+  ok(againSetup.n >= 1 && /Order again/.test(againSetup.txt), `order history shows an Order again button: ${JSON.stringify(againSetup)}`);
+  await page.click('[data-again="PR-TEST-0001"]');
+  await page.waitForTimeout(300);
+  const againRes = await page.evaluate(() => {
+    const u = me(); const a = ITEMS[0].upn, b = ITEMS[1].upn;
+    return { view, inCart: u.cart.map(l => l.sku + ':' + l.qty).join(','), want: a + ':5,' + b + ':1', cartShown: !!document.querySelector('#view .carttbl'), toast: (document.querySelector('.toast') || {}).textContent || '' };
+  });
+  ok(againRes.view === 'cart' && againRes.inCart === againRes.want && againRes.cartShown, `Order again merges the old lines into the cart (quantities add up) and opens it: ${JSON.stringify(againRes.inCart)} vs ${againRes.want}`);
+  ok(/added back/.test(againRes.toast), `Order again confirms with a toast: ${againRes.toast}`);
+
+  const missRes = await page.evaluate(() => {
+    view = 'catalog'; filter = 'All'; search = 'zzzqx'; render();
+    const box = document.querySelector('#view .nomatch');
+    const tel = box ? box.querySelector('a[href^="tel:"]') : null;
+    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    return { box: !!box, tel: tel ? tel.getAttribute('href') : '', telText: tel ? tel.textContent : '', miss: (saved.missed || []).filter(m => m.q === 'zzzqx').length };
+  });
+  ok(missRes.box && missRes.tel === 'tel:+12704433953' && /443-3953/.test(missRes.telText), `a zero-result search offers the shop phone: ${JSON.stringify(missRes)}`);
+  ok(missRes.miss === 1, `a zero-result search is logged once for the admins missed list (${missRes.miss})`);
+  await page.evaluate(() => { search = ''; render(); search = 'zzzqx'; render(); });
+  const missOnce = await page.evaluate(() => (DB.missed || []).filter(m => m.q === 'zzzqx').length);
+  ok(missOnce === 1, `re-rendering the same dead search does not log it twice (${missOnce})`);
+
+  await page.evaluate(() => { search = ''; filter = 'All'; view = 'catalog'; render(); toast('Line removed'); });
+  await page.waitForTimeout(160);
+  const liveRes = await page.evaluate(() => { const a = document.getElementById('announcer'); return { live: a ? a.getAttribute('aria-live') : '', role: a ? a.getAttribute('role') : '', text: a ? a.textContent : '' }; });
+  ok(liveRes.live === 'polite' && liveRes.role === 'status' && liveRes.text === 'Line removed', `the toast is mirrored into a polite live region: ${JSON.stringify(liveRes)}`);
+
   await page.click('#signOut');
   await page.waitForTimeout(200);
   await page.setViewportSize({ width: 1280, height: 720 });

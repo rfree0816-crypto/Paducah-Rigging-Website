@@ -1333,6 +1333,65 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
 .empty p.muted{font-size:18px;line-height:1.55;max-width:46ch;margin-inline:auto}
 @media(max-width:860px){.empty h3{font-size:26px}}
 </style>
+<style id="fixes-dec20d">
+/* ===== 35-45 PASS — Dec 20: denser, quicker, more contemporary. Tighter type scale and spacing,
+   five product lines to a row on a desk, 14px mono labels, short hover/transition cues.
+   Kept: 16px inputs (no iOS zoom), 44px phone nav targets, headline scale, palette. ===== */
+body{font-size:16.5px;line-height:1.55}
+p,li{line-height:1.5}
+.note,.hint{font-size:14px;line-height:1.5}
+.muted{font-size:14.5px}
+.sechead{margin:18px 0 10px}
+.sechead h3{font-size:27px;letter-spacing:-.025em}
+.wrap{padding-top:14px}
+.topbar-in{padding:8px 16px}
+.nav button{font-size:14px;padding:7px 11px;min-height:38px}
+.nav .count{font-size:14px}
+.nav a.navcall{font-size:14px;padding:7px 11px}
+.btn{padding:10px 16px;font-size:14px}
+.chip{font-size:14px;padding:7px 11px}
+.subtab{font-size:14px;padding:6px 10px}
+.acctstrip{font-size:14px;padding:5px 10px;margin-bottom:10px}
+.acctstrip .as-co,.acctstrip .as-tier,.acctstrip .as-pts{font-size:14px}
+.acctstrip .as-co b{font-size:15px}
+.acctcompact{padding:8px 12px;margin-bottom:10px}
+.acctcompact .co{font-size:13px}
+.catsearch{min-height:46px;padding:9px 12px;font-size:16px}
+.srlabel{font-size:13px}
+.searchcount{font-size:13px}
+.tiles{grid-template-columns:repeat(auto-fill,minmax(206px,1fr));gap:10px}
+.tile{border-radius:2px}
+.tile .tile-body{padding:10px 12px 12px}
+.tile h4{font-size:18px}
+.tile .tile-count{font-size:14px}
+.tile:hover{border-color:var(--ink);box-shadow:4px 4px 0 rgba(12,28,46,.14)}
+.tile,.chip,.btn,.sres,.qo>summary,.nav button,.subtab{transition:background-color .12s ease,border-color .12s ease,color .12s ease,box-shadow .12s ease}
+.order-card{padding:15px}
+.order-card .order-unit{font-size:14px;margin:8px 0 4px}
+.order-card .name-sub{font-size:14px}
+.sres{min-height:52px;padding:9px 12px}
+.sres-main b{font-size:18px}
+.sres-side b{font-size:16px}
+.sres-wll{font-size:13px}
+.qo>summary{font-size:15px;min-height:40px;padding:8px 12px}
+.qo-row,.qo-msg{font-size:15px}
+.qo textarea{font-size:15px;min-height:76px}
+.osteps{font-size:13px}
+.ord-actions .note{font-size:14px}
+.tag .stamp,.stamp{font-size:13px}
+.carttbl th,.carttbl td{padding-top:9px;padding-bottom:9px}
+.wll-line{font-size:15px}
+.name-sub{font-size:13px}
+input,select,textarea{font-size:16px}
+@media(max-width:700px){
+  body{font-size:16px}
+  .sechead h3{font-size:24px}
+  .tiles{gap:8px}
+  .tile .tile-body{padding:9px 10px 11px}
+  .tile h4{font-size:17px}
+  .acctstrip .as-co,.acctstrip .as-tier,.acctstrip .as-pts{font-size:13px}
+}
+</style>
 </head>
 <body>
 

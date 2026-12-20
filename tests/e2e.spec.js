@@ -712,6 +712,31 @@ async function main() {
     document.getElementById('app').classList.add('hidden'); document.getElementById('loginPage').classList.remove('hidden'); document.body.style.overflow = ''; });
   await page.waitForTimeout(150);
 
+  // ---------- Dec 20 pass: palette preview switch (?pal=b / ?pal=c) and the quiet signed-in cards ----------
+  const noBar = await page.evaluate(() => ({ bar: !!document.getElementById('palBar'), st: !!document.getElementById('pal-preview'), ui: !!document.getElementById('pal-ui') }));
+  ok(!noBar.bar && !noBar.st && !noBar.ui, `with no ?pal= parameter no preview bar or palette style is added: ${JSON.stringify(noBar)}`);
+  const quietCard = await page.evaluate(() => {
+    const host = document.getElementById('app');
+    const d = document.createElement('div'); d.className = 'tag'; host.appendChild(d);
+    const cs = getComputedStyle(d); const out = { bw: cs.borderTopWidth, sh: cs.boxShadow }; d.remove(); return out;
+  });
+  ok(quietCard.bw === '1px' && quietCard.sh === 'none', `signed-in cards use a hairline edge and no offset shadow: ${JSON.stringify(quietCard)}`);
+  const pv = await browser.newPage();
+  await pv.route('https://formspree.io/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }));
+  await pv.goto(BASE + (BASE.includes('?') ? '&' : '?') + 'demo=1&pal=b');
+  await pv.waitForTimeout(400);
+  const pvB = await pv.evaluate(() => ({ bar: !!document.getElementById('palBar'), amber: getComputedStyle(document.documentElement).getPropertyValue('--amber').trim(), btns: [...document.querySelectorAll('#palBar button')].map(b => b.textContent).join(''), on: (document.querySelector('#palBar button.on') || {}).textContent || '', h: Math.round(document.querySelector('#palBar button').getBoundingClientRect().height) }));
+  ok(pvB.bar && pvB.btns === 'ABC' && pvB.on === 'B' && pvB.amber.toLowerCase() === '#ffc20e' && pvB.h >= 44, `?pal=b brings up the preview bar, B active, 44px buttons, yellow accent applied: ${JSON.stringify(pvB)}`);
+  await pv.evaluate(() => { document.querySelectorAll('#palBar button')[2].click(); });
+  await pv.waitForTimeout(150);
+  const pvC = await pv.evaluate(() => ({ amber: getComputedStyle(document.documentElement).getPropertyValue('--amber').trim(), on: (document.querySelector('#palBar button.on') || {}).textContent || '', url: location.search }));
+  ok(pvC.on === 'C' && pvC.amber.toLowerCase() === '#d62828' && /pal=c/.test(pvC.url), `clicking C swaps to the navy + red accent and records pal=c in the address: ${JSON.stringify(pvC)}`);
+  await pv.evaluate(() => { document.querySelectorAll('#palBar button')[0].click(); });
+  await pv.waitForTimeout(150);
+  const pvA = await pv.evaluate(() => ({ amber: getComputedStyle(document.documentElement).getPropertyValue('--amber').trim(), css: (document.getElementById('pal-preview') || {}).textContent || '', url: location.search }));
+  ok(pvA.amber.toLowerCase() === '#f26b1d' && pvA.css === '' && /pal=a/.test(pvA.url), `clicking A puts the live palette back and leaves no override behind: ${JSON.stringify(pvA)}`);
+  await pv.close();
+
   ok(pageErrors.length === 0, `no uncaught JS errors expected, got: ${JSON.stringify(pageErrors)}`);
 
   await browser.close();

@@ -1150,7 +1150,7 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
   .carttbl td.c-item{grid-column:1 / -1}
   .carttbl td.c-qty{grid-column:1}
   .carttbl td.c-unit{grid-column:2;text-align:left;white-space:nowrap}
-  .carttbl td.c-unit::before{content:"\00d7 "}
+  .carttbl td.c-unit::before{content:"× "}
   .carttbl td.c-ext{grid-column:3;text-align:right;white-space:nowrap}
   .carttbl td.c-rm{grid-column:4;text-align:right}
   .carttbl .qtybox{width:64px;min-height:44px}
@@ -1166,11 +1166,14 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
   .specs thead{display:none}
   .specs tbody tr{display:block;background:#fff;border:1px solid var(--line);border-left:4px solid var(--safety);padding:10px 12px;margin:8px 0}
   .specs tbody td{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:3px 0;text-align:left;border:0}
+  .specs tbody td.r + td.r,.specs tbody td:last-child{padding-left:0}
   .specs tbody td.c-name{display:block;font-weight:700;font-size:16px;padding-bottom:6px}
   .specs tbody td[data-l]::before{content:attr(data-l);font-family:'IBM Plex Mono';font-size:15px;color:var(--steel);
     letter-spacing:.06em;text-transform:uppercase;flex:none}
   .specs tbody td.c-add{padding-top:8px}
-  .specs tbody td.c-add .linkbtn.addbtn{width:100%}
+  .specs tbody td.c-add{padding-top:10px}
+  .specs tbody td.c-add .linkbtn.addbtn{width:100%;justify-content:center;background:var(--amber);color:var(--ink);border:0;border-radius:2px;
+    font-family:'Archivo Black',Impact,sans-serif;font-size:15px;letter-spacing:.02em;text-transform:uppercase;text-decoration:none;font-weight:400}
 }
 
 /* Statement of Work: a disclosure that opens by itself on a desk */

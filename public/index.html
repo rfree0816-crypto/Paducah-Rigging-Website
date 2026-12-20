@@ -1856,7 +1856,25 @@ const SEED_ACCOUNTS = [
 function freshDB(){
   const fresh = { accounts:{}, missed: [] };
   SEED_ACCOUNTS.forEach(a => fresh.accounts[a.email] = {...a, cart:[], orders:[]});
+  applyDemoHistory(fresh);
   return fresh;
+}
+
+/* ---------- sample history for the preview accounts (served only with ?demo=1) ----------
+   Four records on the shop admin account (three orders at different points of the status
+   chain, one quote request) and one order on the Mid-South Crane customer account, so a
+   walkthrough opens on a populated Orders screen instead of an empty one.
+   Every value was produced by this page's own totals() function; nothing here is a real order. */
+const DEMO_HISTORY = {"shop@paducahmarine.com":[{"id":"PR-100480","date":"Dec 8, 2026","lines":[{"sku":"PH-00150","qty":12},{"sku":"PH-00159","qty":6},{"sku":"PH-00588","qty":50}],"total":0,"ship":44.46,"mode":"Courier","wt":68.56,"pay":"Card on file — Visa ···· 8814","shipTo":"17 Cedar St, Paducah, KY 42001","pts":0,"credit":0,"status":"Shipped"},{"id":"PR-100487","date":"Dec 15, 2026","lines":[{"sku":"PH-00158","qty":8},{"sku":"PH-00166","qty":2}],"total":0,"ship":21.24,"mode":"Courier","wt":10.38,"pay":"Card on file — Visa ···· 8814","shipTo":"17 Cedar St, Paducah, KY 42001","pts":0,"credit":0,"status":"In production"},{"id":"PR-100494","date":"Dec 18, 2026","lines":[{"sku":"PH-00587","qty":20},{"sku":"PH-00150","qty":4}],"total":0,"ship":24.68,"mode":"Courier","wt":19,"pay":"Card on file — Visa ···· 8814","shipTo":"17 Cedar St, Paducah, KY 42001","pts":0,"credit":0,"status":"Received"},{"id":"Q-200140","date":"Dec 19, 2026","lines":[{"sku":"PH-00166","qty":4},{"sku":"PH-00159","qty":10}],"total":0,"ship":24.51,"mode":"Courier","wt":18.58,"pay":"Quote requested","shipTo":"17 Cedar St, Paducah, KY 42001","pts":0,"credit":0,"status":"Quote requested"}],"ops@midsouthcrane.com":[{"id":"PR-100501","date":"Dec 16, 2026","lines":[{"sku":"PH-00158","qty":6},{"sku":"PH-00588","qty":36}],"total":0,"ship":0,"mode":"—","wt":0,"pay":"Card on file — Visa ···· 4242","shipTo":"2210 Industrial Dr, Paducah, KY 42003","pts":0,"credit":0,"status":"Confirmed"}]};
+function applyDemoHistory(d){
+  if(!SB_DEMO || !d || !d.accounts) return d;
+  Object.keys(DEMO_HISTORY).forEach(em => {
+    const a = d.accounts[em];
+    if(!a || a.demoSeeded) return;
+    a.orders = (a.orders || []).concat(DEMO_HISTORY[em].map(o => JSON.parse(JSON.stringify(o))));
+    a.demoSeeded = true;
+  });
+  return d;
 }
 const MAXQTY = 9999;
 let DB = (function(){
@@ -1882,6 +1900,7 @@ function load(){
       if(d && d.accounts && typeof d.accounts === 'object' && !Array.isArray(d.accounts)){
         Object.keys(d.accounts).forEach(k => { const a = d.accounts[k]; if(!a || typeof a !== 'object' || Array.isArray(a)) delete d.accounts[k]; });
         if(SB_DEMO) SEED_ACCOUNTS.forEach(a => { if(!d.accounts[a.email]) d.accounts[a.email] = {...a, cart:[], orders:[]}; });
+        if(SB_DEMO) applyDemoHistory(d);
         return d;
       }
     }

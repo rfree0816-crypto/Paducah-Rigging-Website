@@ -1519,6 +1519,63 @@ input,select,textarea{font-size:16px}
   .hero-art .ha-badge{background:var(--amber)}
 }
 </style>
+<style id="fixes-dec20g">
+/* ===== QUIET PASS — Dec 20: dial the volume down. One orange action per screen, white product
+   cards on the grey field, the hero goes back to type and the spec rail, the hazard tape, the
+   tilted badge and the dark plates come off. Photographs sit flat on white, no glow, no tilt. ===== */
+
+/* hero: flat navy, no tape, no badge, no collage */
+.hero{background:var(--ink);overflow:visible}
+.hero::after{display:none}
+.hero-art{display:none !important}
+.hero h1{color:#fff}
+.hero h1 span{color:#fff}
+.hero .hero-in{max-width:1140px;padding:40px 16px 0}
+.hero .hero-copy{padding-bottom:30px;max-width:860px}
+.hero .hero-lede{color:#C9D6E3;font-size:19px;line-height:1.5;max-width:50ch;margin-top:16px}
+.hero-rail{border-top:1px solid rgba(255,255,255,.18);margin-top:0;max-width:100%}
+.hero-rail>div{padding:15px 22px 22px 22px}
+.hero-rail b{font-size:32px}
+.hero-rail span{color:#A7BACD}
+@media(max-width:980px){
+  .hero-rail{display:none}
+  .hero .hero-in{padding:22px 16px 24px}
+  .hero .hero-copy{padding-bottom:0}
+}
+/* section square: navy instead of orange */
+.sechead h3::before{background:var(--ink);width:10px;height:10px}
+
+/* product cards: white on white, hairline only */
+.tiles{gap:12px}
+.tile{background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:2px;transition:box-shadow .14s ease}
+.tile::before{color:#7A8A9C;font-size:13px}
+.tile .art{background:#fff;border:0;border-bottom:1px solid #EDF1F5;padding:30px 18px 14px}
+.tile .art img.photo{background:transparent;border:0;padding:0;box-shadow:none;filter:none;transform:none;transition:none}
+.tile .tile-body{border-top:0;padding:12px 14px 14px}
+.tile h4{color:var(--ink);font-size:18px}
+.tile .tile-count{background:transparent;border:0;padding:0;color:var(--steel);font-size:13px;letter-spacing:.12em}
+.tile:hover{transform:none;box-shadow:0 0 0 2px var(--ink)}
+.tile:hover .art img.photo{transform:none}
+.tile:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.tile[data-pcat="Rope"] .art img.photo,.tile[data-cat="Rope"] .art img.photo{background:#fff;border:0;padding:0;box-shadow:none}
+
+/* fifteenth card: a quiet outline card, navy text, orange only on the arrow */
+.plate-more{background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line);border-radius:2px;transition:box-shadow .14s ease}
+.plate-more .pm-k{color:var(--steel)}
+.plate-more b{color:var(--ink);font-size:24px}
+.plate-more .pm-n{font-weight:600;font-size:15px;color:#33475B}
+.plate-more i{color:var(--amber);font-size:28px;right:14px;top:12px}
+.plate-more:hover{transform:none;box-shadow:0 0 0 2px var(--ink)}
+.plate-more:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media(max-width:700px){
+  .tile .art{padding:28px 10px 8px}
+  .tile::before{left:9px;top:8px}
+  .tile .tile-count{top:8px;right:9px}
+  .tile h4{font-size:16px}
+  .plate-more b{font-size:21px}
+  .sechead h3::before{width:9px;height:9px}
+}
+</style>
 </head>
 <body>
 

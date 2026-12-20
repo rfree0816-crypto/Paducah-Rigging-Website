@@ -1077,6 +1077,124 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
 .nav a.navcall .mono{font-family:'IBM Plex Mono',ui-monospace,monospace;font-weight:600}
 @media(max-width:700px){ .nav a.navcall{min-height:44px;padding:8px 10px} }
 </style>
+<style id="fixes-dec20">
+/* ---------- Dec 20 design pass: on a phone the first screen is product, the price is on screen, the total comes first ---------- */
+/* account strip (catalog) + compact account card (cart, orders, admin) */
+.acctstrip{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;background:var(--paper);border:2px solid var(--ink);
+  box-shadow:5px 5px 0 rgba(10,13,16,.08);padding:7px 12px;margin-bottom:14px;font-size:15px;line-height:1.35}
+.acctstrip .as-co{font-family:'IBM Plex Mono';font-size:15px;color:var(--steel);letter-spacing:.02em}
+.acctstrip .as-co b{font-family:'IBM Plex Sans';font-size:16px;color:var(--ink);letter-spacing:0}
+.acctstrip .as-tier{margin-left:auto;display:inline-flex;align-items:center;gap:7px;font-family:'IBM Plex Mono';font-size:15px;
+  text-transform:uppercase;letter-spacing:.06em;color:var(--ink);font-weight:600}
+.acctstrip .as-tier i{width:8px;height:8px;background:var(--safety);display:inline-block}
+.acctstrip .as-pts{font-family:'IBM Plex Mono';font-size:15px;color:var(--steel);white-space:nowrap}
+.acctstrip .as-pts b{color:var(--ink)}
+.acctcompact{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;background:#fff;border:2px solid var(--ink);
+  box-shadow:5px 5px 0 rgba(10,13,16,.08);padding:10px 14px;margin-bottom:14px}
+.acctcompact h2{font-size:20px;margin:0}
+.acctcompact .co{display:block;font-family:'IBM Plex Mono';font-size:15px;color:var(--steel);letter-spacing:.08em;text-transform:uppercase}
+.acctcompact .acc-1{min-width:0}
+.acctcompact .acc-2{margin-left:auto}
+.acctcompact .acc-2 .tierbadge{margin:0}
+.acctcompact .acc-3{font-family:'IBM Plex Mono';font-size:16px;white-space:nowrap}
+.acctcompact .acc-3 b{font-size:18px}
+.acctcompact .acc-3-tier{display:none}
+
+/* phone shell: one-row bar with Cart + Menu; the rest of the nav opens as a panel */
+.navcart,.navtoggle{display:none}
+@media(max-width:700px){
+  #app .topbar-in{flex-wrap:nowrap;padding:8px 12px;gap:8px}
+  #app .topbar .brand{flex:1 1 auto;min-width:0;font-size:20px;white-space:nowrap}
+  #app .nav{display:none}
+  #app .topbar.navopen .nav{display:flex;position:absolute;left:0;right:0;top:100%;margin:0;width:auto;flex-direction:column;
+    flex-wrap:nowrap;overflow:visible;gap:0;padding:4px 12px 12px;background:var(--ink);border-top:1px solid #2B3B4D;
+    box-shadow:0 14px 28px rgba(0,0,0,.30);max-height:calc(100vh - 76px);overflow-y:auto}
+  #app .topbar.navopen .nav button,#app .topbar.navopen .nav a.navcall{width:100%;justify-content:flex-start;min-height:48px;
+    padding:10px 4px;border:0;border-bottom:1px solid #24354A;border-radius:0;font-size:17px;text-align:left}
+  #app .topbar.navopen .nav button.on{background:transparent;color:#9CC2EA}
+  #app .topbar.navopen .nav > :last-child{border-bottom:0}
+  #app .navcart,#app .navtoggle{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px;flex:none;
+    font-family:'Archivo Black',Impact,sans-serif;font-size:15px;letter-spacing:.01em;text-transform:uppercase;border-radius:2px;border:0}
+  #app .navcart{background:transparent;color:var(--galv);border:1px solid #39424c}
+  #app .navcart.on{background:var(--safety);color:#fff;border-color:var(--safety)}
+  #app .navcart .count{font-family:'IBM Plex Mono';font-size:15px}
+  #app .navtoggle{background:var(--safety);color:#fff}
+  #app .navtoggle[aria-expanded="true"]{background:var(--amber);color:var(--ink)}
+  .acctstrip{gap:2px 10px;padding:6px 10px;margin-bottom:10px}
+  .acctstrip .as-tier{margin-left:0}
+  .acctstrip .as-pts{margin-left:auto}
+  .acctcompact{padding:8px 12px;margin-bottom:10px}
+  .acctcompact h2{font-size:18px}
+  .acctcompact{gap:2px 12px}
+  .acctcompact .acc-1{flex:1 1 auto}
+  .acctcompact .acc-2{display:none}
+  .acctcompact .acc-3-tier{display:inline}
+  .acctcompact .acc-3{margin-left:auto;white-space:nowrap}
+}
+
+/* cart on a phone: total bar under the title, stacked lines, no sideways table */
+.cartbar{display:none}
+@media(max-width:700px){
+  .cartbar{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;background:var(--ink);color:#fff;
+    padding:10px 14px;margin:0 0 12px;border-left:4px solid var(--amber)}
+  .cartbar .cb-l{font-family:'IBM Plex Mono';font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--galv)}
+  .cartbar .cb-v{font-family:'Archivo Black',Impact,sans-serif;font-size:24px;letter-spacing:-.02em}
+  .cartbar .cb-n{grid-column:1 / -1;font-size:15px;color:var(--galv);line-height:1.35}
+  .cart-wrap{overflow:visible}
+  .cart-wrap table.carttbl,.tscroll table.carttbl{display:block;min-width:0}
+  .carttbl thead{display:none}
+  .carttbl tbody{display:block}
+  .carttbl tr{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:4px 10px;padding:12px 2px;border-bottom:1px solid var(--line)}
+  .carttbl tr:last-child{border-bottom:0}
+  .carttbl td{display:block;padding:0;border:0}
+  .carttbl td.c-item{grid-column:1 / -1}
+  .carttbl td.c-qty{grid-column:1}
+  .carttbl td.c-unit{grid-column:2;text-align:left;white-space:nowrap}
+  .carttbl td.c-unit::before{content:"\00d7 "}
+  .carttbl td.c-ext{grid-column:3;text-align:right;white-space:nowrap}
+  .carttbl td.c-rm{grid-column:4;text-align:right}
+  .carttbl .qtybox{width:64px;min-height:44px}
+  .carttbl .rm{min-height:44px;padding:8px 4px}
+}
+/* compare table on a tablet or phone: one card per item */
+@media(max-width:820px){
+  .specs-hint{display:none}
+  .specs .panel{border:0;background:transparent;box-shadow:none;padding:0;margin:0;overflow:visible}
+  .specs table{min-width:0}
+  .specs table,.specs tbody{display:block;width:100%}
+  .specs tbody td{white-space:normal}
+  .specs thead{display:none}
+  .specs tbody tr{display:block;background:#fff;border:1px solid var(--line);border-left:4px solid var(--safety);padding:10px 12px;margin:8px 0}
+  .specs tbody td{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:3px 0;text-align:left;border:0}
+  .specs tbody td.c-name{display:block;font-weight:700;font-size:16px;padding-bottom:6px}
+  .specs tbody td[data-l]::before{content:attr(data-l);font-family:'IBM Plex Mono';font-size:15px;color:var(--steel);
+    letter-spacing:.06em;text-transform:uppercase;flex:none}
+  .specs tbody td.c-add{padding-top:8px}
+  .specs tbody td.c-add .linkbtn.addbtn{width:100%}
+}
+
+/* Statement of Work: a disclosure that opens by itself on a desk */
+.sowd{border:1px solid var(--line);background:#fff;margin:0 0 14px}
+.sowd>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:48px;padding:10px 14px;
+  font-family:'IBM Plex Mono';font-size:15px;letter-spacing:.04em;color:var(--ink)}
+.sowd>summary::-webkit-details-marker{display:none}
+.sowd>summary::before{content:"+";font-family:'Archivo Black';font-size:15px;color:var(--oxide);width:11px;flex:none}
+.sowd[open]>summary::before{content:"\2013"}
+.sowd>summary:hover{background:var(--paper)}
+.sowd .caution{border-radius:0}
+.sowd .terms-box{border:0;border-top:1px solid var(--line);border-radius:0;max-height:300px}
+
+/* toast: under the top bar on the right, never over the working area, never in the way of a click */
+.toast{left:auto;right:16px;top:80px;bottom:auto;transform:none;max-width:min(440px,calc(100vw - 32px));pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .toast{animation:dropin .18s ease-out}
+  @keyframes dropin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+}
+
+/* 44px hit areas for text links and number inputs in the cart */
+.linkbtn{display:inline-flex;align-items:center;min-height:44px}
+.carttbl .qtybox{min-height:44px}
+</style>
 </head>
 <body>
 
@@ -1368,10 +1486,10 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
 
 <!-- ===================== APP ===================== -->
 <div id="app" class="hidden">
-  <div class="topbar">
+  <div class="topbar" id="appTopbar">
     <div class="topbar-in">
       <div class="brand">PHAT<em>RIGGING</em></div>
-      <nav class="nav">
+      <nav class="nav" id="appNav">
         <button data-view="catalog">Catalog</button>
         <button data-view="cart">Cart <span class="count mono" id="cartCount">(0)</span></button>
         <button data-view="orders">Orders</button>
@@ -1380,6 +1498,8 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
         <a class="navcall" href="tel:+12704433953" aria-label="Call Phatrigging at (270) 443-3953"><span class="mono">(270) 443-3953</span></a>
         <button id="signOut">Sign out</button>
       </nav>
+      <button id="navCart" class="navcart" type="button" aria-label="Cart">Cart <span class="count mono" id="cartCountM">(0)</span></button>
+      <button id="navToggle" class="navtoggle" type="button" aria-expanded="false" aria-controls="appNav">Menu</button>
     </div>
   </div>
   <div class="wrap">
@@ -1949,8 +2069,7 @@ function srcNoteHTML(p){
   return `<p class="note" style="margin-top:8px">${names.join(' · ')} catalog figures — check the stamp or tag on the piece before use.</p>`;
 }
 function tilesHTML(){
-  return `<div class="sechead"><h3>Product lines</h3><div class="rule"></div>
-      <span class="tile-count">${ITEMS.length} catalog items</span></div>
+  return `<div class="sechead"><h3>Product lines</h3><div class="rule"></div></div>
     <div class="tiles">
       ${CATS_META.map(c => `<button class="tag tile" data-cat="${c.name}">
         ${photoHTML(c.name, '', '')}
@@ -1960,6 +2079,23 @@ function tilesHTML(){
         </div>
       </button>`).join('')}
     </div>`;
+}
+
+/* option labels: when every name in the list shares a tail (the grade + "Alloy Chain — cut to
+   length"), cut the tail so the picker shows the size alone. Falls back to full names if
+   the short labels would repeat or come out empty. */
+function optLabels(list){
+  const names = list.map(i => i.name);
+  if(names.length < 2) return names;
+  const first = names[0]; let n = 0;
+  outer: for(let k = 1; k < first.length; k++){
+    const ch = first[first.length - k];
+    for(const nm of names){ if(nm[nm.length - k] !== ch) break outer; }
+    n = k;
+  }
+  const shorts = names.map(nm => nm.slice(0, nm.length - n).trim());
+  if(shorts.some(x => !x) || new Set(shorts).size !== shorts.length) return names;
+  return shorts;
 }
 
 /* the selector panel: group tabs -> item dropdown -> part numbers + price */
@@ -1994,7 +2130,7 @@ function selectorHTML(cat, u){
           ${list.length > 20 ? `<input class="sizefilter" id="sizefilter" type="search" autocomplete="off"
               placeholder="Type to narrow ${list.length} options…" aria-label="Filter options">` : ''}
           <span class="selwrap"><select class="sizesel sizesel-lg" id="itemsel" data-key="${k}" aria-label="${cat}${grp?' '+grp:''} size">
-            ${list.map(i => `<option value="${i.upn}" ${i.upn===p.upn?'selected':''}>${i.name}</option>`).join('')}
+            ${list.map((i,ix) => `<option value="${i.upn}" ${i.upn===p.upn?'selected':''}>${optLabels(list)[ix]}</option>`).join('')}
           </select></span>
         </div>
       </div>
@@ -2011,13 +2147,13 @@ function selectorHTML(cat, u){
       <thead><tr><th>Item</th><th>${cat==='Chain'?'Barrel code':'Part #'}</th><th>Phatrigging item #</th>${hasWLL?'<th class="r">Vert / Choker / Basket</th>':''}${hasCAP?'<th class="r">Rated capacity</th>':''}${u?'<th class="r">Price</th><th></th>':''}</tr></thead>
       <tbody>
         ${list.map(i => `<tr>
-          <td>${i.name}</td>
-          <td class="sku">${i.part || ''}</td>
-          <td class="sku">${i.upn}</td>
-          ${hasWLL?`<td class="r sku">${i.wll?`${i.wll.v.toLocaleString()} / ${i.wll.c.toLocaleString()} / ${i.wll.b.toLocaleString()} lb`:'—'}</td>`:''}
-          ${hasCAP?`<td class="r sku">${i.cap?i.cap.rating:'—'}</td>`:''}
-          ${ u ? `<td class="r mono">${money(netPrice(i,u))}</td>
-                 <td class="r"><button class="linkbtn addbtn" type="button" data-sku="${i.upn}" aria-label="Add ${escHtml(i.name)} to cart">Add</button></td>` : '' }
+          <td class="c-name">${i.name}</td>
+          <td class="sku" data-l="${cat==='Chain'?'Barrel code':'Part #'}">${i.part || ''}</td>
+          <td class="sku" data-l="Item #">${i.upn}</td>
+          ${hasWLL?`<td class="r sku" data-l="Vert / choker / basket">${i.wll?`${i.wll.v.toLocaleString()} / ${i.wll.c.toLocaleString()} / ${i.wll.b.toLocaleString()} lb`:'—'}</td>`:''}
+          ${hasCAP?`<td class="r sku" data-l="Rated capacity">${i.cap?i.cap.rating:'—'}</td>`:''}
+          ${ u ? `<td class="r mono" data-l="Price">${money(netPrice(i,u))}</td>
+                 <td class="r c-add"><button class="linkbtn addbtn" type="button" data-sku="${i.upn}" aria-label="Add ${escHtml(i.name)} to cart">Add</button></td>` : '' }
         </tr>`).join('')}
       </tbody>
     </table>
@@ -2320,7 +2456,12 @@ document.getElementById('signOut').onclick = async () => {
   document.getElementById('loginPage').classList.remove('hidden');
   renderDemoRows();
 };
-document.querySelectorAll('.nav button[data-view]').forEach(b => b.onclick = () => { view = b.dataset.view; render(); });
+function closeNavMenu(){ const tb = document.getElementById('appTopbar'), nt = document.getElementById('navToggle'); if(tb) tb.classList.remove('navopen'); if(nt) nt.setAttribute('aria-expanded','false'); }
+document.querySelectorAll('.nav button[data-view]').forEach(b => b.onclick = () => { view = b.dataset.view; closeNavMenu(); render(); });
+const _nc = document.getElementById('navCart'); if(_nc) _nc.onclick = () => { view = 'cart'; closeNavMenu(); render(); };
+const _nt = document.getElementById('navToggle'); if(_nt) _nt.onclick = () => { const tb = document.getElementById('appTopbar'); const open = tb.classList.toggle('navopen'); _nt.setAttribute('aria-expanded', open ? 'true' : 'false'); };
+document.addEventListener('keydown', e => { if(e.key === 'Escape'){ const tb = document.getElementById('appTopbar'); if(tb && tb.classList.contains('navopen')){ closeNavMenu(); const t = document.getElementById('navToggle'); if(t) t.focus(); } } });
+document.addEventListener('click', e => { if(!e.target.closest || !e.target.closest('#appTopbar')) closeNavMenu(); });
 
 /* =======================  RENDER  ======================= */
 function render(){
@@ -2328,9 +2469,12 @@ function render(){
   if(view === 'admin' && !canAdmin(u)) view = 'catalog';
   const navAdmin = document.getElementById('navAdmin');
   if(navAdmin) navAdmin.hidden = !canAdmin(u);
-  document.getElementById('cartCount').textContent = '(' + u.cart.reduce((s,l)=>s+l.qty,0) + ')';
+  const cartN = u.cart.reduce((s,l)=>s+l.qty,0);
+  document.getElementById('cartCount').textContent = '(' + cartN + ')';
+  const ccM = document.getElementById('cartCountM'); if(ccM) ccM.textContent = '(' + cartN + ')';
+  const ncB = document.getElementById('navCart'); if(ncB) ncB.classList.toggle('on', view === 'cart');
   document.querySelectorAll('.nav button[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
-  document.getElementById('acctHeader').innerHTML = acctHeaderHTML(u);
+  document.getElementById('acctHeader').innerHTML = acctHeaderHTML(u, view);
   const v = document.getElementById('view');
   if(view === 'catalog') v.innerHTML = catalogHTML(u);
   if(view === 'cart')    v.innerHTML = cartHTML(u);
@@ -2341,9 +2485,25 @@ function render(){
   save();
 }
 
-function acctHeaderHTML(u){
+function acctHeaderHTML(u, mode){
   const t = tierOf(u.spend), nt = nextTier(u.spend);
   const pct = nt ? Math.min(100, Math.round((u.spend - t.min) / (nt.min - t.min) * 100)) : 100;
+  const pts = u.points.toLocaleString();
+  /* catalog: one slim line. cart / orders / admin: one compact card. account: the full detail. */
+  if(mode !== 'account' && mode !== 'cart' && mode !== 'orders' && mode !== 'admin'){
+    return `<div class="acctstrip">
+      <span class="as-co"><b>${u.company}</b> · ${u.contact}</span>
+      <span class="as-tier"><i></i>${t.name} tier</span>
+      <span class="as-pts"><b>${pts}</b> pts</span>
+    </div>`;
+  }
+  if(mode !== 'account'){
+    return `<div class="acctcompact">
+      <div class="acc-1"><span class="co">${u.company}</span><h2>${u.contact}</h2></div>
+      <div class="acc-2"><div class="tierbadge"><i></i>${t.name} tier — ${t.note}</div></div>
+      <div class="acc-3"><span class="acc-3-tier">${t.name} · </span><b>${pts}</b> pts</div>
+    </div>`;
+  }
   return `<div class="acct">
     <div class="tag acct-main">
       <div class="co">${u.company}</div>
@@ -2352,7 +2512,7 @@ function acctHeaderHTML(u){
       ${ nt
         ? `<div class="bar"><i style="width:${pct}%"></i></div>
            <div class="muted mono" style="font-size:15px">${money(nt.min - u.spend)} more in the next 12 months unlocks ${nt.name} (${Math.round(nt.disc*100)}% off list)</div>`
-        : `<div class="muted mono" style="font-size:15px">Top tier — ${Math.round(t.disc*100)}% off list and ${Math.round(t.shipDisc*100)}% off freight on every order.</div>` }
+        : `<div class="muted mono" style="font-size:15px">Every order earns ${ptsText(earnRate(u))} rig credit.</div>` }
       <div class="stamp" style="margin-top:14px">
         <span>12-MO SPEND <b>${money(u.spend)}</b></span>
         <span>TERMS <b>${u.terms}</b></span>
@@ -2361,14 +2521,12 @@ function acctHeaderHTML(u){
     </div>
     <div class="tag rewards">
       <div class="mono" style="font-size:15px;letter-spacing:.16em;color:var(--steel)">RIG CREDIT BALANCE</div>
-      <div class="pts">${u.points.toLocaleString()} <small>PTS</small></div>
+      <div class="pts">${pts} <small>PTS</small></div>
       <div class="muted" style="margin-top:6px">Worth <b>${money(Math.floor(u.points/POINTS_PER_CREDIT)*CREDIT_VALUE)}</b> at checkout.
-      ${tierOf(u.spend).name} earns <b>${ptsText(earnRate(u))} per $1</b> (${+(earnRate(u)).toFixed(2)}% back);
       ${POINTS_PER_CREDIT.toLocaleString()} pts = ${money(CREDIT_VALUE)}.</div>
     </div>
   </div>`;
 }
-
 function paymentHTML(u){
   if(u.cardLast4 && !newCard) return `<div class="panel">
         <h3 style="font-size:15px;margin-bottom:10px">Payment — card on file</h3>
@@ -2419,22 +2577,23 @@ function cartHTML(u){
     <p class="muted">Add gear from the catalog and freight will calculate here automatically.</p>
     <button class="btn btn-y" data-go="catalog" style="margin-top:8px">Browse catalog</button></div>`;
   const T = totals();
+  const nItems = u.cart.reduce((s,l)=>s+l.qty,0);
   return `<div class="sechead"><h3>Cart</h3><div class="rule"></div></div>
+  <div class="cartbar"><span class="cb-l">Total · ${nItems} item${nItems===1?'':'s'}</span><b class="cb-v">${money(T.grand)}</b><span class="cb-n">Freight and estimated tax included — full breakdown below.</span></div>
   <div class="two">
     <div>
       <div class="panel">
-        <p class="cart-hint">Swipe the table sideways for price, extended total and Remove.</p>
-        <div style="overflow-x:auto"><table class="carttbl">
+        <div class="cart-wrap"><table class="carttbl">
           <thead><tr><th>Item</th><th>Qty</th><th class="r">Net / unit</th><th class="r">Extended</th><th></th></tr></thead>
           <tbody>
           ${u.cart.map(l => { const p = byId(l.sku), net = netPrice(p,u);
             return `<tr>
-              <td><b>${p.name}</b>${nameSub(p.name)?` <span class="name-sub">${nameSub(p.name)}</span>`:''}<div class="sku">${p.sku} · ${p.spec}</div>${cartStockHTML(p.sku, l.qty)}</td>
-              <td><input class="qtybox cartqty" data-sku="${p.sku}" type="number" min="1" value="${l.qty}" aria-label="${p.uom==='ft'?'Feet':'Quantity'}">
+              <td class="c-item"><b>${p.name}</b>${nameSub(p.name)?` <span class="name-sub">${nameSub(p.name)}</span>`:''}<div class="sku">${p.sku} · ${p.spec}</div>${cartStockHTML(p.sku, l.qty)}</td>
+              <td class="c-qty"><input class="qtybox cartqty" data-sku="${p.sku}" type="number" min="1" value="${l.qty}" aria-label="${p.uom==='ft'?'Feet':'Quantity'}">
                   ${p.uom==='ft'?'<div class="sku">ft</div>':''}</td>
-              <td class="r mono">${money(net)}</td>
-              <td class="r mono"><b>${money(net*l.qty)}</b></td>
-              <td class="r"><button class="linkbtn rm" data-sku="${p.sku}">Remove</button></td>
+              <td class="c-unit r mono">${money(net)}${p.uom==='ft'?' / ft':' ea'}</td>
+              <td class="c-ext r mono"><b>${money(net*l.qty)}</b></td>
+              <td class="c-rm r"><button class="linkbtn rm" data-sku="${p.sku}">Remove</button></td>
             </tr>`;}).join('')}
           </tbody>
         </table></div>
@@ -2447,16 +2606,15 @@ function cartHTML(u){
 
       ${paymentHTML(u)}
 
-      <div class="caution"></div>
-      <div class="terms-box">${SOW_TERMS}</div>
-      <div class="agree">
-        <input type="checkbox" id="agreeBox" ${agreed?'checked':''}>
-        <label for="agreeBox">I am authorized to bind ${u.company}, and I accept the Statement of Work and Terms of Sale above, including the limitation of liability, the inspection and rated-capacity provisions, and the card authorization terms.</label>
-      </div>
+      <details class="sowd" id="sowd">
+        <summary>Read the Statement of Work and Terms of Sale</summary>
+        <div class="caution"></div>
+        <div class="terms-box">${SOW_TERMS}</div>
+      </details>
     </div>
 
     <div>
-      <div class="tag" style="padding:16px;position:sticky;top:78px">
+      <div class="tag" id="orderSummary" style="padding:16px;position:sticky;top:78px">
         <h3 style="font-size:16px;margin-bottom:12px">Order summary</h3>
         <div class="totals">
           <span class="lbl">List subtotal</span><span>${money(T.listSub)}</span>
@@ -2480,6 +2638,10 @@ function cartHTML(u){
           </select>
         </div>
         <p class="note" style="margin:0 0 10px">This order earns <b>${ptsText(T.earned)}</b>.</p>
+        <div class="agree">
+          <input type="checkbox" id="agreeBox" ${agreed?'checked':''}>
+          <label for="agreeBox">I am authorized to bind ${u.company}, and I accept the Statement of Work and Terms of Sale, including the limitation of liability, the inspection and rated-capacity provisions, and the card authorization terms.</label>
+        </div>
         <button class="btn btn-y wide" id="placeOrder" ${agreed?'':'disabled'}>Place order</button>
         ${agreed?'':'<p class="note" style="text-align:center;margin-top:8px">Accept the terms to place the order.</p>'}
       </div>
@@ -2674,6 +2836,13 @@ function wireAdmin(){
 
 /* =======================  EVENTS  ======================= */
 function wire(){
+  const _sd = document.getElementById('sowd');
+  if(_sd){
+    const _wide = window.innerWidth > 700;
+    if(window.__sowWide !== _wide){ window.__sowWide = _wide; window.__sowTouched = null; }
+    _sd.open = (window.__sowTouched == null) ? _wide : !!window.__sowTouched;
+    _sd.ontoggle = () => { window.__sowTouched = _sd.open; };
+  }
   document.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { filter = b.dataset.cat; search = ''; render(); });
   document.querySelectorAll('[data-grp]').forEach(b => b.onclick = () => { grpSel[b.dataset.gcat] = b.dataset.grp; render(); });
   document.querySelectorAll('[data-sres]').forEach(b => b.onclick = () => openSearchHit(b.dataset.sres, true));
@@ -3023,7 +3192,7 @@ document.addEventListener('DOMContentLoaded', function(){
   signIn = async function(){ await _signIn(); if(!$('app').classList.contains('hidden')) closeSignIn(); };
   $('signIn').onclick = signIn;
   const _out = $('signOut').onclick;
-  $('signOut').onclick = () => { _out(); place(); if(mq.matches) openSignIn(); };
+  $('signOut').onclick = () => { _out(); place(); closeNavMenu(); if(mq.matches) openSignIn(); };
 
   /* landing -> catalog */
   const backHome = () => { $('publicPage').classList.add('hidden'); $('loginPage').classList.remove('hidden'); window.scrollTo(0,0); };

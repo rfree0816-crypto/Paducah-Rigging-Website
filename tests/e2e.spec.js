@@ -403,6 +403,141 @@ async function main() {
   ok(labels.shackleHead && labels.shackleChip, 'other lines keep "Part #"');
   ok(/barrel codes/.test(labels.note), 'the chain note explains the barrel code');
 
+  // ---------- Dec 20 design pass: phone shell, account strip, stacked cart, compare cards ----------
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(200);
+  await page.evaluate(() => window.openSignIn());
+  await page.waitForTimeout(250);
+  await page.fill('#email', 'shop@paducahmarine.com');
+  await page.fill('#pw', 'demo');
+  await page.click('#signIn');
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { view = 'catalog'; filter = 'All'; search = ''; render(); });
+  await page.waitForTimeout(250);
+
+  const phone1 = await page.evaluate(() => {
+    const tb = document.querySelector('#app .topbar').getBoundingClientRect();
+    const tg = document.getElementById('navToggle');
+    return {
+      topH: Math.round(tb.height),
+      navVisible: !!document.querySelector('#app .nav button[data-view="catalog"]').offsetParent,
+      toggleShown: !!(tg && tg.offsetParent), toggleH: tg ? Math.round(tg.getBoundingClientRect().height) : 0,
+      cartShown: !!document.getElementById('navCart').offsetParent
+    };
+  });
+  ok(phone1.topH <= 80, `phone top bar is one row (got ${phone1.topH}px)`);
+  ok(!phone1.navVisible, 'phone nav is folded into the Menu panel at first');
+  ok(phone1.toggleShown && phone1.toggleH >= 44 && phone1.cartShown, `phone bar shows Cart and a 44px+ Menu button (got ${phone1.toggleH})`);
+
+  const strip = await page.evaluate(() => {
+    const st = document.querySelector('#acctHeader .acctstrip');
+    const r = st ? st.getBoundingClientRect() : null;
+    return { has: !!st, h: r ? Math.round(r.height) : 0, text: st ? st.innerText.replace(/\s+/g, ' ') : '', full: !!document.querySelector('#acctHeader .acct') };
+  });
+  ok(strip.has && !strip.full && strip.h <= 72, `catalog shows a one-line account strip on the phone (got ${strip.h}px, "${strip.text}")`);
+
+  const tileY = await page.evaluate(() => Math.round(document.querySelector('#view .tile').getBoundingClientRect().top + scrollY));
+  ok(tileY <= 440, `first product tile is in the first screen on the phone (y=${tileY})`);
+
+  await page.click('#navToggle');
+  await page.waitForTimeout(150);
+  const menu = await page.evaluate(() => {
+    const b = document.querySelector('#app .nav button[data-view="orders"]');
+    return { open: document.getElementById('appTopbar').classList.contains('navopen'), visible: !!b.offsetParent,
+      h: Math.round(b.getBoundingClientRect().height), expanded: document.getElementById('navToggle').getAttribute('aria-expanded') };
+  });
+  ok(menu.open && menu.visible && menu.expanded === 'true', 'Menu opens the nav panel');
+  ok(menu.h >= 44, `menu rows are 44px+ targets (got ${menu.h})`);
+  await page.click('#app .nav button[data-view="orders"]');
+  await page.waitForTimeout(200);
+  ok(await page.evaluate(() => view === 'orders' && !document.getElementById('appTopbar').classList.contains('navopen')), 'tapping a menu row goes there and closes the menu');
+  const comp = await page.evaluate(() => { const c = document.querySelector('#acctHeader .acctcompact'); return { has: !!c, h: c ? Math.round(c.getBoundingClientRect().height) : 0 }; });
+  ok(comp.has && comp.h <= 140, `orders shows the compact account card, not the full header (got ${comp.h}px)`);
+  await page.evaluate(() => { view = 'account'; render(); });
+  await page.waitForTimeout(200);
+  ok(await page.evaluate(() => !!document.querySelector('#acctHeader .acct') && !document.querySelector('#acctHeader .acctstrip') && !document.querySelector('#acctHeader .acctcompact')), 'Account view keeps the full account header only');
+
+  await page.evaluate(() => { view = 'catalog'; filter = 'Chain'; grpSel['Chain'] = 'GR100'; render(); });
+  await page.waitForTimeout(300);
+  const optTxt = await page.evaluate(() => [...document.querySelectorAll('#view #itemsel option')].map(o => o.textContent));
+  ok(optTxt.length === 8 && optTxt.every(x => x.length <= 18) && new Set(optTxt).size === optTxt.length, `picker options are short and distinct: ${JSON.stringify(optTxt)}`);
+  await page.evaluate(() => { document.querySelector('#view .order-card .addbtn').click(); });
+  await page.waitForTimeout(250);
+  await page.evaluate(() => { view = 'cart'; render(); });
+  await page.waitForTimeout(400);
+  const cartM = await page.evaluate(() => {
+    const wrap = document.querySelector('#view .cart-wrap');
+    const tr = document.querySelector('#view .carttbl tbody tr');
+    const cells = ['c-unit', 'c-ext', 'c-rm'].map(c => { const e = document.querySelector('#view .carttbl td.' + c); const r = e.getBoundingClientRect(); return { c, x: Math.round(r.x), right: Math.round(r.right), w: Math.round(r.width) }; });
+    const bar = document.querySelector('#view .cartbar');
+    const barR = bar ? bar.getBoundingClientRect() : null;
+    const sow = document.getElementById('sowd');
+    const sum = document.getElementById('orderSummary');
+    const agree = document.getElementById('agreeBox');
+    return { wrapScroll: wrap.scrollWidth, wrapClient: wrap.clientWidth, rowDisplay: getComputedStyle(tr).display, cells,
+      barShown: !!(bar && bar.offsetParent), barTop: barR ? Math.round(barR.top + scrollY) : 0,
+      sowOpen: sow ? sow.open : null, agreeInSummary: !!(agree && sum && sum.contains(agree)), innerW: innerWidth };
+  });
+  ok(cartM.rowDisplay === 'grid' && cartM.wrapScroll <= cartM.wrapClient + 1, `phone cart lines stack with no sideways scroll (scroll ${cartM.wrapScroll} vs ${cartM.wrapClient})`);
+  ok(cartM.cells.every(c => c.right <= cartM.innerW + 1 && c.w > 0), `phone cart price, extended total and Remove are all on screen: ${JSON.stringify(cartM.cells)}`);
+  ok(cartM.barShown && cartM.barTop < 420, `phone cart shows the total bar under the title (top ${cartM.barTop})`);
+  ok(cartM.sowOpen === false, 'Statement of Work starts folded on the phone');
+  ok(cartM.agreeInSummary, 'the terms checkbox sits in the order summary next to Place order');
+
+  await page.evaluate(() => { view = 'catalog'; filter = 'Chain'; grpSel['Chain'] = 'GR100'; render(); });
+  await page.waitForTimeout(300);
+  await page.evaluate(() => { document.querySelector('#view details.specs').open = true; });
+  await page.waitForTimeout(150);
+  const cmpM = await page.evaluate(() => {
+    const tbl = document.querySelector('#view .specs table');
+    const wrap = tbl.parentElement;
+    const tr = tbl.querySelector('tbody tr');
+    const btn = tbl.querySelector('tbody td.c-add .linkbtn');
+    return { trDisplay: getComputedStyle(tr).display, tblScroll: wrap.scrollWidth, wrapW: wrap.clientWidth,
+      docW: document.documentElement.scrollWidth, winW: innerWidth, addW: Math.round(btn.getBoundingClientRect().width) };
+  });
+  ok(cmpM.trDisplay === 'block' && cmpM.docW <= cmpM.winW && cmpM.tblScroll <= cmpM.wrapW + 1, `compare table stacks into cards on the phone (tr ${cmpM.trDisplay}, doc ${cmpM.docW} vs ${cmpM.winW})`);
+  ok(cmpM.addW >= 200, `compare Add button spans the card on the phone (got ${cmpM.addW}px)`);
+
+  await page.click('#navToggle');
+  await page.waitForTimeout(120);
+  await page.click('#app .nav #signOut');
+  await page.waitForTimeout(250);
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.waitForTimeout(200);
+  if (await page.$eval('#signInModal', el => !el.classList.contains('hidden'))) { await page.evaluate(() => window.closeSignIn && window.closeSignIn()); }
+  await page.evaluate(() => window.openSignIn());
+  await page.waitForTimeout(250);
+  await page.fill('#email', 'shop@paducahmarine.com');
+  await page.fill('#pw', 'demo');
+  await page.click('#signIn');
+  await page.waitForTimeout(500);
+  await page.evaluate(() => { view = 'catalog'; filter = 'All'; search = ''; render(); });
+  await page.waitForTimeout(250);
+  const dTop = await page.evaluate(() => ({
+    nav: !!document.querySelector('#app .nav button[data-view="catalog"]').offsetParent,
+    toggle: !!document.getElementById('navToggle').offsetParent,
+    tileY: Math.round(document.querySelector('#view .tile').getBoundingClientRect().top + scrollY),
+    strip: !!document.querySelector('#acctHeader .acctstrip'),
+    dupCount: (document.querySelector('#view').innerText.match(/372 catalog items/g) || []).length
+  }));
+  ok(dTop.nav && !dTop.toggle, 'desktop keeps the full nav row and hides the phone Menu button');
+  ok(dTop.tileY <= 480, `desktop first product tile is higher up now (y=${dTop.tileY})`);
+  ok(dTop.strip && dTop.dupCount === 0, 'desktop catalog has the slim account strip and one item count');
+  await page.evaluate(() => { view = 'cart'; render(); });
+  await page.waitForTimeout(300);
+  const dCart = await page.evaluate(() => {
+    const sow = document.getElementById('sowd');
+    const tbl = document.querySelector('#view .carttbl');
+    const th = tbl.querySelector('thead');
+    return { sowOpen: !!sow && sow.open, tableShown: getComputedStyle(tbl).display === 'table', thShown: getComputedStyle(th).display !== 'none' };
+  });
+  ok(dCart.sowOpen === true && dCart.tableShown && dCart.thShown, `desktop cart keeps the open Statement of Work and the normal table: ${JSON.stringify(dCart)}`);
+  await page.click('#signOut');
+  await page.waitForTimeout(200);
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.waitForTimeout(150);
+
   ok(pageErrors.length === 0, `no uncaught JS errors expected, got: ${JSON.stringify(pageErrors)}`);
 
   await browser.close();

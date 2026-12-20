@@ -1301,6 +1301,37 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
 .catmain{display:flex;flex-direction:column}
 .catmain>.qo{order:9}
 </style>
+
+<style id="fixes-dec20c">
+/* ===== SWAGGER PASS — Dec 20: one command in the hero, bigger sign, blunter empty states.
+   Older-audience rules kept: nothing shrinks below 15px, body 18-20px, 44px targets, plain words. ===== */
+.hero .hero-in{max-width:980px;padding-top:44px;padding-bottom:42px}
+.hero h1{font-size:clamp(44px,6vw,84px);line-height:.88;letter-spacing:-.03em;margin-top:12px}
+.hero .hero-lede{color:#D3E0EC;font-size:20px;line-height:1.5;max-width:46ch;margin-top:16px}
+.hero-eyebrow{color:#E6EEF6;font-size:15px;letter-spacing:.14em}
+.hero-btns{align-items:center;gap:8px 6px;margin-top:20px}
+.hero-btns .btn-y{padding:16px 26px;font-size:19px;letter-spacing:.01em}
+.hero-alt{display:inline-flex;gap:2px;flex-wrap:wrap;align-items:center}
+.hero-btns .hero-link{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:#DCE7F1;
+  font:700 16px/1.25 'IBM Plex Sans',sans-serif;letter-spacing:.01em;padding:10px 12px;min-height:44px;cursor:pointer;
+  text-decoration:underline;text-decoration-color:#5D7A96;text-decoration-thickness:2px;text-underline-offset:5px}
+.hero-btns .hero-link:hover{color:#fff;text-decoration-color:var(--amber)}
+.hero-btns .hero-link:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+@media(max-width:860px){
+  .hero .hero-in{padding:22px 16px 22px}
+  .hero h1{font-size:clamp(36px,10vw,44px);margin-top:10px}
+  .hero .hero-lede{font-size:18px;line-height:1.48;max-width:none;margin-top:12px}
+  .hero-btns{margin-top:16px;gap:6px;align-items:stretch}
+  .hero-btns .btn-y{flex:1 1 100%;width:100%;padding:17px 14px;font-size:19px}
+  .hero-alt{flex:1 1 100%;display:flex;gap:0;justify-content:space-between;border-top:1px solid #263B52;padding-top:6px}
+  .hero-btns .hero-link{flex:1 1 50%;padding:10px 4px;font-size:16px;text-align:center}
+}
+/* empty states: a bigger headline with a pulse, body stays plain */
+.tag.empty{padding:56px 20px}
+.empty h3{font-size:clamp(24px,2.7vw,34px);line-height:1.12;letter-spacing:-.012em;margin-bottom:8px}
+.empty p.muted{font-size:18px;line-height:1.55;max-width:46ch;margin-inline:auto}
+@media(max-width:860px){.empty h3{font-size:26px}}
+</style>
 </head>
 <body>
 
@@ -1324,10 +1355,9 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
     <div class="split-art">
       <div class="split-brand">PHAT<em>RIGGING</em><span class="cl">Client portal</span></div>
       <div class="split-body">
-        <div class="lp-eyebrow"><i></i>Paducah, Kentucky &middot; ship only</div>
+        <div class="lp-eyebrow"><i></i>Paducah, Kentucky &middot; shipped from our own shop</div>
         <h1>The gear to<br>get the<br><em>job done.</em></h1>
-        <p class="split-lede">Stocked in Paducah and shipped from our own shop &mdash; rated, certified, and
-          priced to your account. Sign in to see your contract rates and live freight.</p>
+        <p class="split-lede">Stocked in Paducah. Rated, weighed, and shipped by our own crew. Sign in and it&rsquo;s your price.</p>
         <div class="statgrid">
           <div><b>1</b>Location</div>
           <div><b>14</b>Product lines</div>
@@ -1376,7 +1406,7 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
   <div class="lp-main">
     <section class="lp-sec lp-cats">
       <div class="lp-sechead">
-        <h2>Fourteen lines, one shop</h2>
+        <h2>Fourteen lines. One shop.</h2>
         <div class="rule"></div>
         <button class="go" id="lpAll">All 372 items &rarr;</button>
       </div>
@@ -1384,7 +1414,7 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
     </section>
 
     <section class="lp-sec lp-proof">
-      <div class="lp-proof-h">Why the ticket is right the first time</div>
+      <div class="lp-proof-h">Why the ticket is right the first time.</div>
       <div class="lp-proof-g">
         <div><span class="n">01 / Documentation</span><h3>Mill certs, free</h3>
           <p>Load charts and mill certificates with every order &mdash; PDF in one business day, no charge, no request form.</p></div>
@@ -1447,14 +1477,15 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
   <section class="hero">
     <div class="hero-in">
       <div>
-        <div class="hero-eyebrow"><i></i>Paducah, Kentucky &middot; ship only</div>
+        <div class="hero-eyebrow"><i></i>Paducah, Kentucky &middot; shipped from our own shop</div>
         <h1>The gear to <br>get the <br><span>job done.</span></h1>
-        <p class="hero-lede">Rigging hardware stocked in Paducah and shipped from our own shop. Working load
-          limits, sizes, and ship weights wherever the maker publishes them &mdash; your contract pricing once you sign in.</p>
+        <p class="hero-lede">Stocked in Paducah. Rated, weighed, and shipped by our own crew. Sign in and it&rsquo;s your price.</p>
         <div class="hero-btns">
           <button class="btn btn-y" id="browseAll">Shop all 372 items <span>&rarr;</span></button>
-          <button class="btn btn-out" id="pubSignIn2">Sign in for pricing</button>
-          <button class="btn btn-out" id="pubRequest">Request an account</button>
+          <span class="hero-alt">
+            <button class="hero-link" id="pubSignIn2">Sign in for pricing</button>
+            <button class="hero-link" id="pubRequest">Request an account</button>
+          </span>
         </div>
       </div>
     </div>
@@ -1931,16 +1962,16 @@ const LOCK = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke
    'info' = plain banner. Everything here is draft copy for review — the overhead-lifting
    and domestic-spec notes in particular should be confirmed by whoever signs off on safety. */
 const DESC = {
- 'Shackles':'Anchor shackles for sling connections and pick points, in screw pin and bolt type, stocked domestic in the common sizes.',
- 'Chain':'Alloy and transport chain cut to length. Grade decides what the chain can be used for — see the note below.',
- 'Hooks':'Eye, swivel, Shur-Loc and specialty hooks, plus replacement latch kits. Pick the hook type first, then the size or capacity.',
- 'Hoists':'Hand chain, lever, and electric hoists from CM, Harrington, Tiger, and Black Bear, in common capacities and lift heights.',
+ 'Shackles':'Anchor shackles for sling connections and pick points. Screw pin and bolt type, domestic in the common sizes.',
+ 'Chain':'Alloy and transport chain, cut to length. Grade decides what the chain can do — read the note below.',
+ 'Hooks':'Eye, swivel, Shur-Loc and specialty hooks, plus replacement latch kits. Pick the hook type, then the size.',
+ 'Hoists':'Hand chain, lever, and electric hoists from CM, Harrington, Tiger, and Black Bear. Common capacities, common lift heights.',
  'Wire rope clips':'U-bolt clips for forming eyes and terminations in wire rope, stocked domestic in common rope sizes.',
- 'Nylon slings':'Polyester web slings, eye and eye, in single and double ply. Rated capacity varies by width, ply, and hitch — the chart is on each product.',
- 'Poly round slings':'Color-coded endless polyester round slings. Color identifies capacity; length is listed per item.',
+ 'Nylon slings':'Polyester web slings, eye and eye, single and double ply. Capacity changes with width, ply, and hitch — the chart is on every product.',
+ 'Poly round slings':'Color-coded endless polyester round slings. Color is the capacity. Length is on the item.',
  'Master links':'Oblong links and link assemblies for sling legs and gathering points.',
  'Binders':'Ratchet and lever load binders for securing loads in transport.',
- 'Snatch blocks':'Sheave blocks for changing line direction and gaining mechanical advantage, in hook, shackle, and swivel configurations.',
+ 'Snatch blocks':'Sheave blocks for changing line direction and gaining mechanical advantage — hook, shackle, and swivel.',
  'Wedge sockets':'Wire rope end terminations for crane and hoist lines.',
  'Rope':'Nylon, poly, manila, capstan line, and lockline in stocked diameters and lengths.',
  'Tie-downs':'Winch straps and truck straps for cargo securement.',
@@ -2406,7 +2437,7 @@ function openSearchHit(sku, signedIn){
 function catalogHTML(u){
   const t = tierOf(u.spend);
   return `<div class="sechead"><h3>Catalog</h3><div class="rule"></div>
-      <span class="mono" style="font-size:15px;color:var(--steel)">${ITEMS.length} items · ${DEMO_MODE ? '<b style="color:var(--oxide)">DEMO ACCOUNT</b> — sample pricing' : 'your ' + t.name + ' pricing'}</span></div>
+      <span class="mono" style="font-size:15px;color:var(--steel)">${ITEMS.length} items. ${DEMO_MODE ? '<b style="color:var(--oxide)">DEMO ACCOUNT</b> — sample pricing' : 'Your ' + t.name + ' pricing.'}</span></div>
     <div class="catmain">
     <div class="searchrow">
       <label class="srlabel" for="catSearch">Find an item</label>
@@ -2868,8 +2899,8 @@ function readNewCard(u){
 }
 
 function cartHTML(u){
-  if(!u.cart.length) return `<div class="tag empty"><h3>Nothing on the truck yet</h3>
-    <p class="muted">Add gear from the catalog and freight will calculate here automatically.</p>
+  if(!u.cart.length) return `<div class="tag empty"><h3>The truck&rsquo;s empty.</h3>
+    <p class="muted">Browse the catalog, add what you need, and freight adds up as you load it.</p>
     <button class="btn btn-y" data-go="catalog" style="margin-top:8px">Browse catalog</button></div>`;
   const T = totals();
   const nItems = u.cart.reduce((s,l)=>s+l.qty,0);
@@ -2968,8 +2999,8 @@ function stepsHTML(s){
   return `<ol class="osteps" aria-label="Order progress">${ORDER_FLOW.map((x, ix) => `<li class="${ix === i ? 'now' : ix < i ? 'done' : ''}"${ix === i ? ' aria-current="step"' : ''}>${x}</li>`).join('')}</ol>`;
 }
 function ordersHTML(u){
-  if(!u.orders.length) return `<div class="tag empty"><h3>No orders yet</h3>
-    <p class="muted">Placed orders show here with status, freight, and certs.</p>
+  if(!u.orders.length) return `<div class="tag empty"><h3>No orders yet.</h3>
+    <p class="muted">Place one and it lands here &mdash; status, freight, and certs, all in the open.</p>
     <button class="btn btn-y" data-go="catalog" style="margin-top:8px">Browse catalog</button></div>`;
   return `<div class="sechead"><h3>Order history</h3><div class="rule"></div></div>
     ${u.orders.map(o => { const q = o.status === 'Quote requested', st = orderStatusText(o.status); return `<div class="tag" style="margin-bottom:12px">

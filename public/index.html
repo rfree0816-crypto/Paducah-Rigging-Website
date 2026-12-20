@@ -1392,6 +1392,102 @@ input,select,textarea{font-size:16px}
   .acctstrip .as-co,.acctstrip .as-tier,.acctstrip .as-pts{font-size:13px}
 }
 </style>
+<style id="fixes-dec20e">
+/* ===== LOAD-BOARD PASS — Dec 20: the page becomes a wall of plates instead of a sheet of boxes.
+   Hero: sign copy left, product cut-outs right, a four-cell spec rail along the bottom, amber
+   hazard rule closing it off. Product lines: dark steel plates with a lit field, index number
+   in the corner, amber count chip, white name. One amber "more" plate fills the fifteenth cell.
+   Phone: two plates to a row, 44px targets kept, nothing below 13px. ===== */
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:0;
+  background:radial-gradient(78% 130% at 86% 30%,#1D3F60 0%,rgba(29,63,96,0) 62%),var(--ink)}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;z-index:3;pointer-events:none;
+  background:repeating-linear-gradient(-45deg,var(--amber) 0 16px,#0C1C2E 16px 32px)}
+.hero h1 span{color:var(--amber)}
+.hero-art{display:none}
+.hero-art .ha-badge{display:none}
+.hero-rail{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.16);margin-top:6px}
+.hero-rail>div{padding:15px 20px 22px 22px;border-left:1px solid rgba(255,255,255,.14)}
+.hero-rail>div:first-child{border-left:0;padding-left:0}
+.hero-rail b{display:block;font-family:'Archivo Black';font-size:36px;line-height:.92;letter-spacing:-.02em;color:#fff}
+.hero-rail span{display:block;margin-top:5px;font-family:'IBM Plex Mono';font-size:13px;letter-spacing:.15em;text-transform:uppercase;color:#9FB6CB}
+@media(min-width:981px){
+  .hero .hero-in{max-width:1180px;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);column-gap:24px;align-items:center;padding:30px 16px 0}
+  .hero .hero-copy{padding-bottom:24px;min-width:0}
+  .hero h1{font-size:clamp(46px,5.5vw,80px)}
+  .hero-art{display:block;position:relative;height:448px}
+  .hero-art img{position:absolute;height:auto;filter:drop-shadow(0 24px 22px rgba(0,0,0,.55));pointer-events:none;user-select:none}
+  .hero-art .ha-1{left:14%;top:11%;width:66%;z-index:2;transform:rotate(-5deg)}
+  .hero-art .ha-2{right:1%;top:3%;width:40%;z-index:1;transform:rotate(7deg)}
+  .hero-art .ha-4{left:-3%;bottom:-2%;width:38%;z-index:3;transform:rotate(-4deg)}
+  .hero-art .ha-badge{display:block;position:absolute;left:-1%;top:6%;z-index:6;transform:rotate(-6deg);
+    background:var(--amber);color:var(--ink);padding:7px 14px 9px;text-align:center;line-height:1;
+    box-shadow:6px 6px 0 rgba(0,0,0,.38)}
+  .hero-art .ha-badge b{display:block;font-family:'Archivo Black';font-size:42px;letter-spacing:-.02em}
+  .hero-art .ha-badge small{display:block;font-family:'IBM Plex Mono';font-size:13px;letter-spacing:.2em;margin-top:3px;font-weight:600}
+}
+@media(max-width:980px){
+  .hero-rail{display:none}
+  .hero-art{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:116px;margin-top:18px;padding:0 2px}
+  .hero-art img{height:auto;max-height:100%;object-fit:contain;filter:drop-shadow(0 12px 12px rgba(0,0,0,.5))}
+  .hero-art .ha-2{width:34%;transform:rotate(4deg)}
+  .hero-art .ha-4{width:29%;transform:rotate(-3deg)}
+  .hero-art .ha-1{width:36%;transform:rotate(-3deg)}
+  .hero .hero-in{padding-bottom:24px}
+}
+
+/* ---------- product plates ---------- */
+.sechead h3::before{content:"";display:inline-block;width:12px;height:12px;background:var(--amber);margin-right:10px;vertical-align:2px}
+.catsearch{border:2px solid var(--ink);border-radius:0}
+.tiles{counter-reset:plate;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tile{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,#142B42 0%,#0C1C2E 100%);
+  border:0;border-radius:0;color:#fff;overflow:hidden;padding:0;
+  box-shadow:0 0 0 1px rgba(12,28,46,.25);transition:transform .14s ease,box-shadow .14s ease}
+.tile::before{content:counter(plate,decimal-leading-zero);counter-increment:plate;
+  position:absolute;z-index:4;left:14px;top:12px;width:auto;height:auto;border-radius:0;background:none;box-shadow:none;
+  font-family:'IBM Plex Mono';font-size:13px;letter-spacing:.18em;color:#86A0B8}
+.tile .art{background:radial-gradient(62% 58% at 50% 48%,rgba(72,124,170,.5) 0%,rgba(72,124,170,0) 72%);
+  border:0;padding:30px 16px 12px;position:relative}
+.tile .art img.photo{background:transparent;border:0;padding:0;box-shadow:none;
+  filter:drop-shadow(0 16px 18px rgba(0,0,0,.5));transition:transform .18s ease}
+.tile .tile-body{padding:11px 14px 14px;border-top:1px solid rgba(255,255,255,.14);display:block;position:static}
+.tile h4{font-family:'Archivo Black';font-size:19px;line-height:1.05;letter-spacing:-.005em;color:#fff;text-transform:uppercase;margin:0}
+.tile .tile-count{position:absolute;z-index:4;top:11px;right:12px;margin:0;padding:2px 7px;line-height:1.55;
+  font-family:'IBM Plex Mono';font-size:13px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--amber);background:rgba(11,26,43,.9);border:1px solid rgba(242,166,0,.55)}
+.tile:hover{transform:translateY(-2px);box-shadow:0 0 0 2px var(--amber),0 16px 26px rgba(12,28,46,.3)}
+.tile:hover .art img.photo{transform:translateY(-3px) scale(1.035)}
+.tile:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+
+/* one line ships as a photo, not a cut-out: mount it on a white mat like a sample print */
+.tile[data-pcat="Rope"] .art img.photo,.tile[data-cat="Rope"] .art img.photo{background:#fff;border:1px solid var(--line);padding:12px;filter:none;box-shadow:0 10px 18px rgba(0,0,0,.35)}
+
+/* the fifteenth cell */
+.plate-more{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;gap:3px;
+  text-align:left;padding:16px 16px 15px;background:var(--amber);color:var(--ink);border:0;border-radius:0;
+  text-decoration:none;font:inherit;cursor:pointer;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(12,28,46,.25);transition:transform .14s ease,box-shadow .14s ease}
+.plate-more .pm-k{font-family:'IBM Plex Mono';font-size:13px;letter-spacing:.15em;text-transform:uppercase;color:#5A3D00;font-weight:600}
+.plate-more b{font-family:'Archivo Black';font-size:27px;line-height:.95;letter-spacing:-.015em;text-transform:uppercase;color:var(--ink)}
+.plate-more .pm-n{font-weight:700;font-size:16px;line-height:1.3;color:var(--ink)}
+.plate-more i{position:absolute;right:14px;top:10px;font-style:normal;font-family:'Archivo Black';font-size:32px;line-height:1;color:var(--ink)}
+.plate-more:hover{transform:translateY(-2px);box-shadow:0 0 0 2px var(--ink),0 16px 26px rgba(12,28,46,.3)}
+.plate-more:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media(max-width:700px){
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tile .art{padding:26px 8px 6px}
+  .tile::before{left:9px;top:8px;font-size:13px;letter-spacing:.12em}
+  .tile .tile-count{top:8px;right:8px;font-size:13px;padding:1px 6px}
+  .tile .tile-body{padding:8px 9px 11px}
+  .tile h4{font-size:16px}
+  .plate-more{padding:12px 12px 12px}
+  .plate-more b{font-size:22px}
+  .plate-more i{font-size:26px;right:10px;top:8px}
+  .plate-more .pm-n{font-size:15px}
+}
+</style>
+
 </head>
 <body>
 
@@ -1536,7 +1632,7 @@ input,select,textarea{font-size:16px}
   </div>
   <section class="hero">
     <div class="hero-in">
-      <div>
+      <div class="hero-copy">
         <div class="hero-eyebrow"><i></i><span>Paducah, Kentucky</span><span class="he-2">&middot; shipped from our own shop</span></div>
         <h1>The gear to <br>get the <br><span>job done.</span></h1>
         <p class="hero-lede">Stocked in Paducah. Rated, weighed, and shipped by our own crew. Sign in and it&rsquo;s your price.</p>
@@ -1547,6 +1643,18 @@ input,select,textarea{font-size:16px}
             <button class="hero-link" id="pubRequest">Request an account</button>
           </span>
         </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img class="ha-2" src="images/gallery/hooks/01.png" alt="">
+        <img class="ha-4" src="images/gallery/nylon-slings/01.png" alt="">
+        <img class="ha-1" src="images/gallery/shackles/01.png" alt="">
+        <span class="ha-badge"><b>372</b><small>SKUS</small></span>
+      </div>
+      <div class="hero-rail">
+        <div><b>1</b><span>Location</span></div>
+        <div><b>14</b><span>Product lines</span></div>
+        <div><b>372</b><span>SKUs in the catalog</span></div>
+        <div><b>Free</b><span>Mill certs &amp; load charts</span></div>
       </div>
     </div>
   </section>
@@ -2320,6 +2428,16 @@ function srcNoteHTML(p){
   if(!names.length) return '';
   return `<p class="note" style="margin-top:8px">${names.join(' · ')} catalog figures — check the stamp or tag on the piece before use.</p>`;
 }
+function morePlateHTML(quick){
+  return quick
+    ? `<button class="plate-more" type="button" id="tileQuick" onclick="tileQuickOpen()"><span class="pm-k">Have a list?</span><b>Quick order</b><span class="pm-n">Type part numbers &mdash; we add them all</span><i aria-hidden="true">&rarr;</i></button>`
+    : `<a class="plate-more" href="tel:+12704433953"><span class="pm-k">Not sure which part?</span><b>Talk to a rigger</b><span class="pm-n">(270) 443-3953</span><i aria-hidden="true">&rarr;</i></a>`;
+}
+function tileQuickOpen(){
+  const q = document.getElementById('quickOrder'); if(!q) return;
+  q.open = true;
+  if(q.scrollIntoView) q.scrollIntoView({behavior:'smooth', block:'center'});
+}
 function tilesHTML(){
   return `<div class="sechead"><h3>Product lines</h3><div class="rule"></div></div>
     <div class="tiles">
@@ -2329,7 +2447,7 @@ function tilesHTML(){
           <h4>${c.name}</h4>
           <div class="tile-count">${c.count} items</div>
         </div>
-      </button>`).join('')}
+      </button>`).join('')}${morePlateHTML(true)}
     </div>`;
 }
 
@@ -2569,7 +2687,7 @@ function pubRender(){
           ${photoHTML(c.name, '', '')}
           <div class="tile-body"><h4>${c.name}</h4>
             <div class="tile-count">${c.count} items</div>
-          </div></button>`).join('')
+          </div></button>`).join('') + morePlateHTML(false)
       : selectorHTML(pubFilter, null));
   wirePublic();
 }

@@ -1194,6 +1194,12 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
   @keyframes dropin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 }
 
+/* cart table columns: a little air between unit, extended total and Remove on a desk */
+.c-per{display:none}
+.carttbl td.c-unit,.carttbl td.c-ext{white-space:nowrap;padding-right:14px}
+.carttbl td.c-rm,.carttbl th:last-child{padding-left:14px;white-space:nowrap}
+@media(max-width:700px){ .c-per{display:inline} .carttbl td.c-unit,.carttbl td.c-ext{padding-right:0} .carttbl td.c-rm{padding-left:0} }
+
 /* 44px hit areas for text links and number inputs in the cart */
 .linkbtn{display:inline-flex;align-items:center;min-height:44px}
 .carttbl .qtybox{min-height:44px}
@@ -2594,7 +2600,7 @@ function cartHTML(u){
               <td class="c-item"><b>${p.name}</b>${nameSub(p.name)?` <span class="name-sub">${nameSub(p.name)}</span>`:''}<div class="sku">${p.sku} · ${p.spec}</div>${cartStockHTML(p.sku, l.qty)}</td>
               <td class="c-qty"><input class="qtybox cartqty" data-sku="${p.sku}" type="number" min="1" value="${l.qty}" aria-label="${p.uom==='ft'?'Feet':'Quantity'}">
                   ${p.uom==='ft'?'<div class="sku">ft</div>':''}</td>
-              <td class="c-unit r mono">${money(net)}${p.uom==='ft'?' / ft':' ea'}</td>
+              <td class="c-unit r mono">${money(net)}<span class="c-per">${p.uom==='ft'?' / ft':' ea'}</span></td>
               <td class="c-ext r mono"><b>${money(net*l.qty)}</b></td>
               <td class="c-rm r"><button class="linkbtn rm" data-sku="${p.sku}">Remove</button></td>
             </tr>`;}).join('')}

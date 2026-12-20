@@ -630,6 +630,45 @@ async function main() {
   const qoClean = await page.evaluate(() => ({ text: document.getElementById('qoText').value, cart: me().cart.map(l => l.sku + ':' + l.qty).join(',') }));
   ok(qoClean.text === '' && qoClean.cart === 'PH-00150:4,' + secondUpn + ':4', `a clean pad clears itself so the same list is not added twice: ${JSON.stringify(qoClean)}`);
 
+  // ---------- Dec 20 pass: quick order is a visible trigger beside the search box, opens a panel, and reads sizes as well as numbers ----------
+  await page.evaluate(() => { const u = me(); u.cart = []; save(); qo.open = false; qo.text = ''; qo.out = ''; view = 'catalog'; filter = 'All'; search = ''; render(); });
+  await page.waitForTimeout(250);
+  const qoOpenBtn = await page.evaluate(() => {
+    const s = document.querySelector('#quickOrder > summary'), i = document.getElementById('catSearch');
+    if (!s || !i) return null;
+    const a = s.getBoundingClientRect(), b = i.getBoundingClientRect();
+    return { w: Math.round(a.width), h: Math.round(a.height), sameRow: Math.abs(a.top - b.top) < 12, text: s.innerText.replace(/\s+/g, ' ').trim() };
+  });
+  ok(qoOpenBtn && qoOpenBtn.w > 60 && qoOpenBtn.h >= 44 && qoOpenBtn.sameRow, `quick order has a visible trigger beside the search box: ${JSON.stringify(qoOpenBtn)}`);
+  const qoKinds = await page.evaluate(() => { const out = {}; ['3/8 sas', '5/8 spa', 'EEF2-901X10', '1/2 inch shackle', '3/8 shackle', 'zzz-nope'].forEach(q => { const r = quickResolve(q); out[q] = { kind: r.kind, total: r.total, upn: r.kind === 'one' ? r.item.upn : '' }; }); return out; });
+  ok(qoKinds['3/8 sas'].kind === 'one' && qoKinds['3/8 sas'].upn === 'PH-00158', `a size and a name resolve to the one item it names: ${JSON.stringify(qoKinds['3/8 sas'])}`);
+  ok(qoKinds['5/8 spa'].kind === 'one' && qoKinds['5/8 spa'].upn === 'PH-00163', `"5/8 spa" resolves without the inch mark: ${JSON.stringify(qoKinds['5/8 spa'])}`);
+  ok(qoKinds['EEF2-901X10'].kind === 'many' && qoKinds['EEF2-901X10'].total === 2, `a part number shared by two items comes back as a pick list, not a guess: ${JSON.stringify(qoKinds['EEF2-901X10'])}`);
+  ok(qoKinds['3/8 shackle'].total === 2 && qoKinds['1/2 inch shackle'].total === 2, `size matching ignores 1-3/8 and 1-1/2 when you asked for 3/8 or 1/2: ${JSON.stringify([qoKinds['3/8 shackle'], qoKinds['1/2 inch shackle']])}`);
+  ok(qoKinds['zzz-nope'].kind === 'none', `a line that matches nothing is reported as not found: ${JSON.stringify(qoKinds['zzz-nope'])}`);
+  await page.evaluate(() => { qo.open = false; qo.text = ''; qo.out = ''; render(); });
+  await page.waitForTimeout(200);
+  await page.click('#quickOrder > summary');
+  await page.waitForTimeout(250);
+  await page.fill('#qoText', '5/8 spa 2\n5/8 shackle 1');
+  await page.click('#qoAdd');
+  await page.waitForTimeout(300);
+  const qoMix = await page.evaluate(() => ({ cart: me().cart.map(l => l.sku + ':' + l.qty).join(','), picks: [...document.querySelectorAll('#qoOut [data-qo-pick]')].map(b => b.dataset.qoPick + '/' + b.dataset.qoQty).join(','), out: document.getElementById('qoOut').innerText.replace(/\n/g, ' | ').slice(0, 240), text: document.getElementById('qoText').value }));
+  ok(qoMix.cart === 'PH-00163:2', `a size line adds the one item it names at the typed quantity: ${qoMix.cart}`);
+  ok(/PH-00162\/1/.test(qoMix.picks) && /PH-00163\/1/.test(qoMix.picks) && /Pick one/.test(qoMix.out), `a size that fits several items comes back as a pick list carrying the typed quantity: ${qoMix.picks}`);
+  ok(qoMix.text.includes('5/8 shackle') && !qoMix.text.includes('5/8 spa'), `only the line that needs a pick stays in the pad: ${JSON.stringify(qoMix.text)}`);
+  await page.click('#qoOut [data-qo-pick="PH-00162"]');
+  await page.waitForTimeout(400);
+  const qoPicked = await page.evaluate(() => ({ cart: me().cart.map(l => l.sku + ':' + l.qty).join(','), text: document.getElementById('qoText').value, picksLeft: document.querySelectorAll('#qoOut [data-qo-pick]').length, out: document.getElementById('qoOut').innerText.replace(/\n/g, ' | ').slice(0, 200) }));
+  ok(qoPicked.cart === 'PH-00163:2,PH-00162:1' && qoPicked.picksLeft === 0 && qoPicked.text === '', `picking from the list adds that item and clears the line: ${JSON.stringify(qoPicked).slice(0, 240)}`);
+  await page.click('#qoClose');
+  await page.waitForTimeout(250);
+  const qoClosed = await page.evaluate(() => { const d = document.getElementById('quickOrder'); return { open: d.open, state: qo.open }; });
+  ok(qoClosed.open === false && qoClosed.state === false, `the close button shuts the quick-order panel: ${JSON.stringify(qoClosed)}`);
+  // put the cart back the way the next block expects it
+  await page.evaluate((second) => { const u = me(); u.cart = [{ sku: 'PH-00150', qty: 4 }, { sku: second, qty: 4 }]; save(); qo.open = false; qo.text = ''; qo.out = ''; render(); }, secondUpn);
+  await page.waitForTimeout(200);
+
   await page.evaluate(() => { view = 'cart'; render(); });
   await page.waitForTimeout(300);
   const quoteUi = await page.evaluate(() => { const b = document.getElementById('requestQuote'); return { has: !!b, text: b ? b.textContent : '', disabled: b ? b.disabled : null }; });

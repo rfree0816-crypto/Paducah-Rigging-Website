@@ -783,7 +783,7 @@ async function main() {
   ok(rawItems.length === 372 && rawItems.every(i => !('price' in i) && !('list' in i)), `the page source ships 372 items with no price or list field: ${rawItems.length}`);
   ok(!/"price"\s*:\s*[0-9]/.test(src) && !/"list"\s*:\s*[0-9]/.test(src), 'no "price": or "list": number appears anywhere in the page source');
   const hist = JSON.parse((src.match(/const DEMO_HISTORY = (\{[\s\S]*?\});\n/) || [])[1] || '{}');
-  ok(Object.values(hist).flat().every(o => o.total === 0 && o.sample === true), 'the sample order history stores no totals (they are worked out from sample prices)');
+  ok(Object.values(hist).flat().every(o => o.total === 0 && o.pts === 0 && o.sample === true), 'the sample order history stores no totals or points (both are worked out from sample prices)');
 
   const anon = await browser.newPage();
   await anon.route('https://formspree.io/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }));
@@ -804,6 +804,8 @@ async function main() {
   ok(/Preview account/.test(pvw.head) && /sample prices/.test(pvw.head) && pvw.card && /^\$[0-9]/.test(pvw.price), `preview screens say the prices are samples: ${JSON.stringify(pvw)}`);
   const hist2 = await anon.evaluate(() => { const a = DB.accounts['ops@midsouthcrane.com']; const o = a.orders.find(x => x.sample); return o ? o.total : -1; });
   ok(hist2 > 0, `sample order history totals are worked out from the sample prices: ${hist2}`);
+  const pts2 = await anon.evaluate(() => { const a = DB.accounts['ops@midsouthcrane.com']; const o = a.orders.find(x => x.sample && x.status !== 'Quote requested'); return o ? o.pts : -1; });
+  ok(pts2 > 0, `sample order points are worked out from the sample prices too: ${pts2}`);
   await anon.evaluate(() => document.getElementById('signOut').click());
   await anon.waitForTimeout(300);
   const out1 = await anon.evaluate(() => ({ priced: CATALOG.filter(hasPrice).length, src: PRICE_SOURCE }));

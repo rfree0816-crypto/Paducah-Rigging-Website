@@ -1256,20 +1256,6 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
 .missitem{display:inline-flex;gap:6px;align-items:baseline;background:var(--plate);border:1px solid var(--line);padding:6px 10px;font-size:16px}
 </style>
 <style id="fixes-dec22">
-/* ---- quick order pad (catalog) ---- */
-.qo{margin:0 0 14px;border:1px solid var(--line);background:var(--paper);border-radius:3px}
-.qo>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:10px 14px;font-weight:700;font-size:17px;color:var(--ink)}
-.qo>summary:focus-visible{outline:2px solid var(--safety);outline-offset:2px}
-.qo-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
-.qo textarea{width:100%;font-family:'IBM Plex Mono';font-size:16px;padding:10px 12px;border:1px solid var(--steel);border-radius:2px;background:#fff;color:var(--ink);resize:vertical;min-height:84px;line-height:1.45}
-.qo textarea:focus{outline:2px solid var(--safety);outline-offset:1px}
-.qo-foot{display:flex;gap:10px 14px;align-items:center;flex-wrap:wrap}
-.qo-foot .note{margin:0;max-width:56ch}
-.qo-msg{margin:0;font-size:16px}
-.qo-row{display:flex;gap:8px;align-items:baseline;padding:6px 0;border-top:1px dashed var(--line);font-size:16px;line-height:1.4}
-.qo-row .tick{color:var(--ok);font-weight:700}
-.qo-row.bad{color:#8A2E1A}
-
 /* ---- request a quote (cart summary) ---- */
 .quote-alt{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:8px;align-items:stretch}
 .quote-alt .btn{width:100%;justify-content:center;min-height:48px}
@@ -1297,9 +1283,6 @@ h3,h4,h5,h6,.hp h4,.lp-cat .nm,.order-card h4,.item-details>summary,
 #recoverModal .scrim{position:absolute;inset:0;background:rgba(5,11,19,.8)}
 #recoverModal .sc-card .btn{width:100%;justify-content:center}
 #recoverModal .btn-ghost{margin-top:10px}
-/* the quick-order pad sits after the catalog output at every width, so the first product tile stays where it was */
-.catmain{display:flex;flex-direction:column}
-.catmain>.qo{order:9}
 </style>
 
 <style id="fixes-dec20c">
@@ -1365,7 +1348,7 @@ p,li{line-height:1.5}
 .tile h4{font-size:18px}
 .tile .tile-count{font-size:14px}
 .tile:hover{border-color:var(--ink);box-shadow:4px 4px 0 rgba(12,28,46,.14)}
-.tile,.chip,.btn,.sres,.qo>summary,.nav button,.subtab{transition:background-color .12s ease,border-color .12s ease,color .12s ease,box-shadow .12s ease}
+.tile,.chip,.btn,.sres,.nav button,.subtab{transition:background-color .12s ease,border-color .12s ease,color .12s ease,box-shadow .12s ease}
 .order-card{padding:15px}
 .order-card .order-unit{font-size:14px;margin:8px 0 4px}
 .order-card .name-sub{font-size:14px}
@@ -1373,9 +1356,6 @@ p,li{line-height:1.5}
 .sres-main b{font-size:18px}
 .sres-side b{font-size:16px}
 .sres-wll{font-size:13px}
-.qo>summary{font-size:15px;min-height:40px;padding:8px 12px}
-.qo-row,.qo-msg{font-size:15px}
-.qo textarea{font-size:15px;min-height:76px}
 .osteps{font-size:13px}
 .ord-actions .note{font-size:14px}
 .tag .stamp,.stamp{font-size:13px}
@@ -1455,7 +1435,7 @@ input,select,textarea{font-size:16px}
 .tile h4{font-family:'Archivo Black';font-size:19px;line-height:1.05;letter-spacing:-.005em;color:#fff;text-transform:uppercase;margin:0}
 .tile .tile-count{position:absolute;z-index:4;top:11px;right:12px;margin:0;padding:2px 7px;line-height:1.55;
   font-family:'IBM Plex Mono';font-size:13px;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--amber);background:rgba(11,37,69,.9);border:1px solid rgba(242,107,29,.62)}
+  color:var(--amber);background:rgba(11,37,69,.9);border:1px solid rgba(245,129,58,.62)}
 .tile:hover{transform:translateY(-2px);box-shadow:0 0 0 2px var(--amber),0 16px 26px rgba(12,28,46,.3)}
 .tile:hover .art img.photo{transform:translateY(-3px) scale(1.035)}
 .tile:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
@@ -1490,7 +1470,10 @@ input,select,textarea{font-size:16px}
 
 <style id="fixes-dec20f">
 /* ===== OWNER PALETTE — Dec 20: the owner's navy + safety orange tokens, applied to the load-board.
-   Navy #0B2545 · slate #4A5568 · safety orange #F26B1D · paper #FFFFFF · sections #F2F4F7.
+   Navy #0B2545 · slate #4A5568 · safety orange #F5813A · paper #FFFFFF · sections #F2F4F7.
+   Dec 21: owner kept navy + orange and asked for a slightly lighter orange — #F26B1D → #F5813A.
+   Navy type on it goes from 5.05:1 to 5.92:1; hover #E8701F still 4.96:1. Orange used as a mark on
+   white (the arrow on the 15th card) takes the deeper #C2560F (4.53:1) so it stays readable.
    Same structure, only the colour tokens move. Orange stays on the primary action, the hazard
    rule, the plate index chips and the badge; the old safety blue folds into the navy family. ===== */
 :root{
@@ -1499,8 +1482,9 @@ input,select,textarea{font-size:16px}
   --plate:#F2F4F7;
   --paper:#FFFFFF;
   --safety:#1F4E79;
-  --amber:#F26B1D;
-  --amber-d:#D25710;
+  --amber:#F5813A;
+  --amber-d:#E8701F;
+  --amber-ink:#C2560F;
   --line:#DCE2EA;
   --galv:#C9D6E3;
 }
@@ -1509,7 +1493,7 @@ input,select,textarea{font-size:16px}
 .hero::after{background:repeating-linear-gradient(-45deg,var(--amber) 0 16px,#0B2545 16px 32px)}
 .tile{background:linear-gradient(180deg,#0F2F5A 0%,#0B2545 100%)}
 .tile .art{background:radial-gradient(62% 58% at 50% 48%,rgba(64,120,180,.42) 0%,rgba(64,120,180,0) 72%)}
-.tile .tile-count{background:rgba(11,37,69,.9);border-color:rgba(242,107,29,.62)}
+.tile .tile-count{background:rgba(11,37,69,.9);border-color:rgba(245,129,58,.62)}
 /* small orange text on white was amber-d #D18F00 (too light to be red-orange at 15px) */
 .lp-proof-g .n{color:#B3440B}
 .brag{background:#1F4E79}
@@ -1564,7 +1548,7 @@ input,select,textarea{font-size:16px}
 .plate-more .pm-k{color:var(--steel)}
 .plate-more b{color:var(--ink);font-size:24px}
 .plate-more .pm-n{font-weight:600;font-size:15px;color:#33475B}
-.plate-more i{color:var(--amber);font-size:28px;right:14px;top:12px}
+.plate-more i{color:var(--amber-ink);font-size:28px;right:14px;top:12px}
 .plate-more:hover{transform:none;box-shadow:0 0 0 2px var(--ink)}
 .plate-more:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 @media(max-width:700px){
@@ -4022,56 +4006,5 @@ document.addEventListener('DOMContentLoaded', function(){
     if(f && f.id === 'sizefilter') filterSizeOptions(f);
   });
 })();</script>
-<script id="palPreview">
-/* Palette preview: add ?pal=b or ?pal=c to the address to see the other two palettes on the real page.
-   With no ?pal= parameter (every real visitor) nothing is added and the page is exactly as shipped. */
-(function(){
-  var m = /[?&]pal=([abc])(?:&|$)/i.exec(location.search);
-  if(!m) return;
-  var CSS = {
-    a: '',
-    b: ":root{--ink:#141618;--steel:#3F454B;--plate:#F1F2F3;--paper:#FFFFFF;--safety:#FFC20E;--amber:#FFC20E;--amber-d:#E3A800;--line:#DDE0E2;--galv:#D6D9DC}" +
-       ".hero{background:#141618}.hero .hero-lede{color:#D6D9DC}.hero-rail span{color:#B9BDC1}" +
-       ".lp-hero{background:#141618}.lp-nav{background:rgba(10,11,12,.94)}.lp-proof-g .n{color:#FFC20E}" +
-       ".brag{background:#FFC20E;color:#141618}.brag b{color:#141618}" +
-       ".btn-y,.add .btn-y,.addbtn.btn-y,.hero-btns .btn-y,.lp-btns .btn-y{color:#141618}" +
-       ".btn-y:hover,.add .btn-y:hover,.lp-btns .btn-y:hover{background:#E3A800;color:#141618}" +
-       ".nav button.on,.subtab.on{color:#141618}.catsearch:focus{outline-color:#141618}",
-    c: ":root{--amber:#D62828;--amber-d:#B32222}" +
-       ".lp-proof-g .n{color:#D62828}" +
-       ".btn-y,.add .btn-y,.addbtn.btn-y,.hero-btns .btn-y,.lp-btns .btn-y{color:#fff}" +
-       ".btn-y:hover,.add .btn-y:hover,.lp-btns .btn-y:hover{background:#B32222;color:#fff}"
-  };
-  var NAME = { a:'A - navy + orange (live)', b:'B - charcoal + safety yellow', c:'C - navy + red' };
-  var ui = document.createElement('style'); ui.id = 'pal-ui';
-  ui.textContent = '#palBar{position:fixed;left:12px;bottom:12px;z-index:300;display:flex;align-items:center;gap:6px;padding:6px 8px;background:#0B2545;color:#fff;border:1px solid rgba(255,255,255,.4);box-shadow:0 10px 28px rgba(0,0,0,.35);font-family:"IBM Plex Mono",monospace;font-size:13px;letter-spacing:.1em;text-transform:uppercase}' +
-    '#palBar .pal-lbl{margin:0 6px 0 2px;color:#C9D6E3}' +
-    '#palBar button{min-width:44px;min-height:44px;padding:0 12px;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:2px;font:inherit;letter-spacing:.06em;cursor:pointer}' +
-    '#palBar button:hover{border-color:#fff}' +
-    '#palBar button.on{background:#F26B1D;color:#0B2545;border-color:#F26B1D;font-weight:700}' +
-    '#palBar button:focus-visible{outline:2px solid #fff;outline-offset:2px}' +
-    '@media(max-width:700px){#palBar{left:8px;bottom:84px;padding:4px 6px}#palBar .pal-lbl{display:none}}';
-  document.head.appendChild(ui);
-  var st = document.createElement('style'); st.id = 'pal-preview'; document.head.appendChild(st);
-  var bar = document.createElement('div'); bar.id = 'palBar';
-  bar.setAttribute('role','region'); bar.setAttribute('aria-label','Palette preview');
-  var lab = document.createElement('span'); lab.className = 'pal-lbl'; lab.textContent = 'Palette preview'; bar.appendChild(lab);
-  var btns = {};
-  function apply(k){
-    if(!CSS.hasOwnProperty(k)) k = 'a';
-    st.textContent = CSS[k];
-    Object.keys(btns).forEach(function(x){ btns[x].className = x === k ? 'on' : ''; btns[x].setAttribute('aria-pressed', x === k ? 'true' : 'false'); });
-    try { var u = new URL(location.href); u.search = u.search.replace(/([?&])pal=[abc]/i, '$1pal=' + k); history.replaceState(null, '', u.toString()); } catch(e){}
-  }
-  ['a','b','c'].forEach(function(k){
-    var bt = document.createElement('button'); bt.type = 'button'; bt.textContent = k.toUpperCase();
-    bt.title = NAME[k]; bt.setAttribute('aria-label', 'Palette ' + NAME[k]);
-    bt.onclick = function(){ apply(k); };
-    btns[k] = bt; bar.appendChild(bt);
-  });
-  document.body.appendChild(bar);
-  apply(m[1].toLowerCase());
-})();
-</script>
 </body>
 </html>

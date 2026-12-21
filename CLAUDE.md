@@ -3,7 +3,7 @@
 Context for continuing this project. Written at handoff from a chat session
 where the prototype was built. Read this before changing anything.
 
-## Current state — updated Dec 20, 2026
+## Current state — updated Dec 21, 2026
 
 Read this section first. The rest of the file is the original handoff and still holds for data
 provenance, safety rules and commercial decisions, but its counts and "next steps" are older.
@@ -19,26 +19,33 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   the 14 tile photos (all 600×450). `tests/e2e.spec.js` + `tests/run.js` = `npm test` (starts its
   own server on 8791; Formspree is stubbed). `db/` holds the Supabase SQL. A tracked `.tmp/`
   folder of earlier documents/mockups is not part of the site.
-- **Tests:** 324 passed, 0 failed at commit `d523eb6`. Keep them green before every push.
-- **Design (Dec 20):** navy #0B2545, slate #4A5568, field #F2F4F7, paper #FFFFFF, safety orange
-  #F26B1D (primary action and arrows only; orange buttons carry navy type because white on
-  orange is only 3.05:1). Headlines Archivo Black, labels IBM Plex Mono. Style blocks are layered
-  in order and the LAST one wins: `#fixes-dec20f` (tokens), `#fixes-dec20g` (flat navy hero, white
-  product tiles), `#fixes-dec20j` (quiet signed-in Cart / Orders / Account / Approvals). Blocks
-  `#fixes-dec20c`…`-20e` are older passes kept in the file and partly overridden.
-- **Palette preview (pending owner decision):** an inline `<script id="palPreview">` at the end of
-  `<body>` reads `?pal=b` (charcoal #141618 + safety yellow #FFC20E) or `?pal=c` (navy + red
-  #D62828) and adds a floating `#palBar` A/B/C switcher for phone testing. With no `?pal=`
-  parameter nothing is added. When the owner picks one, bake it into the tokens, then delete the
-  preview script, the bar and the unused palettes.
-- **Removed on purpose:** the quick-order pad/panel (commit `31fc530`) — do not re-add it unless
-  asked.
+- **Tests:** 325 passed, 0 failed (Dec 21). Keep them green before every push.
+- **Design (Dec 21):** navy #0B2545, slate #4A5568, field #F2F4F7, paper #FFFFFF, safety orange
+  **#F5813A** (lightened from #F26B1D at the owner's request; hover `--amber-d` #E8701F). Orange is
+  the primary action and arrows only; orange buttons carry navy type (5.92:1; hover 4.96:1). Where
+  orange is a mark on white (the 15th-card arrow) it uses `--amber-ink` #C2560F (4.53:1). Headlines
+  Archivo Black, labels IBM Plex Mono. Style blocks are layered in order and the LAST one wins:
+  `#fixes-dec20f` (tokens), `#fixes-dec20g` (flat navy hero, white product tiles), `#fixes-dec20j`
+  (quiet signed-in Cart / Orders / Account / Approvals). Blocks `#fixes-dec20c`…`-20e` are older
+  passes kept in the file and partly overridden.
+- **Palette: decided Dec 21 — navy + orange stays.** The `?pal=` preview script, the `#palBar`
+  switcher and palettes B/C were deleted; an old `?pal=b` link now just shows the live palette.
+- **Removed on purpose:** the quick-order pad/panel (commit `31fc530`; its leftover `.qo` CSS was
+  cleared Dec 21) — do not re-add it unless asked. The walkthrough document that had a quick-order
+  step is not in this repo; if the owner sends it, cut that step.
+- **Photo shot list:** `docs/photo-shot-list.html` + `docs/photo-shot-list.pdf` — one Letter page,
+  33 numbered shots generated from the live catalog (14 line-card photos + 19 sub-tab photos), with
+  tick boxes. Live at `…/docs/photo-shot-list.pdf`. The older `phatrigging-photo-shotlist.csv`
+  predates the category cuts (lists 18 lines incl. Deck fittings, Turnbuckles, Tools, Barge & marine,
+  Shop supplies) — treat the one-pager as current.
 - **Constraints carried forward:** keep the 50+ audience rules (body 16–16.5px, nothing below
   13px, 16px inputs, ≥44px phone targets, no sideways scroll at 390px); stay on `github.io` — do
   NOT connect the bought custom domain; never drop Supabase tables; copy promises "no added card
   fee"; never commit raw costs (`PHAT_Summary.xlsx`).
-- **Still open:** owner inputs (wire-rope-clip WLL chart, stock counts, hours, real product
-  photos), photo shot-list one-pager, light-hero test, the walkthrough doc's quick-order step.
+- **Still open:** owner inputs (wire-rope-clip WLL chart, stock counts, real product photos, and
+  confirm hours — the site already shows "Mon–Fri 7:00 am–5:00 pm CT" as a placeholder), light-hero
+  test. Suggested next (not done): compress the 14 gallery PNGs (~3.8 MB on a phone catalog load,
+  most of it those PNGs) to WebP/JPEG.
 
 ## What this is
 

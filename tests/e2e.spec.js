@@ -712,9 +712,18 @@ async function main() {
     document.getElementById('app').classList.add('hidden'); document.getElementById('loginPage').classList.remove('hidden'); document.body.style.overflow = ''; });
   await page.waitForTimeout(150);
 
-  // ---------- Dec 20 pass: palette preview switch (?pal=b / ?pal=c) and the quiet signed-in cards ----------
-  const noBar = await page.evaluate(() => ({ bar: !!document.getElementById('palBar'), st: !!document.getElementById('pal-preview'), ui: !!document.getElementById('pal-ui') }));
-  ok(!noBar.bar && !noBar.st && !noBar.ui, `with no ?pal= parameter no preview bar or palette style is added: ${JSON.stringify(noBar)}`);
+  // ---------- Dec 21: palette decided (navy + a lighter safety orange); preview switch removed ----------
+  const tok = await page.evaluate(() => { const r = getComputedStyle(document.documentElement);
+    return { amber: r.getPropertyValue('--amber').trim().toLowerCase(), amberD: r.getPropertyValue('--amber-d').trim().toLowerCase(), ink: r.getPropertyValue('--ink').trim().toLowerCase(),
+      bar: !!document.getElementById('palBar'), script: !!document.getElementById('palPreview') }; });
+  ok(tok.amber === '#f5813a' && tok.amberD === '#e8701f' && tok.ink === '#0b2545', `palette tokens are navy #0B2545 + lighter orange #F5813A (hover #E8701F): ${JSON.stringify(tok)}`);
+  ok(!tok.bar && !tok.script, `the palette preview script and bar are gone: ${JSON.stringify(tok)}`);
+  const contrast = await page.evaluate(() => {
+    const lum = h => { const c = [1,3,5].map(i => parseInt(h.substr(i,2),16)/255).map(x => x <= .03928 ? x/12.92 : Math.pow((x+.055)/1.055, 2.4)); return .2126*c[0]+.7152*c[1]+.0722*c[2]; };
+    const cr = (a,b) => { const x = lum(a), y = lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
+    return { btn: cr('#0b2545','#f5813a'), hover: cr('#0b2545','#e8701f'), mark: cr('#c2560f','#ffffff') };
+  });
+  ok(contrast.btn >= 4.5 && contrast.hover >= 4.5 && contrast.mark >= 4.5, `navy type on the orange button and its hover, and the orange mark on white, all clear 4.5:1: ${JSON.stringify(contrast)}`);
   const quietCard = await page.evaluate(() => {
     const host = document.getElementById('app');
     const d = document.createElement('div'); d.className = 'tag'; host.appendChild(d);
@@ -724,17 +733,11 @@ async function main() {
   const pv = await browser.newPage();
   await pv.route('https://formspree.io/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }));
   await pv.goto(BASE + (BASE.includes('?') ? '&' : '?') + 'demo=1&pal=b');
-  await pv.waitForTimeout(400);
-  const pvB = await pv.evaluate(() => ({ bar: !!document.getElementById('palBar'), amber: getComputedStyle(document.documentElement).getPropertyValue('--amber').trim(), btns: [...document.querySelectorAll('#palBar button')].map(b => b.textContent).join(''), on: (document.querySelector('#palBar button.on') || {}).textContent || '', h: Math.round(document.querySelector('#palBar button').getBoundingClientRect().height) }));
-  ok(pvB.bar && pvB.btns === 'ABC' && pvB.on === 'B' && pvB.amber.toLowerCase() === '#ffc20e' && pvB.h >= 44, `?pal=b brings up the preview bar, B active, 44px buttons, yellow accent applied: ${JSON.stringify(pvB)}`);
-  await pv.evaluate(() => { document.querySelectorAll('#palBar button')[2].click(); });
-  await pv.waitForTimeout(150);
-  const pvC = await pv.evaluate(() => ({ amber: getComputedStyle(document.documentElement).getPropertyValue('--amber').trim(), on: (document.querySelector('#palBar button.on') || {}).textContent || '', url: location.search }));
-  ok(pvC.on === 'C' && pvC.amber.toLowerCase() === '#d62828' && /pal=c/.test(pvC.url), `clicking C swaps to the navy + red accent and records pal=c in the address: ${JSON.stringify(pvC)}`);
-  await pv.evaluate(() => { document.querySelectorAll('#palBar button')[0].click(); });
-  await pv.waitForTimeout(150);
-  const pvA = await pv.evaluate(() => ({ amber: getComputedStyle(document.documentElement).getPropertyValue('--amber').trim(), css: (document.getElementById('pal-preview') || {}).textContent || '', url: location.search }));
-  ok(pvA.amber.toLowerCase() === '#f26b1d' && pvA.css === '' && /pal=a/.test(pvA.url), `clicking A puts the live palette back and leaves no override behind: ${JSON.stringify(pvA)}`);
+  await pv.waitForTimeout(300);
+  const pvB = await pv.evaluate(() => ({ bar: !!document.getElementById('palBar'), amber: getComputedStyle(document.documentElement).getPropertyValue('--amber').trim().toLowerCase() }));
+  ok(!pvB.bar && pvB.amber === '#f5813a', `an old ?pal=b link shows the decided palette and no preview bar: ${JSON.stringify(pvB)}`);
+  const qoGone = await pv.evaluate(() => [...document.styleSheets].some(ss => { try { return [...ss.cssRules].some(r => /\.qo\b/.test(r.cssText)); } catch (e) { return false; } }));
+  ok(!qoGone, 'no quick-order (.qo) styles are left in the page');
   await pv.close();
 
   ok(pageErrors.length === 0, `no uncaught JS errors expected, got: ${JSON.stringify(pageErrors)}`);

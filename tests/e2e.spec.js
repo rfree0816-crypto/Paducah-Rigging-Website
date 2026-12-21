@@ -740,6 +740,42 @@ async function main() {
   ok(!qoGone, 'no quick-order (.qo) styles are left in the page');
   await pv.close();
 
+  // ---------- Dec 21: gallery photos served as WebP (~85% lighter), PNG kept as the fallback ----------
+  const gal = await page.evaluate(async () => {
+    const srcs = Object.values(GALLERY).map(a => a[0]);
+    const loads = await Promise.all(srcs.map(src => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = src; })));
+    return { n: srcs.length, allWebp: srcs.every(x => /\.webp$/.test(x)), bad: srcs.filter((x, k) => !loads[k]) };
+  });
+  ok(gal.n === 14 && gal.allWebp && gal.bad.length === 0, `all 14 gallery photos are WebP and load: ${JSON.stringify(gal)}`);
+  const sizes = await page.evaluate(async () => {
+    let w = 0, p = 0;
+    for (const a of Object.values(GALLERY)) {
+      w += (await (await fetch(a[0])).arrayBuffer()).byteLength;
+      p += (await (await fetch(a[0].replace(/\.webp$/, '.png'))).arrayBuffer()).byteLength;
+    }
+    return { webpKB: Math.round(w / 1024), pngKB: Math.round(p / 1024) };
+  });
+  ok(sizes.webpKB > 0 && sizes.webpKB < 700 && sizes.webpKB < sizes.pngKB * 0.3, `the WebP set is under 700 KB and under 30% of the PNGs: ${JSON.stringify(sizes)}`);
+  const nw = await browser.newPage();
+  await nw.route('**/*.webp', route => route.abort());
+  await nw.route('https://formspree.io/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }));
+  await nw.goto(BASE + (BASE.includes('?') ? '&' : '?') + 'demo=1');
+  await nw.waitForTimeout(400);
+  const fb = await nw.evaluate(async () => {
+    const host = document.createElement('div'); host.innerHTML = photoHTML('Shackles', 'Domestic', 'PH-00150'); document.body.appendChild(host);
+    const tiles = [...document.querySelectorAll('#homeCats img, #lpCats img')];
+    tiles.forEach(i => { i.loading = 'eager'; });
+    await new Promise(r => setTimeout(r, 900));
+    const img = host.querySelector('img.photo');
+    const out = { photo: img ? img.getAttribute('src') : '(gone)', photoW: img ? img.naturalWidth : 0,
+      tiles: tiles.length, tilePng: tiles.filter(i => i.isConnected && /\.png$/.test(i.getAttribute('src'))).length,
+      missing: document.querySelectorAll('#homeCats .ph.miss, #lpCats .ph.miss').length };
+    host.remove(); return out;
+  });
+  ok(/shackles\/01\.png$/.test(fb.photo) && fb.photoW > 0, `if WebP can't load, the item photo falls back to the PNG: ${JSON.stringify(fb)}`);
+  ok(fb.tiles > 0 && fb.tilePng === fb.tiles && fb.missing === 0, `if WebP can't load, the category tiles fall back to the PNGs, none left empty: ${JSON.stringify(fb)}`);
+  await nw.close();
+
   ok(pageErrors.length === 0, `no uncaught JS errors expected, got: ${JSON.stringify(pageErrors)}`);
 
   await browser.close();

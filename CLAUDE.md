@@ -15,11 +15,14 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   shop admin (sees Approvals); `ops@midsouthcrane.com` / `demo` and
   `purchasing@ohioovalleyfab.com` / `demo` are customers.
 - **Files:** `public/index.html` is still the whole site (one file, ~400 KB, no build step).
-  `public/fonts/` holds 10 self-hosted font files; `public/images/gallery/<category>/01.png` are
-  the 14 tile photos (all 600×450). `tests/e2e.spec.js` + `tests/run.js` = `npm test` (starts its
+  `public/fonts/` holds 10 self-hosted font files; `public/images/gallery/<category>/01.webp` are
+  the 14 tile photos (all 600×450, transparent, WebP q85 — 484 KB total vs 3.1 MB as PNG). The
+  matching `01.png` files stay as the fallback for browsers without WebP: `photoHTML()` falls from
+  `.webp` to `.png`, and the landing/home tiles use `galFallback()`. If you replace a photo,
+  replace both files (or regenerate the WebP from the PNG with Pillow, quality 85, method 6). `tests/e2e.spec.js` + `tests/run.js` = `npm test` (starts its
   own server on 8791; Formspree is stubbed). `db/` holds the Supabase SQL. A tracked `.tmp/`
   folder of earlier documents/mockups is not part of the site.
-- **Tests:** 325 passed, 0 failed (Dec 21). Keep them green before every push.
+- **Tests:** 329 passed, 0 failed (Dec 21). Keep them green before every push.
 - **Design (Dec 21):** navy #0B2545, slate #4A5568, field #F2F4F7, paper #FFFFFF, safety orange
   **#F5813A** (lightened from #F26B1D at the owner's request; hover `--amber-d` #E8701F). Orange is
   the primary action and arrows only; orange buttons carry navy type (5.92:1; hover 4.96:1). Where
@@ -42,10 +45,11 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   13px, 16px inputs, ≥44px phone targets, no sideways scroll at 390px); stay on `github.io` — do
   NOT connect the bought custom domain; never drop Supabase tables; copy promises "no added card
   fee"; never commit raw costs (`PHAT_Summary.xlsx`).
-- **Still open:** owner inputs (wire-rope-clip WLL chart, stock counts, real product photos, and
-  confirm hours — the site already shows "Mon–Fri 7:00 am–5:00 pm CT" as a placeholder), light-hero
-  test. Suggested next (not done): compress the 14 gallery PNGs (~3.8 MB on a phone catalog load,
-  most of it those PNGs) to WebP/JPEG.
+- **Hours confirmed by the owner (Dec 21):** Mon–Fri 7:00 am–5:00 pm CT, as already shown on the site.
+- **Still open:** owner inputs (wire-rope-clip WLL chart, stock counts, real product photos),
+  light-hero test. Prices are plain text in a public repo — raised with the owner, not decided.
+  Signed-in phone catalog load is ~1.2 MB after the WebP switch (was ~3.8 MB); the biggest
+  remaining pieces are `index.html` itself (~390 KB) and supabase-js from the CDN (~134 KB).
 
 ## What this is
 

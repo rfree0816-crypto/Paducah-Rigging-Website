@@ -1751,9 +1751,9 @@ input,select,textarea{font-size:16px}
         </div>
       </div>
       <div class="hero-art" aria-hidden="true">
-        <img class="ha-2" src="images/gallery/hooks/01.png" alt="">
-        <img class="ha-4" src="images/gallery/nylon-slings/01.png" alt="">
-        <img class="ha-1" src="images/gallery/shackles/01.png" alt="">
+        <img class="ha-2" src="images/gallery/hooks/01.webp" alt="">
+        <img class="ha-4" src="images/gallery/nylon-slings/01.webp" alt="">
+        <img class="ha-1" src="images/gallery/shackles/01.webp" alt="">
         <span class="ha-badge"><b>372</b><small>SKUS</small></span>
       </div>
       <div class="hero-rail">
@@ -2311,20 +2311,20 @@ const noteFor = (cat, grp) => NOTES[cat + '|' + grp] || NOTES[cat] || null;
      images/<category>.jpg        e.g. images/shackles.jpg
    If none exist, the line drawing is used. No code changes needed to add photos. */
 const GALLERY = {
-  "Chain": ["images/gallery/chain/01.png"],
-  "Shackles": ["images/gallery/shackles/01.png"],
-  "Hooks": ["images/gallery/hooks/01.png"],
-  "Hoists": ["images/gallery/hoists/01.png"],
-  "Nylon slings": ["images/gallery/nylon-slings/01.png"],
-  "Poly round slings": ["images/gallery/poly-round-slings/01.png"],
-  "Rope": ["images/gallery/rope/01.png"],
-  "Tie-downs": ["images/gallery/tie-downs/01.png"],
-  "Safety": ["images/gallery/safety/01.png"],
-  "Wire rope clips": ["images/gallery/wire-rope-clips/01.png"],
-  "Master links": ["images/gallery/master-links/01.png"],
-  "Binders": ["images/gallery/binders/01.png"],
-  "Snatch blocks": ["images/gallery/snatch-blocks/01.png"],
-  "Wedge sockets": ["images/gallery/wedge-sockets/01.png"]
+  "Chain": ["images/gallery/chain/01.webp"],
+  "Shackles": ["images/gallery/shackles/01.webp"],
+  "Hooks": ["images/gallery/hooks/01.webp"],
+  "Hoists": ["images/gallery/hoists/01.webp"],
+  "Nylon slings": ["images/gallery/nylon-slings/01.webp"],
+  "Poly round slings": ["images/gallery/poly-round-slings/01.webp"],
+  "Rope": ["images/gallery/rope/01.webp"],
+  "Tie-downs": ["images/gallery/tie-downs/01.webp"],
+  "Safety": ["images/gallery/safety/01.webp"],
+  "Wire rope clips": ["images/gallery/wire-rope-clips/01.webp"],
+  "Master links": ["images/gallery/master-links/01.webp"],
+  "Binders": ["images/gallery/binders/01.webp"],
+  "Snatch blocks": ["images/gallery/snatch-blocks/01.webp"],
+  "Wedge sockets": ["images/gallery/wedge-sockets/01.webp"]
 };
 const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function photoHTML(cat, grp, upn){
@@ -2335,8 +2335,8 @@ function photoHTML(cat, grp, upn){
     grp ? `images/${slug(cat)}-${slug(grp)}` : null,
     `images/${slug(cat)}`
   ].filter(Boolean);
-  // The real, existing gallery file is tried first so the browser never fires a
-  // doomed .jpg request for a category whose photo is a .png. Falls through the
+  // The real, existing gallery file (WebP since Dec 21) is tried first so the browser never fires a
+  // doomed request; if it can't be shown, the chain falls to the same name as .png, then .jpg. Falls through the
   // remaining candidate bases exactly as before if that file is ever missing.
   const galFile = gal.length ? gal[0] : null;
   const chain = (galFile ? [galFile] : []).concat(bases.flatMap(b => [`${b}.png`, `${b}.jpg`]));
@@ -2356,6 +2356,13 @@ function photoFallback(img){
   box.innerHTML = ART[box.dataset.art] || ART.supply;
 }
 window.photoFallback = photoFallback;
+/* category tiles on the landing/home pages: WebP first (Dec 21, ~85% smaller), the original PNG if the
+   browser can't show WebP (iOS 13 and older), then the plain empty tile */
+function galFallback(img){
+  if(/\.webp$/.test(img.getAttribute('src'))){ img.src = img.getAttribute('src').replace(/\.webp$/, '.png'); return; }
+  img.parentNode.classList.add('miss'); img.remove();
+}
+window.galFallback = galFallback;
 document.addEventListener('click', e => {
   const t = e.target.closest('.thumb');
   if(!t) return;
@@ -3909,8 +3916,8 @@ document.addEventListener('DOMContentLoaded', function(){
     grid.innerHTML = cats.map(c => {
       const s = slug(c);
       return '<button class="lp-cat" data-cat="'+c+'">'
-        + '<span class="ph"><img src="images/gallery/'+s+'/01.png" alt="" loading="lazy" '
-        + 'onerror="this.parentNode.classList.add(\'miss\');this.remove();"></span>'
+        + '<span class="ph"><img src="images/gallery/'+s+'/01.webp" alt="" loading="lazy" '
+        + 'onerror="galFallback(this)"></span>'
         + '<span class="nm">'+c+'</span><span class="ct">'+counts[c]+' items &rarr;</span></button>';
     }).join('');
     grid.querySelectorAll('.lp-cat').forEach(b => b.onclick = () => {
@@ -3936,8 +3943,8 @@ document.addEventListener('DOMContentLoaded', function(){
     homeCats.innerHTML = cats.map(c => {
       const sl = slug(c);
       return '<button class="lp-cat" data-cat="'+c+'">'
-        + '<span class="ph"><img src="images/gallery/'+sl+'/01.png" alt="" loading="lazy" '
-        + 'onerror="this.parentNode.classList.add(\'miss\');this.remove();"></span>'
+        + '<span class="ph"><img src="images/gallery/'+sl+'/01.webp" alt="" loading="lazy" '
+        + 'onerror="galFallback(this)"></span>'
         + '<span class="nm">'+c+'</span><span class="ct">'+counts[c]+' items &rarr;</span></button>';
     }).join('');
     homeCats.querySelectorAll('.lp-cat').forEach(b => b.onclick = () => toGrid(b.dataset.cat));

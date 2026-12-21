@@ -621,7 +621,7 @@ async function main() {
     return { id: o.id || '', status: o.status || '', lines: (o.lines || []).length, calls: window.__calls.length, kind: body.kind || '', subject: body._subject || '', cartLeft: u.cart.length,
       toast: (document.querySelector('.toast') || {}).textContent || '', view }; });
   ok(/^Q-2001\d\d$/.test(qShot.id) && qShot.status === 'Quote requested' && qShot.lines === 2 && qShot.cartLeft === 2, `requesting a quote records a quote request and leaves the cart alone: ${JSON.stringify(qShot)}`);
-  ok(qShot.calls === 1 && qShot.kind === 'Quote request' && /^Quote request Q-/.test(qShot.subject), `the quote request is emailed to the shop as a Quote request: ${qShot.subject}`);
+  ok(qShot.calls === 1 && qShot.kind === 'Quote request' && /^\[PREVIEW\] Quote request Q-/.test(qShot.subject), `the quote request is emailed to the shop as a Quote request, marked PREVIEW for a sample account: ${qShot.subject}`);
   ok(/requested — your rep will email a written quote/.test(qShot.toast), `the quote request confirms with a toast: ${qShot.toast}`);
 
   await page.evaluate(() => { view = 'orders'; render(); });
@@ -775,6 +775,100 @@ async function main() {
   ok(/shackles\/01\.png$/.test(fb.photo) && fb.photoW > 0, `if WebP can't load, the item photo falls back to the PNG: ${JSON.stringify(fb)}`);
   ok(fb.tiles > 0 && fb.tilePng === fb.tiles && fb.missing === 0, `if WebP can't load, the category tiles fall back to the PNGs, none left empty: ${JSON.stringify(fb)}`);
   await nw.close();
+
+  // ---------- Dec 21: prices load only after sign-in ----------
+  const src = await page.evaluate(async () => (await (await fetch('index.html')).text()));
+  const itemsJson = (src.match(/const ITEMS = (\[[\s\S]*?\]);\n/) || [])[1] || '[]';
+  const rawItems = JSON.parse(itemsJson);
+  ok(rawItems.length === 372 && rawItems.every(i => !('price' in i) && !('list' in i)), `the page source ships 372 items with no price or list field: ${rawItems.length}`);
+  ok(!/"price"\s*:\s*[0-9]/.test(src) && !/"list"\s*:\s*[0-9]/.test(src), 'no "price": or "list": number appears anywhere in the page source');
+  const hist = JSON.parse((src.match(/const DEMO_HISTORY = (\{[\s\S]*?\});\n/) || [])[1] || '{}');
+  ok(Object.values(hist).flat().every(o => o.total === 0 && o.sample === true), 'the sample order history stores no totals (they are worked out from sample prices)');
+
+  const anon = await browser.newPage();
+  await anon.route('https://formspree.io/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }));
+  await anon.goto(BASE + (BASE.includes('?') ? '&' : '?') + 'demo=1');
+  await anon.waitForTimeout(300);
+  const an = await anon.evaluate(() => ({ priced: CATALOG.filter(hasPrice).length, src: PRICE_SOURCE }));
+  ok(an.priced === 0 && an.src === 'none', `a signed-out visitor has no prices in memory: ${JSON.stringify(an)}`);
+
+  // preview account: sample prices, labelled, gone again on sign-out
+  await anon.evaluate(() => { document.getElementById('email').value = 'ops@midsouthcrane.com'; document.getElementById('pw').value = 'demo'; });
+  await anon.evaluate(() => signIn());
+  await anon.waitForTimeout(400);
+  const pvw = await anon.evaluate(() => { view = 'catalog'; filter = 'Shackles'; render();
+    const p = CATALOG.find(x => x.sku === 'PH-00150');
+    return { src: PRICE_SOURCE, priced: CATALOG.filter(hasPrice).length, same: p.list === samplePrice(p), head: document.querySelector('#view .sechead').innerText,
+      card: !!document.querySelector('#view .sample-note'), price: (document.querySelector('#view .order-card .price') || {}).textContent || '' }; });
+  ok(pvw.src === 'sample' && pvw.priced === 372 && pvw.same, `a preview sign-in fills every item with a sample price: ${JSON.stringify(pvw)}`);
+  ok(/Preview account/.test(pvw.head) && /sample prices/.test(pvw.head) && pvw.card && /^\$[0-9]/.test(pvw.price), `preview screens say the prices are samples: ${JSON.stringify(pvw)}`);
+  const hist2 = await anon.evaluate(() => { const a = DB.accounts['ops@midsouthcrane.com']; const o = a.orders.find(x => x.sample); return o ? o.total : -1; });
+  ok(hist2 > 0, `sample order history totals are worked out from the sample prices: ${hist2}`);
+  await anon.evaluate(() => document.getElementById('signOut').click());
+  await anon.waitForTimeout(300);
+  const out1 = await anon.evaluate(() => ({ priced: CATALOG.filter(hasPrice).length, src: PRICE_SOURCE }));
+  ok(out1.priced === 0 && out1.src === 'none', `signing out empties the prices again: ${JSON.stringify(out1)}`);
+
+  // real account: prices come from Supabase; a failed price load shows no $0 and blocks ordering
+  const realRun = async (priceRows, priceErr) => anon.evaluate(async ({ priceRows, priceErr }) => {
+    window.__sbSaved = sb;
+    const q = (res) => { const o = { select: () => o, eq: () => o, in: () => o, order: () => o, limit: () => o, single: () => Promise.resolve(res), then: (f, r) => Promise.resolve(res).then(f, r) }; return o; };
+    sb = { rpc: (fn) => fn === 'my_prices' ? Promise.resolve({ data: priceErr ? null : priceRows, error: priceErr ? { message: 'permission denied' } : null }) : Promise.resolve({ data: null, error: null }),
+           from: (t) => t === 'accounts' ? q({ data: { email: 'buyer@realco.com', company: 'Real Co', tier: 'Bronze', approved: true, role: 'customer', spend: 0 }, error: null })
+                  : t === 'items' ? q({ data: priceErr ? null : priceRows, error: priceErr ? { message: 'permission denied' } : null })
+                  : q({ data: [], error: null }),
+           auth: { signOut: async () => ({}) } };
+    await afterSignIn({ id: '00000000-0000-0000-0000-00000000abcd' });
+    view = 'catalog'; filter = 'Shackles'; grpSel['Shackles'] = 'Domestic'; render();
+    const p = CATALOG.find(x => x.sku === 'PH-00150');
+    const res = { src: PRICE_SOURCE, list: p.list, priced: CATALOG.filter(hasPrice).length, price: (document.querySelector('#view .order-card .price') || {}).textContent || '',
+      noprice: !!document.querySelector('#view .order-card .noprice'), addBtn: !!document.querySelector('#view .order-card .addbtn'),
+      sample: !!document.querySelector('#view .sample-note'), toast: (document.querySelector('.toast') || {}).textContent || '', head: document.querySelector('#view .sechead').innerText };
+    sb = window.__sbSaved;
+    return res;
+  }, { priceRows, priceErr });
+  const good = await realRun([{ sku: 'PH-00150', list_price: 11.11 }, { sku: 'PH-00160', list_price: 22.22 }], false);
+  ok(good.src === 'account' && good.list === 11.11 && good.priced === 2 && good.price === '$10.89' && !good.sample && /Your Bronze pricing/.test(good.head),
+    `a real sign-in takes prices from the database and applies the tier (11.11 less 2% = $10.89): ${JSON.stringify(good)}`);
+  await anon.evaluate(() => { filter = 'Shackles'; grpSel['Shackles'] = 'Domestic'; itemSel[keyOf('Shackles', groupsOf('Shackles')[0] || '')] = 'PH-00158'; render(); });
+  const unpricedCard = await anon.evaluate(() => ({ noprice: !!document.querySelector('#view .order-card .noprice'), add: !!document.querySelector('#view .order-card .addbtn'), dollar: /\$/.test((document.querySelector('#view .order-card') || {}).innerText || '') }));
+  ok(unpricedCard.noprice && !unpricedCard.add && !unpricedCard.dollar, `an item the database has no price for says to call, with no $ and no Add button: ${JSON.stringify(unpricedCard)}`);
+  const blocked = await anon.evaluate(() => { const u = me(); u.cart = [{ sku: 'PH-00150', qty: 1 }, { sku: 'PH-00158', qty: 1 }]; agreed = true; view = 'cart'; render();
+    const b = document.getElementById('placeOrder'); const w = document.querySelector('#view .noprice-cart');
+    const r = { disabled: b ? b.disabled : null, warn: w ? w.innerText : '', unpriced: totals().unpriced, sub: totals().subtotal };
+    u.cart = []; agreed = false; return r; });
+  ok(blocked.disabled === true && /no online price/.test(blocked.warn) && blocked.unpriced === 1 && Math.abs(blocked.sub - 10.89) < 0.01,
+    `a cart holding an unpriced item says so, leaves it out of the total and will not place the order: ${JSON.stringify(blocked)}`);
+  const bad = await realRun(null, true);
+  ok(bad.src === 'none' && bad.priced === 0 && bad.noprice && !bad.addBtn && bad.price === '' && /Prices did not load/.test(bad.toast),
+    `if the price load fails nothing shows $0, nothing can be added, and the customer is told: ${JSON.stringify(bad)}`);
+  // before db/dec21-prices-approved-only.sql is run, my_prices() is missing: fall back to the column read
+  const fallback = await anon.evaluate(async () => {
+    window.__sbSaved = sb; const calls = [];
+    const q = (res) => { const o = { select: () => o, eq: () => o, in: () => o, order: () => o, limit: () => o, single: () => Promise.resolve(res), then: (f, r) => Promise.resolve(res).then(f, r) }; return o; };
+    sb = { rpc: (fn) => { calls.push('rpc:' + fn); return Promise.resolve({ data: null, error: { code: 'PGRST202', message: 'Could not find the function public.my_prices without parameters in the schema cache' } }); },
+           from: (t) => { calls.push('from:' + t); return t === 'accounts' ? q({ data: { email: 'buyer@realco.com', company: 'Real Co', tier: 'Standard', approved: true, role: 'customer', spend: 0 }, error: null })
+                  : t === 'items' ? q({ data: [{ sku: 'PH-00150', list_price: 9.5 }], error: null }) : q({ data: [], error: null }); },
+           auth: { signOut: async () => ({}) } };
+    await afterSignIn({ id: '00000000-0000-0000-0000-00000000abce' });
+    const r = { calls: calls.slice(0, 3), list: CATALOG.find(x => x.sku === 'PH-00150').list, src: PRICE_SOURCE };
+    sb = window.__sbSaved; return r;
+  });
+  ok(fallback.calls[0] === 'from:accounts' && fallback.calls[1] === 'rpc:my_prices' && fallback.calls[2] === 'from:items' && fallback.list === 9.5 && fallback.src === 'account',
+    `prices come from my_prices(), falling back to the old read only while that function is missing: ${JSON.stringify(fallback)}`);
+  // an unapproved account is told prices unlock on approval
+  const pend = await anon.evaluate(async () => {
+    window.__sbSaved = sb;
+    const q = (res) => { const o = { select: () => o, eq: () => o, in: () => o, order: () => o, limit: () => o, single: () => Promise.resolve(res), then: (f, r) => Promise.resolve(res).then(f, r) }; return o; };
+    sb = { rpc: () => Promise.resolve({ data: [], error: null }),
+           from: (t) => t === 'accounts' ? q({ data: { email: 'new@signup.com', company: 'New Co', tier: 'Standard', approved: false, role: 'customer', spend: 0 }, error: null }) : q({ data: [], error: null }),
+           auth: { signOut: async () => ({}) } };
+    await afterSignIn({ id: '00000000-0000-0000-0000-00000000abcf' });
+    const r = { priced: CATALOG.filter(hasPrice).length, toast: (document.querySelector('.toast') || {}).textContent || '' };
+    sb = window.__sbSaved; document.getElementById('signOut').click(); return r;
+  });
+  ok(pend.priced === 0 && /prices and ordering unlock once your rep approves it/.test(pend.toast), `an unapproved account gets no prices and is told why: ${JSON.stringify(pend)}`);
+  await anon.close();
 
   ok(pageErrors.length === 0, `no uncaught JS errors expected, got: ${JSON.stringify(pageErrors)}`);
 

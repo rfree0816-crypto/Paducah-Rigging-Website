@@ -56,7 +56,7 @@ update public.accounts set approved=true, tier='Bronze'                where ema
 update public.accounts set approved=true, tier='Standard'              where email='b@bco.com';
 insert into public.items (sku, part, name, category, uom, ship_weight_lb, list_price) values
   ('PH-00150','1018375','1/4" SPA','Shackles','ea',0.1, 10.00),
-  ('PH-00160','1018419','3/8" SPA','Shackles','ea',0.35,20.00);
+  ('PH-00160','1018419','3/8" SPA','Shackles','ea',0.35,20.00);   -- test prices, not real ones
 SQL
 
 echo
@@ -73,6 +73,17 @@ expect_err  "set role anon; select email from public.accounts limit 1;" \
             "permission denied" "anon cannot read the customer list"
 expect_val  "set role anon; select count(*) from public.tiers;" \
             "4" "anon can read the published tier schedule"
+
+expect_err  "set request.jwt.claim.sub='$D'; set role authenticated; select list_price from public.items limit 1;" \
+            "permission denied" "a signed-in but UNAPPROVED account cannot read list_price"
+expect_err  "set request.jwt.claim.sub='$A'; set role authenticated; select list_price from public.items limit 1;" \
+            "permission denied" "even an approved account cannot read the column directly (my_prices only)"
+expect_val  "set request.jwt.claim.sub='$D'; set role authenticated; select count(*) from public.my_prices();" \
+            "0" "my_prices() gives an unapproved account nothing"
+expect_val  "set request.jwt.claim.sub='$A'; set role authenticated; select list_price from public.my_prices() where sku='PH-00150';" \
+            "10.00" "my_prices() gives an approved account the list price"
+expect_err  "set role anon; select * from public.my_prices();" \
+            "permission denied" "anon cannot call my_prices()"
 
 echo
 echo "-- 2. orders require an approved account --"

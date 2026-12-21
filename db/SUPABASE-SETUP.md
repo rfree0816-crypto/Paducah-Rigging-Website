@@ -86,16 +86,18 @@ unapproved and can browse but not order.
 
 ## 6. Load the catalog
 
-`items` is the price list now. Export from the existing `ITEMS` array and import
-as CSV (Table Editor → `items` → Import), or run:
+`items` is the price list. **Prices are never committed to this repo** — it is public,
+and GitHub Pages serves every file in it. `db/items-seed.sql` loads names, part numbers,
+weights and ratings only; it updates rows that already exist and does not touch
+`list_price`. Enter or change prices in Supabase (Table Editor → `items` → `list_price`),
+or import a CSV kept off GitHub.
 
-```sql
-insert into public.items (sku, part, name, category, grp, uom, ship_weight_lb, list_price)
-values ('PH-00150', '1018375', '1/4" SPA', 'Shackles', 'Domestic', 'ea', 0.1, 10.00);
-```
+## 6b. Prices only for approved accounts (Dec 21)
 
-Until this is done the site has no catalog — the page reads items from the
-database instead of the embedded array.
+Run `db/dec21-prices-approved-only.sql` once. Anyone can create an account through the
+request form, so "signed in" is not enough: after this file, `list_price` can't be read
+directly by anyone, and the page gets prices from `my_prices()`, which returns them only
+to **approved** accounts.
 
 ## 7. Verify before trusting it
 

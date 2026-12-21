@@ -22,7 +22,7 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   replace both files (or regenerate the WebP from the PNG with Pillow, quality 85, method 6). `tests/e2e.spec.js` + `tests/run.js` = `npm test` (starts its
   own server on 8791; Formspree is stubbed). `db/` holds the Supabase SQL. A tracked `.tmp/`
   folder of earlier documents/mockups is not part of the site.
-- **Tests:** 329 passed, 0 failed (Dec 21). Keep them green before every push.
+- **Tests:** 343 passed, 0 failed (Dec 21). `db/verify.sh` (needs local Postgres): 35 passed. Keep them green before every push.
 - **Design (Dec 21):** navy #0B2545, slate #4A5568, field #F2F4F7, paper #FFFFFF, safety orange
   **#F5813A** (lightened from #F26B1D at the owner's request; hover `--amber-d` #E8701F). Orange is
   the primary action and arrows only; orange buttons carry navy type (5.92:1; hover 4.96:1). Where
@@ -45,9 +45,23 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   13px, 16px inputs, ≥44px phone targets, no sideways scroll at 390px); stay on `github.io` — do
   NOT connect the bought custom domain; never drop Supabase tables; copy promises "no added card
   fee"; never commit raw costs (`PHAT_Summary.xlsx`).
+- **Prices (Dec 21, owner decision: "load prices only after sign in"):** `ITEMS` in
+  `index.html` has NO `price`/`list` fields — never add them back, and never commit prices
+  anywhere (the repo and everything Pages serves is public). `p.list` is `null` until a sign-in:
+  real accounts call `sb.rpc('my_prices')` in `afterSignIn()` (approved accounts only; falls back
+  to `select sku,list_price` while that function doesn't exist yet); the three preview accounts
+  get `samplePrice()` (made up from weight + item number) with "Preview account — sample prices"
+  labels, and their sample order history totals are worked out from those samples. Sign-out calls
+  `clearPrices()`. Unpriced items show "No online price — call", no Add button; a cart holding one
+  can't be ordered (quote still works). Preview-account order emails are subject-tagged
+  `[PREVIEW]`. `db/items-seed.sql` and `db/chain-cleanup.sql` are now UPDATE-only and never touch
+  `list_price`; enter prices in the Supabase Table Editor. `db/dec21-prices-approved-only.sql`
+  (adds `my_prices()`, revokes column read from `authenticated`) — **owner has to run it once**;
+  until then any signed-up, unapproved account can still read prices. `db/verify.sh` 35/35
+  (uses made-up test prices). localStorage key bumped to `phatrigging_v3`.
 - **Hours confirmed by the owner (Dec 21):** Mon–Fri 7:00 am–5:00 pm CT, as already shown on the site.
 - **Still open:** owner inputs (wire-rope-clip WLL chart, stock counts, real product photos),
-  light-hero test. Prices are plain text in a public repo — raised with the owner, not decided.
+  light-hero test. Owner must run `db/dec21-prices-approved-only.sql` in Supabase (see Prices).
   Signed-in phone catalog load is ~1.2 MB after the WebP switch (was ~3.8 MB); the biggest
   remaining pieces are `index.html` itself (~390 KB) and supabase-js from the CDN (~134 KB).
 
@@ -450,8 +464,8 @@ This site sells load-rated equipment. Wrong numbers here can hurt someone.
   Authorize.net so card data never touches this site (PCI scope).
 - **No server.** Orders write to the visitor's browser. Nobody is notified
   unless `ORDER_ENDPOINT` is set.
-- **If this repo is public, all pricing is public** — it's plain text in
-  `index.html`, and permanent in commit history.
+- **Prices left the repo on Dec 21** — see "Prices" in Current state. Old commits still
+  hold the old price list; history was not rewritten.
 
 ## Testing
 

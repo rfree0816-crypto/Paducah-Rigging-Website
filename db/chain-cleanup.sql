@@ -2,7 +2,7 @@
 -- Chain cleanup v3 — run in the Supabase SQL Editor (New query → Run). Safe to re-run.
 --
 -- Naming (per the shop): "1/16" = 7/32 chain, "1/4" = 9/32 chain.
---   1. restores PH-00597 (shop "1/16" = 7/32 GR100) with the real 7/32 figures
+--   1. sets PH-00597 (shop "1/16" = 7/32 GR100) to the real 7/32 figures (row must already exist)
 --   2. sets PH-00590 (shop "1/4" = 9/32 GR100) to the real 9/32 figures
 --   3. names both rows with the actual diameter in brackets
 --   4. corrects GR100 / GR120 per-foot weights from the Tulsa Chain charts
@@ -12,16 +12,10 @@
 begin;
 
 -- 1 + 3. shop "1/16" row is 7/32 chain: 3,100 lb WLL, 0.60 lb/ft
-insert into public.items
-  (sku, part, name, category, grp, uom, ship_weight_lb, weight_estimated,
-   wll_vertical, wll_choker, wll_basket, cap_rating)
-values
-  ('PH-00597', 'CHAIN1002401', '1/16" (7/32") GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 0.60, false, null, null, null, '3,100 lb')
-on conflict (sku) do update set
-  part = excluded.part, name = excluded.name, category = excluded.category, grp = excluded.grp, uom = excluded.uom,
-  ship_weight_lb = excluded.ship_weight_lb, weight_estimated = excluded.weight_estimated,
-  wll_vertical = excluded.wll_vertical, wll_choker = excluded.wll_choker, wll_basket = excluded.wll_basket,
-  cap_rating = excluded.cap_rating;
+update public.items set
+  part = 'CHAIN1002401', name = '1/16" (7/32") GR100 Alloy Chain — cut to length', category = 'Chain', grp = 'GR100', uom = 'ft',
+  ship_weight_lb = 0.60, weight_estimated = false, wll_vertical = null, wll_choker = null, wll_basket = null, cap_rating = '3,100 lb'
+ where sku = 'PH-00597';   -- list_price is kept in Supabase only (Dec 21); this row already exists there
 
 -- 2 + 3. shop "1/4" row is 9/32 chain: 4,300 lb WLL, 0.73 lb/ft
 update public.items set name = '1/4" (9/32") GR100 Alloy Chain — cut to length', ship_weight_lb = 0.73, cap_rating = '4,300 lb', part = ''

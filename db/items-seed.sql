@@ -1,12 +1,27 @@
 -- ============================================================================
 -- Phatrigging catalog seed — 372 items from the live site's ITEMS array.
 -- Run in the Supabase SQL Editor AFTER schema.sql. Idempotent: re-running
--- updates prices and names rather than erroring on duplicate SKUs.
+-- updates names, weights and ratings rather than erroring on duplicate SKUs.
+--
+-- Dec 21: PRICES ARE NOT IN THIS FILE ANY MORE. The repo (and GitHub Pages, which
+-- serves every file in it) is public, so list_price lives only in Supabase. This file
+-- It is an UPDATE of the 372 rows that already exist there and never touches list_price.
+-- A SKU that is not in Supabase yet is skipped (the check at the bottom prints how many
+-- matched) — add new items with their price in the Supabase Table Editor first.
 -- ============================================================================
-insert into public.items
-  (sku, part, name, category, grp, uom, ship_weight_lb, weight_estimated,
-   wll_vertical, wll_choker, wll_basket, cap_rating)
-values
+update public.items i set
+  part             = v.part,
+  name             = v.name,
+  category         = v.category,
+  grp              = v.grp,
+  uom              = v.uom,
+  ship_weight_lb   = v.ship_weight_lb::numeric,
+  weight_estimated = v.weight_estimated::boolean,
+  wll_vertical     = v.wll_vertical::numeric,
+  wll_choker       = v.wll_choker::numeric,
+  wll_basket       = v.wll_basket::numeric,
+  cap_rating       = v.cap_rating
+from (values
 ('PH-00150', '1018375', '1/4" SPA', 'Shackles', 'Domestic', 'ea', 0.1, false, null, null, null, '1/2 t'),
 ('PH-00160', '1018393', '5/16" SPA', 'Shackles', 'Domestic', 'ea', 0.18, false, null, null, null, '3/4 t'),
 ('PH-00158', '1019470', '3/8" SAS', 'Shackles', 'Domestic', 'ea', 0.33, false, null, null, null, '1 t'),
@@ -379,18 +394,9 @@ values
 ('PH-00596', 'CHAIN1002501', '7/8" GR100 Alloy Chain — cut to length', 'Chain', 'GR100', 'ft', 7.32, false, null, null, null, '42,700 lb'),
 ('PH-00598', 'CHAIN1202601', '3/8" GR120 Alloy Chain — cut to length', 'Chain', 'GR120', 'ft', 1.75, false, null, null, null, '10,600 lb'),
 ('PH-00599', 'CHAIN1202501', '1/2" GR120 Alloy Chain — cut to length', 'Chain', 'GR120', 'ft', 3.09, false, null, null, null, '17,900 lb')
-on conflict (sku) do update set
-  part = excluded.part,
-  name = excluded.name,
-  category = excluded.category,
-  grp = excluded.grp,
-  uom = excluded.uom,
-  ship_weight_lb = excluded.ship_weight_lb,
-  weight_estimated = excluded.weight_estimated,
-  wll_vertical = excluded.wll_vertical,
-  wll_choker = excluded.wll_choker,
-  wll_basket = excluded.wll_basket,
-  cap_rating = excluded.cap_rating;
+) as v(sku, part, name, category, grp, uom, ship_weight_lb, weight_estimated, wll_vertical, wll_choker, wll_basket, cap_rating)
+where i.sku = v.sku;
 
--- sanity: should print 372
-select count(*) as items_loaded from public.items;
+-- sanity: should print 372 (rows in Supabase that this file describes)
+select count(*) as items_matched from public.items where sku in (
+  'PH-00150', 'PH-00160', 'PH-00158', 'PH-00159', 'PH-00165', 'PH-00148', 'PH-00149', 'PH-00161', 'PH-00162', 'PH-00163', 'PH-00155', 'PH-00156', 'PH-00157', 'PH-00166', 'PH-00167', 'PH-00145', 'PH-00146', 'PH-00147', 'PH-00139', 'PH-00140', 'PH-00137', 'PH-00138', 'PH-00143', 'PH-00144', 'PH-00135', 'PH-00136', 'PH-00141', 'PH-00142', 'PH-00153', 'PH-00154', 'PH-00151', 'PH-00152', 'PH-00187', 'PH-00176', 'PH-00190', 'PH-00186', 'PH-00173', 'PH-00174', 'PH-00179', 'PH-00180', 'PH-00181', 'PH-00184', 'PH-00188', 'PH-00189', 'PH-00191', 'PH-00177', 'PH-00178', 'PH-00183', 'PH-00193', 'PH-00194', 'PH-00291', 'PH-00292', 'PH-00278', 'PH-00279', 'PH-00280', 'PH-00281', 'PH-00282', 'PH-00268', 'PH-00269', 'PH-00270', 'PH-00285', 'PH-00286', 'PH-00287', 'PH-00277', 'PH-00265', 'PH-00266', 'PH-00267', 'PH-00274', 'PH-00276', 'PH-00284', 'PH-00289', 'PH-00271', 'PH-00272', 'PH-00273', 'PH-00275', 'PH-00263', 'PH-00264', 'PH-00298', 'PH-00300', 'PH-00301', 'PH-00302', 'PH-00303', 'PH-00304', 'PH-00307', 'PH-00366', 'PH-00367', 'PH-00369', 'PH-00490', 'PH-00491', 'PH-00492', 'PH-00493', 'PH-00494', 'PH-00495', 'PH-00487', 'PH-00489', 'PH-00496', 'PH-00497', 'PH-00498', 'PH-00512', 'PH-00511', 'PH-00515', 'PH-00516', 'PH-00517', 'PH-00518', 'PH-00513', 'PH-00514', 'PH-00021', 'PH-00022', 'PH-00047', 'PH-00045', 'PH-00046', 'PH-00055', 'PH-00056', 'PH-00037', 'PH-00039', 'PH-00040', 'PH-00041', 'PH-00042', 'PH-00043', 'PH-00048', 'PH-00050', 'PH-00051', 'PH-00054', 'PH-00202', 'PH-00200', 'PH-00201', 'PH-00209', 'PH-00210', 'PH-00195', 'PH-00196', 'PH-00197', 'PH-00198', 'PH-00199', 'PH-00203', 'PH-00205', 'PH-00206', 'PH-00204', 'PH-00207', 'PH-00208', 'PH-00211', 'PH-00212', 'PH-00213', 'PH-00214', 'PH-00526', 'PH-00527', 'PH-00524', 'PH-00525', 'PH-00537', 'PH-00538', 'PH-00528', 'PH-00529', 'PH-00530', 'PH-00531', 'PH-00532', 'PH-00519', 'PH-00520', 'PH-00521', 'PH-00522', 'PH-00523', 'PH-00533', 'PH-00534', 'PH-00535', 'PH-00536', 'PH-00539', 'PH-00540', 'PH-00541', 'PH-00542', 'PH-00543', 'PH-00544', 'PH-00545', 'PH-00546', 'PH-00125', 'PH-00126', 'PH-00124', 'PH-00129', 'PH-00128', 'PH-00130', 'PH-00131', 'PH-00133', 'PH-00134', 'PH-00127', 'PH-00132', 'PH-00123', 'PH-00121', 'PH-00120', 'PH-00122', 'PH-00119', 'PH-00390', 'PH-00391', 'PH-00392', 'PH-00393', 'PH-00394', 'PH-00395', 'PH-00396', 'PH-00397', 'PH-00398', 'PH-00399', 'PH-00400', 'PH-00401', 'PH-00402', 'PH-00403', 'PH-00404', 'PH-00406', 'PH-00407', 'PH-00408', 'PH-00409', 'PH-00410', 'PH-00411', 'PH-00412', 'PH-00413', 'PH-00414', 'PH-00415', 'PH-00416', 'PH-00417', 'PH-00418', 'PH-00419', 'PH-00420', 'PH-00421', 'PH-00422', 'PH-00423', 'PH-00424', 'PH-00425', 'PH-00426', 'PH-00428', 'PH-00429', 'PH-00430', 'PH-00431', 'PH-00432', 'PH-00433', 'PH-00434', 'PH-00435', 'PH-00436', 'PH-00438', 'PH-00469', 'PH-00470', 'PH-00471', 'PH-00472', 'PH-00473', 'PH-00474', 'PH-00475', 'PH-00476', 'PH-00478', 'PH-00479', 'PH-00480', 'PH-00481', 'PH-00482', 'PH-00483', 'PH-00484', 'PH-00485', 'PH-00448', 'PH-00449', 'PH-00450', 'PH-00451', 'PH-00452', 'PH-00453', 'PH-00454', 'PH-00455', 'PH-00456', 'PH-00457', 'PH-00458', 'PH-00459', 'PH-00460', 'PH-00461', 'PH-00462', 'PH-00463', 'PH-00464', 'PH-00465', 'PH-00466', 'PH-00467', 'PH-00468', 'PH-00349', 'PH-00355', 'PH-00353', 'PH-00354', 'PH-00356', 'PH-00357', 'PH-00346', 'PH-00347', 'PH-00342', 'PH-00343', 'PH-00340', 'PH-00341', 'PH-00345', 'PH-00352', 'PH-00358', 'PH-00359', 'PH-00360', 'PH-00361', 'PH-00362', 'PH-00363', 'PH-00012', 'PH-00015', 'PH-00013', 'PH-00014', 'PH-00010', 'PH-00011', 'PH-00009', 'PH-00503', 'PH-00504', 'PH-00505', 'PH-00506', 'PH-00507', 'PH-00508', 'PH-00509', 'PH-00510', 'PH-00499', 'PH-00500', 'PH-00501', 'PH-00502', 'PH-00583', 'PH-00581', 'PH-00584', 'PH-00582', 'PH-00585', 'PH-00580', 'PH-00579', 'PH-00578', 'PH-00033', 'PH-00034', 'PH-00328', 'PH-00334', 'PH-00335', 'PH-00336', 'PH-00338', 'PH-00374', 'PH-00375', 'PH-00384', 'PH-00385', 'PH-00372', 'PH-00373', 'PH-00381', 'PH-00370', 'PH-00379', 'PH-00380', 'PH-00575', 'PH-00573', 'PH-00574', 'PH-00557', 'PH-00558', 'PH-00559', 'PH-00561', 'PH-00562', 'PH-00308', 'PH-00309', 'PH-00310', 'PH-00312', 'PH-00313', 'PH-00314', 'PH-00315', 'PH-00316', 'PH-00317', 'PH-00318', 'PH-00319', 'PH-00320', 'PH-00321', 'PH-00322', 'PH-00323', 'PH-00324', 'PH-00326', 'PH-00587', 'PH-00588', 'PH-00589', 'PH-00597', 'PH-00590', 'PH-00591', 'PH-00592', 'PH-00593', 'PH-00594', 'PH-00595', 'PH-00596', 'PH-00598', 'PH-00599');

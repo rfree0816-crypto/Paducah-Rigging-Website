@@ -420,8 +420,11 @@ grant select (sku, part, name, category, grp, uom, ship_weight_lb,
               cap_rating, stock_on_hand, active)
   on public.items to anon, authenticated;
 
--- signed-in customers may also read list price; the discount is applied on top
-grant select (list_price) on public.items to authenticated;
+-- Prices: NOT granted to authenticated. Anyone can create an account through the
+-- request form, so "signed in" is not enough — prices go only to APPROVED accounts,
+-- through my_prices() below. place_order() is security definer and still reads
+-- list_price itself. (Dec 21; was: grant select (list_price) to authenticated.)
+revoke select (list_price) on public.items from anon, authenticated;
 
 grant select on public.tiers         to anon, authenticated;
 grant select on public.freight_rates to anon, authenticated;
@@ -449,6 +452,24 @@ revoke all on function public.approve_account(uuid, text)        from public;
 revoke all on function public.set_account_tier(uuid, text)       from public;
 revoke all on function public.pending_accounts()                 from public;
 revoke all on function public.is_admin()                         from public;
+
+-- ---------------------------------------------------------------------------
+-- my_prices(): the only way the page gets list prices. Approved accounts get
+-- every active item's list price (the tier discount is applied in the page and
+-- re-applied by place_order on the server). Unapproved, unknown or anonymous
+-- callers get zero rows, never an error that hints at what exists.
+-- ---------------------------------------------------------------------------
+create or replace function public.my_prices()
+returns table (sku text, list_price numeric)
+language sql stable security definer set search_path = public
+as $$
+  select i.sku, i.list_price
+    from public.items i
+   where i.active
+     and exists (select 1 from public.accounts a where a.id = auth.uid() and a.approved);
+$$;
+revoke all on function public.my_prices() from public;
+grant execute on function public.my_prices() to authenticated;
 
 -- no insert/update/delete on orders for anyone but the definer functions
 grant usage on sequence public.order_seq to service_role;

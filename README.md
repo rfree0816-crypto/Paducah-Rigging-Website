@@ -95,8 +95,10 @@ Branch: **main**, folder: **/ (root)**. Save. The site publishes at
   a processor (Stripe, Authorize.net) so card data never touches this site.
 - **No server.** Orders are written to the visitor's own browser. Without an
   endpoint configured, nobody is notified of anything.
-- **If this repo is public, so is every price in it.** The catalog data, including
-  marked-up costs, is embedded in `index.html` in plain text.
+- **Prices are not in this repo (since Dec 21).** `index.html` ships item names, specs and
+  weights only. List prices live in Supabase and reach the page only after an approved
+  account signs in (`my_prices()`); preview accounts see made-up sample prices. Older
+  commits in the git history still contain the old price list.
 - **Product data needs verification.** Most item weights are still placeholder
   estimates by category and drive the freight calculation. Load limits, capacity
   ratings, and the safety disclaimer copy are draft and must be confirmed against

@@ -33,7 +33,7 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   passes kept in the file and partly overridden.
 - **Palette: decided Dec 21 — navy + orange stays.** The `?pal=` preview script, the `#palBar`
   switcher and palettes B/C were deleted; an old `?pal=b` link now just shows the live palette.
-- **Removed on purpose:** the quick-order pad/panel (commit `31fc530`; its leftover `.qo` CSS was
+- **Removed on purpose:** the quick-order pad/panel (commit `0f91d92`, was `31fc530` before the Dec 21 history rewrite; its leftover `.qo` CSS was
   cleared Dec 21) — do not re-add it unless asked. The walkthrough document that had a quick-order
   step is not in this repo; if the owner sends it, cut that step.
 - **Photo shot list:** `docs/photo-shot-list.html` + `docs/photo-shot-list.pdf` — one Letter page,
@@ -59,6 +59,14 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   (adds `my_prices()`, revokes column read from `authenticated`) — **owner has to run it once**;
   until then any signed-up, unapproved account can still read prices. `db/verify.sh` 35/35
   (uses made-up test prices). localStorage key bumped to `phatrigging_v3`.
+- **History rewritten Dec 21 (owner's call):** every commit on all four branches was rewritten to
+  strip prices: `price`/`list` fields from every `ITEMS` version, `list_price` values from every
+  SQL seed version, the stored demo-order totals/points, the real prices in old `db/verify.sh`
+  fixtures and CLAUDE.md notes, and the mockup figures. Same 157 commits, same messages, same final
+  files; **every commit ID changed**, so any old clone must be re-cloned, not pulled. A full backup
+  of the pre-rewrite history is in the owner's AI Drive:
+  `phatrigging_full_history_backup_2026-12-21.bundle` (it contains the real prices — never push
+  it). Never force-push again without the owner asking.
 - **Hours confirmed by the owner (Dec 21):** Mon–Fri 7:00 am–5:00 pm CT, as already shown on the site.
 - **Still open:** owner inputs (wire-rope-clip WLL chart, stock counts, real product photos),
   light-hero test. Owner must run `db/dec21-prices-approved-only.sql` in Supabase (see Prices).
@@ -464,8 +472,8 @@ This site sells load-rated equipment. Wrong numbers here can hurt someone.
   Authorize.net so card data never touches this site (PCI scope).
 - **No server.** Orders write to the visitor's browser. Nobody is notified
   unless `ORDER_ENDPOINT` is set.
-- **Prices left the repo on Dec 21** — see "Prices" in Current state. Old commits still
-  hold the old price list; history was not rewritten.
+- **Prices left the repo on Dec 21** — see "Prices" in Current state. History was then
+  rewritten (git-filter-repo, all 4 branches force-pushed) so no commit holds a real price.
 
 ## Testing
 

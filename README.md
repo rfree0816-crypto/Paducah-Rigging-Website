@@ -97,8 +97,8 @@ Branch: **main**, folder: **/ (root)**. Save. The site publishes at
   endpoint configured, nobody is notified of anything.
 - **Prices are not in this repo (since Dec 21).** `index.html` ships item names, specs and
   weights only. List prices live in Supabase and reach the page only after an approved
-  account signs in (`my_prices()`); preview accounts see made-up sample prices. Older
-  commits in the git history still contain the old price list.
+  account signs in (`my_prices()`); preview accounts see made-up sample prices. The git
+  history was rewritten on Dec 21 so no past commit contains a price either.
 - **Product data needs verification.** Most item weights are still placeholder
   estimates by category and drive the freight calculation. Load limits, capacity
   ratings, and the safety disclaimer copy are draft and must be confirmed against

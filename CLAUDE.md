@@ -8,7 +8,7 @@ where the prototype was built. Read this before changing anything.
 Read this section first. The rest of the file is the original handoff and still holds for data
 provenance, safety rules and commercial decisions, but its counts and "next steps" are older.
 
-- **Live:** https://rfree0816-crypto.github.io/Paducah-Rigging-Website/ — GitHub Pages, deployed
+- **Live:** https://rfree0816.github.io/Paducah-Rigging-Website/ — GitHub Pages, deployed
   from the root of branch `genspark_ai_developer` (also the repo default branch). That branch is
   the source of truth. `squash-tmp` on origin is stale — ignore it.
 - **Preview / demo:** append `?demo=1` to the live URL. `shop@paducahmarine.com` / `demo` is the

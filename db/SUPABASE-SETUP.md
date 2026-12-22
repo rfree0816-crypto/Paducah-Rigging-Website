@@ -61,8 +61,8 @@ Re-running it is safe — every statement is idempotent.
 
 Authentication → URL Configuration:
 
-- **Site URL:** `https://rfree0816-crypto.github.io/Paducah-Rigging-Website/`
-- **Redirect URLs:** add the same URL, plus `https://rfree0816-crypto.github.io/Paducah-Rigging-Website/**`
+- **Site URL:** `https://rfree0816.github.io/Paducah-Rigging-Website/`
+- **Redirect URLs:** add the same URL, plus `https://rfree0816.github.io/Paducah-Rigging-Website/**`
 
 For a prototype, turn **Confirm email** off (Authentication → Providers → Email).
 Otherwise every test signup needs a real inbox click, and the built-in email

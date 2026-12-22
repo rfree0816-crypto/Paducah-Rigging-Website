@@ -9,15 +9,15 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/rfree0816-crypto/Paducah-Rigging-Website.git"
+    "url": "git+https://github.com/rfree0816/Paducah-Rigging-Website.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "bugs": {
-    "url": "https://github.com/rfree0816-crypto/Paducah-Rigging-Website/issues"
+    "url": "https://github.com/rfree0816/Paducah-Rigging-Website/issues"
   },
-  "homepage": "https://github.com/rfree0816-crypto/Paducah-Rigging-Website#readme",
+  "homepage": "https://github.com/rfree0816/Paducah-Rigging-Website#readme",
   "dependencies": {
     "playwright": "^1.63.0"
   }

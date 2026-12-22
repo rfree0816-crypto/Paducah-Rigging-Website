@@ -1593,6 +1593,23 @@ input,select,textarea{font-size:16px}
 #app .cartbar{border-left:0}
 /* approvals: selects sit on the same hairline as the rest */
 #app .tiersel,#app .admin-act select{border:1px solid var(--line);background:#fff}
+/* Dec 22: the owner's shop photos — shelf strip on the public page, extra views on order cards */
+.shopfloor{margin:30px 0 22px}
+.sf-lede{margin:0 0 12px;font-size:16.5px;color:var(--steel);max-width:60ch}
+.sf-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sf-card{display:flex;flex-direction:column;padding:0;border:0;background:#fff;box-shadow:0 0 0 1px var(--line);border-radius:2px;cursor:pointer;text-align:left;overflow:hidden;font:inherit;color:var(--ink)}
+.sf-card img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--plate)}
+.sf-cap{display:flex;justify-content:space-between;align-items:center;min-height:48px;padding:10px 14px;font-weight:700;font-size:17px}
+.sf-cap i{font-style:normal;color:var(--amber-ink);font-size:22px}
+.sf-card:hover{box-shadow:0 0 0 2px var(--ink)}
+.sf-card:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media(max-width:700px){
+  .sf-grid{grid-template-columns:1fr 1fr}
+  .sf-grid .sf-card:first-child{grid-column:1 / -1}
+  .sf-cap{font-size:16px;padding:10px 12px}
+}
+.art img.photo.shopshot{object-fit:cover;filter:none;padding:0}
+.thumb img[src*="/shop/"]{object-fit:cover;padding:0}
 /* Dec 21: unapproved-account messages — calm, not an error */
 .pending-banner{margin:0 0 14px}
 .note.pending-note{color:var(--ink);background:var(--plate);border-left:4px solid var(--steel);padding:10px 12px;font-size:16px;line-height:1.45}
@@ -1783,6 +1800,16 @@ input,select,textarea{font-size:16px}
     </div>
     <div class="filters" id="pubFilters"></div>
     <div class="grid" id="pubGrid"></div>
+
+    <section class="shopfloor" aria-labelledby="sfHead">
+      <div class="sechead"><h3 id="sfHead">On the shelf in Paducah</h3><div class="rule"></div></div>
+      <p class="sf-lede">Our stock at 4150 Cairo Rd, photographed in our own shop.</p>
+      <div class="sf-grid">
+        <button type="button" class="sf-card" data-floorcat="Shackles"><img src="images/shop/floor-shackles.webp" onerror="this.onerror=null;this.src=this.src.replace(/\.webp$/,'.jpg')" alt="Racks of shackles in our Paducah shop" width="720" height="480" loading="lazy"><span class="sf-cap">Shackles <i aria-hidden="true">&rarr;</i></span></button>
+        <button type="button" class="sf-card" data-floorcat="Nylon slings"><img src="images/shop/floor-web-slings.webp" onerror="this.onerror=null;this.src=this.src.replace(/\.webp$/,'.jpg')" alt="Shelves of yellow nylon web slings in our Paducah shop" width="720" height="480" loading="lazy"><span class="sf-cap">Nylon slings <i aria-hidden="true">&rarr;</i></span></button>
+        <button type="button" class="sf-card" data-floorcat="Poly round slings"><img src="images/shop/floor-round-slings.webp" onerror="this.onerror=null;this.src=this.src.replace(/\.webp$/,'.jpg')" alt="Poly round slings in every color on a shop shelf" width="720" height="480" loading="lazy"><span class="sf-cap">Poly round slings <i aria-hidden="true">&rarr;</i></span></button>
+      </div>
+    </section>
 
     <div class="home-proof">
       <div class="hp"><span class="n">Documentation</span><h4>Mill certs, free</h4>
@@ -2350,14 +2377,17 @@ const noteFor = (cat, grp) => NOTES[cat + '|' + grp] || NOTES[cat] || null;
      images/<category-group>.jpg  e.g. images/shackles-domestic.jpg
      images/<category>.jpg        e.g. images/shackles.jpg
    If none exist, the line drawing is used. No code changes needed to add photos. */
+/* Dec 22: entries after the first are the owner's own photos of stock on the shelf in Paducah
+   (images/shop/*.webp, .jpg fallback). They show as extra views on a product line's order card only;
+   the first entry (the cut-out) stays the tile image everywhere. */
 const GALLERY = {
   "Chain": ["images/gallery/chain/01.webp"],
-  "Shackles": ["images/gallery/shackles/01.webp"],
-  "Hooks": ["images/gallery/hooks/01.webp"],
+  "Shackles": ["images/gallery/shackles/01.webp", "images/shop/shop-shackles.webp", "images/shop/floor-shackles.webp"],
+  "Hooks": ["images/gallery/hooks/01.webp", "images/shop/shop-hooks.webp"],
   "Hoists": ["images/gallery/hoists/01.webp"],
-  "Nylon slings": ["images/gallery/nylon-slings/01.webp"],
-  "Poly round slings": ["images/gallery/poly-round-slings/01.webp"],
-  "Rope": ["images/gallery/rope/01.webp"],
+  "Nylon slings": ["images/gallery/nylon-slings/01.webp", "images/shop/shop-nylon-slings.webp", "images/shop/floor-web-slings.webp"],
+  "Poly round slings": ["images/gallery/poly-round-slings/01.webp", "images/shop/shop-round-slings.webp", "images/shop/floor-round-slings.webp"],
+  "Rope": ["images/gallery/rope/01.webp", "images/shop/shop-rope.webp"],
   "Tie-downs": ["images/gallery/tie-downs/01.webp"],
   "Safety": ["images/gallery/safety/01.webp"],
   "Wire rope clips": ["images/gallery/wire-rope-clips/01.webp"],
@@ -2384,11 +2414,14 @@ function photoHTML(cat, grp, upn){
     <img class="photo" src="${chain[0]}" data-chain="${chain.slice(1).join('|')}"
          alt="${cat}${grp?' — '+grp:''}" onerror="photoFallback(this)">
     </div>`;
-  const strip = gal.length > 1
-    ? `<div class="thumbs">${gal.map((src,i)=>`<button type="button" class="thumb${i===0?' on':''}" data-src="${src}" aria-label="${cat} photo ${i+1}"><img src="${src}" alt="" loading="lazy"></button>`).join('')}</div>`
+  const strip = (upn && gal.length > 1)
+    ? `<div class="thumbs" role="group" aria-label="${cat} photos">${gal.map((src,i)=>`<button type="button" class="thumb${i===0?' on':''}" data-src="${src}" aria-label="${i===0 ? cat + ' product photo' : cat + ' on the shelf in our shop, photo ' + i}" aria-pressed="${i===0?'true':'false'}"><img src="${src}" alt="" loading="lazy" onerror="this.onerror=null;this.src=altImg(this.getAttribute('src'))"></button>`).join('')}</div>`
     : '';
   return `<div class="phwrap">${art}${strip}</div>`;
 }
+/* WebP first; if it can't be shown: gallery cut-outs fall back to their .png, shop photos to .jpg */
+function altImg(src){ return /\/shop\//.test(src) ? src.replace(/\.webp$/, '.jpg') : src.replace(/\.webp$/, '.png'); }
+window.altImg = altImg;
 function photoFallback(img){
   const rest = (img.dataset.chain || '').split('|').filter(Boolean);
   if(rest.length){ img.src = rest[0]; img.dataset.chain = rest.slice(1).join('|'); return; }
@@ -2409,8 +2442,12 @@ document.addEventListener('click', e => {
   const wrap = t.closest('.phwrap');
   if(!wrap) return;
   const img = wrap.querySelector('img.photo');
-  img.src = t.dataset.src; img.dataset.chain = '';
-  wrap.querySelectorAll('.thumb').forEach(b => b.classList.toggle('on', b === t));
+  if(!img) return;
+  const src = t.dataset.src;
+  img.dataset.chain = /\.webp$/.test(src) ? altImg(src) : '';
+  img.src = src;
+  img.classList.toggle('shopshot', /\/shop\//.test(src));
+  wrap.querySelectorAll('.thumb').forEach(b => { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t ? 'true' : 'false'); });
 });
 
 /* ---------- web sling capacity chart (EE*-1-900 / EE*-2-900, Type 3 or 4, eye & eye) ---------- */
@@ -2805,6 +2842,13 @@ function wirePublic(){
   const s = document.getElementById('itemsel');
   if(s) s.onchange = () => refreshOrderCard(s);
   wireOrderCard(document);
+  /* shop-floor photos open that product line and bring the catalog into view */
+  document.querySelectorAll('[data-floorcat]').forEach(b => b.onclick = () => {
+    pubFilter = b.dataset.floorcat; pubSearch = '';
+    const p = document.getElementById('pubSearch'); if(p) p.value = '';
+    pubRender();
+    const a = document.getElementById('gridAnchor'); if(a && a.scrollIntoView) a.scrollIntoView({behavior:'smooth', block:'start'});
+  });
 }
 
 function showPublic(){

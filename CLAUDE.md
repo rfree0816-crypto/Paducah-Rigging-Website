@@ -22,7 +22,7 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   replace both files (or regenerate the WebP from the PNG with Pillow, quality 85, method 6). `tests/e2e.spec.js` + `tests/run.js` = `npm test` (starts its
   own server on 8791; Formspree is stubbed). `db/` holds the Supabase SQL. A tracked `.tmp/`
   folder of earlier documents/mockups is not part of the site.
-- **Tests:** 353 passed, 0 failed (Dec 21). `db/verify.sh` (needs local Postgres): 35 passed. Keep them green before every push.
+- **Tests:** 366 passed, 0 failed (Dec 22). `db/verify.sh` (needs local Postgres): 35 passed. Keep them green before every push.
 - **Design (Dec 21):** navy #0B2545, slate #4A5568, field #F2F4F7, paper #FFFFFF, safety orange
   **#F5813A** (lightened from #F26B1D at the owner's request; hover `--amber-d` #E8701F). Orange is
   the primary action and arrows only; orange buttons carry navy type (5.92:1; hover 4.96:1). Where
@@ -76,6 +76,15 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   Approve. Until approved, `awaitingApproval(u)` shows a steady "Awaiting approval" header, a
   Pending banner, a pending note on the item card and cart (no "call" wording, no prices, no Add,
   Place order disabled). The Approvals tab only appears for `accounts.role = 'admin'`.
+- **Owner's shop photos (Dec 22):** 8 crops from the owner's own phone photos of stock on the
+  shelf in Paducah, in `public/images/shop/` (WebP + JPG fallback, each ≤110 KB, no EXIF/GPS).
+  `floor-*` (720×480) feed the "On the shelf in Paducah" strip on the public page (`.shopfloor`,
+  3 cards → open Shackles / Nylon slings / Poly round slings). `shop-*` are extra views appended to
+  `GALLERY` for Shackles, Hooks, Nylon slings, Poly round slings and Rope — they show only as
+  thumbnails on a line's order card (never on tiles; the cut-out stays first and is the tile
+  image). Shop photos fall back `.webp → .jpg` (`altImg()`); cut-outs fall back to `.png`. The raw
+  originals are not committed. Still no real photo for: Hoists, Chain, Wire rope clips, Master
+  links, Binders, Snatch blocks, Wedge sockets, Tie-downs, Safety (see the shot list).
 - **Hours confirmed by the owner (Dec 21):** Mon–Fri 7:00 am–5:00 pm CT, as already shown on the site.
 - **Still open:** owner inputs (wire-rope-clip WLL chart, stock counts, real product photos),
   light-hero test. Owner must run `db/dec21-prices-approved-only.sql` in Supabase (see Prices).

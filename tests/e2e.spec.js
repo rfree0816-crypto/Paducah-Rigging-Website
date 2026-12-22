@@ -935,6 +935,91 @@ async function main() {
   ok(pendUi.font >= 16, `the awaiting-approval note is at least 16px: ${pendUi.font}`);
   await real.close();
 
+  // ---------- Dec 22: the owner's shop photos ----------
+  const sp = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  await sp.route('https://formspree.io/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }));
+  await sp.goto(BASE + (BASE.includes('?') ? '&' : '?') + 'demo=1');
+  await sp.waitForTimeout(400);
+  const shopFiles = await sp.evaluate(async () => {
+    const names = ['floor-shackles','floor-web-slings','floor-round-slings','shop-shackles','shop-hooks','shop-nylon-slings','shop-round-slings','shop-rope'];
+    const out = [];
+    for (const n of names) for (const ext of ['webp', 'jpg']) {
+      const src = 'images/shop/' + n + '.' + ext;
+      const w = await new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = src; });
+      const kb = Math.round((await (await fetch(src)).arrayBuffer()).byteLength / 1024);
+      out.push({ src, w, kb });
+    }
+    return out;
+  });
+  ok(shopFiles.length === 16 && shopFiles.every(f => f.w > 0), `all 8 shop photos load as WebP and JPG: ${JSON.stringify(shopFiles.filter(f => !f.w))}`);
+  ok(shopFiles.every(f => f.kb <= 110), `every shop photo is 110 KB or less: ${JSON.stringify(shopFiles.map(f => f.src.split('/').pop() + ' ' + f.kb))}`);
+  const gal2 = await sp.evaluate(() => ({ tiles: Object.values(GALLERY).every(a => /images\/gallery\/.+\/01\.webp$/.test(a[0])),
+    extra: Object.entries(GALLERY).filter(([k, a]) => a.length > 1).map(([k, a]) => k + ':' + (a.length - 1)) }));
+  ok(gal2.tiles && gal2.extra.join(',') === 'Shackles:2,Hooks:1,Nylon slings:2,Poly round slings:2,Rope:1',
+    `each line keeps its cut-out first; shop photos are added to five lines: ${JSON.stringify(gal2)}`);
+
+  // public page strip
+  const sfStrip = await sp.evaluate(() => {
+    const cards = [...document.querySelectorAll('#publicPage .sf-card')];
+    return { n: cards.length, cats: cards.map(c => c.dataset.floorcat).join('|'), alts: cards.every(c => (c.querySelector('img').alt || '').length > 10),
+      h: cards.map(c => Math.round(c.querySelector('.sf-cap').getBoundingClientRect().height)), head: (document.getElementById('sfHead') || {}).textContent || '',
+      capFont: cards.length ? parseFloat(getComputedStyle(cards[0].querySelector('.sf-cap')).fontSize) : 0, sw: document.documentElement.scrollWidth,
+      ratios: cards.map(c => { const r = c.querySelector('img').getBoundingClientRect(); return Math.round(r.width / r.height * 100) / 100; }) };
+  });
+  ok(sfStrip.n === 3 && sfStrip.cats === 'Shackles|Nylon slings|Poly round slings' && sfStrip.alts && /On the shelf in Paducah/.test(sfStrip.head),
+    `the public page shows three shop-floor photos with alt text: ${JSON.stringify(sfStrip)}`);
+  ok(sfStrip.ratios.every(r => Math.abs(r - 1.5) < 0.03), `shop-floor photos keep their 3:2 frame on a phone: ${JSON.stringify(sfStrip.ratios)}`);
+  ok(sfStrip.h.every(x => x >= 44) && sfStrip.capFont >= 16 && sfStrip.sw <= 390, `shop-floor captions are 44px+ targets, 16px+ type, no sideways scroll at 390px: ${JSON.stringify(sfStrip)}`);
+  await sp.evaluate(() => { document.getElementById('loginPage').classList.add('hidden'); document.getElementById('publicPage').classList.remove('hidden'); });
+  await sp.evaluate(() => document.querySelector('#publicPage .sf-card[data-floorcat="Nylon slings"]').click());
+  await sp.waitForTimeout(300);
+  ok(await sp.evaluate(() => pubFilter === 'Nylon slings' && !!document.querySelector('#pubGrid .order-card')), 'tapping a shop-floor photo opens that product line');
+
+  // order-card thumbnails switch the main photo
+  const thumbs = await sp.evaluate(async () => {
+    pubFilter = 'Shackles'; pubRender();
+    const wrap = document.querySelector('#pubGrid .order-picker .phwrap');
+    const btns = [...wrap.querySelectorAll('.thumb')];
+    const img = wrap.querySelector('img.photo');
+    const r = { n: btns.length, first: btns[0] && btns[0].getAttribute('aria-pressed'), labels: btns.map(b => b.getAttribute('aria-label')) };
+    btns[1].click(); await new Promise(z => setTimeout(z, 300));
+    r.after = img.getAttribute('src'); r.shop = img.classList.contains('shopshot'); r.pressed = btns.map(b => b.getAttribute('aria-pressed')).join(',');
+    r.w = img.naturalWidth;
+    btns[0].click(); await new Promise(z => setTimeout(z, 200));
+    r.back = img.getAttribute('src'); r.shopAfterBack = img.classList.contains('shopshot');
+    r.tileThumbs = document.querySelectorAll('.tile .thumbs').length;
+    return r;
+  });
+  ok(thumbs.n === 3 && thumbs.first === 'true' && /on the shelf in our shop/.test(thumbs.labels[1]), `the shackles order card offers the cut-out plus two shop photos: ${JSON.stringify(thumbs)}`);
+  ok(/shop-shackles\.webp$/.test(thumbs.after) && thumbs.shop && thumbs.pressed === 'false,true,false' && thumbs.w > 0, `tapping a shop thumbnail shows that photo: ${JSON.stringify(thumbs)}`);
+  ok(/gallery\/shackles\/01\.webp$/.test(thumbs.back) && !thumbs.shopAfterBack, `tapping the first thumbnail puts the cut-out back: ${JSON.stringify(thumbs)}`);
+  await sp.evaluate(() => { pubFilter = 'All'; pubRender(); });
+  ok(await sp.evaluate(() => document.querySelectorAll('#pubGrid .tile .thumbs').length === 0), 'product-line tiles show no thumbnail strip (no buttons inside buttons)');
+  await sp.close();
+
+  // WebP blocked: shop photos fall back to JPG
+  const nj = await browser.newPage();
+  await nj.route('**/*.webp', route => route.abort());
+  await nj.route('https://formspree.io/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }));
+  await nj.goto(BASE + (BASE.includes('?') ? '&' : '?') + 'demo=1');
+  await nj.waitForTimeout(300);
+  const fbj = await nj.evaluate(async () => {
+    document.getElementById('loginPage').classList.add('hidden'); document.getElementById('publicPage').classList.remove('hidden');
+    document.querySelectorAll('#publicPage .sf-card img').forEach(i => { i.loading = 'eager'; });
+    pubFilter = 'Shackles'; pubRender();
+    const wrap = document.querySelector('#pubGrid .order-picker .phwrap');
+    wrap.querySelectorAll('.thumb img').forEach(i => { i.loading = 'eager'; });
+    wrap.querySelectorAll('.thumb')[1].click();
+    await new Promise(z => setTimeout(z, 1200));
+    const img = wrap.querySelector('img.photo');
+    return { main: img.getAttribute('src'), mainW: img.naturalWidth,
+      thumb: wrap.querySelectorAll('.thumb img')[1].getAttribute('src'),
+      floor: [...document.querySelectorAll('#publicPage .sf-card img')].map(i => i.currentSrc.split('/').pop() + ':' + i.naturalWidth) };
+  });
+  ok(/shop-shackles\.jpg$/.test(fbj.main) && fbj.mainW > 0 && /shop-shackles\.jpg$/.test(fbj.thumb), `with WebP blocked the shop photo and its thumbnail fall back to JPG: ${JSON.stringify(fbj)}`);
+  ok(fbj.floor.length === 3 && fbj.floor.every(x => /\.jpg:\d+$/.test(x) && !/:0$/.test(x)), `with WebP blocked the shop-floor strip shows the JPGs: ${JSON.stringify(fbj.floor)}`);
+  await nj.close();
+
   ok(pageErrors.length === 0, `no uncaught JS errors expected, got: ${JSON.stringify(pageErrors)}`);
 
   await browser.close();

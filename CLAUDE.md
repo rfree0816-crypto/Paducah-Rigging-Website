@@ -97,7 +97,9 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   uses its current text header. Do not swap in a logo until the owner picks one.
 - **Hours confirmed by the owner (Dec 21):** Mon–Fri 7:00 am–5:00 pm CT, as already shown on the site.
 - **Still open:** owner inputs (wire-rope-clip WLL chart, stock counts, real product photos),
-  light-hero test. Owner must run `db/dec21-prices-approved-only.sql` in Supabase (see Prices).
+  light-hero test, logo pick (docs/brand/), GitHub Support purge of old price commits + close PR #1.
+  `db/dec21-prices-approved-only.sql` has been run by the owner. Username rename to `rfree0816`
+  done Dec 22; Supabase URLs updated by the owner and sign-in confirmed working.
   Signed-in phone catalog load is ~1.2 MB after the WebP switch (was ~3.8 MB); the biggest
   remaining pieces are `index.html` itself (~390 KB) and supabase-js from the CDN (~134 KB).
 

@@ -83,7 +83,10 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   `GALLERY` for Shackles, Hooks, Nylon slings, Poly round slings and Rope — they show only as
   thumbnails on a line's order card (never on tiles; the cut-out stays first and is the tile
   image). Shop photos fall back `.webp → .jpg` (`altImg()`); cut-outs fall back to `.png`. The raw
-  originals are not committed. Still no real photo for: Hoists, Chain, Wire rope clips, Master
+  originals are not committed. Dec 22 colour pass (from the owner's originals, same crops/sizes):
+  white balance from neutral steel/shelving (fluorescent blue cast cut from about 7% to under 3%),
+  luminance-only levels, shadow lift, +6% saturation, light clarity and sharpening. Sling colour
+  codes checked: hue moved 5 degrees or less. Still no real photo for: Hoists, Chain, Wire rope clips, Master
   links, Binders, Snatch blocks, Wedge sockets, Tie-downs, Safety (see the shot list).
 - **Hours confirmed by the owner (Dec 21):** Mon–Fri 7:00 am–5:00 pm CT, as already shown on the site.
 - **Still open:** owner inputs (wire-rope-clip WLL chart, stock counts, real product photos),

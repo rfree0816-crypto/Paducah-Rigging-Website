@@ -378,6 +378,11 @@ fieldset.addr legend{padding:0;margin-bottom:8px;font-size:16px;font-weight:600;
 .addr-grid .field{margin-bottom:0;min-width:0}
 .addr-grid .a-street{grid-column:1/-1}
 @media(max-width:560px){.addr-grid{grid-template-columns:1fr 1fr}.addr-grid .a-city{grid-column:1/-1}}
+fieldset.addr+fieldset.addr{margin-top:6px}
+.addr-opt{font-weight:400;color:var(--steel)}
+.field label.addr-same{display:flex;align-items:center;gap:10px;min-height:44px;margin:0 0 6px;font-family:'IBM Plex Sans',system-ui,sans-serif;font-size:16px;letter-spacing:0;text-transform:none;color:var(--ink);cursor:pointer}
+.addr-same input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--ink)}
+fieldset.addr.is-same .addr-grid input,fieldset.addr.is-same .addr-grid select{background:var(--plate);color:var(--steel)}
 
 /* ---------- orders ---------- */
 .status{font-family:'IBM Plex Mono';font-size:15px;letter-spacing:.1em;text-transform:uppercase;padding:3px 7px;border-radius:2px;white-space:nowrap}
@@ -1912,9 +1917,18 @@ input,select,textarea{font-size:16px}
       <div class="panel">
         <h3 style="font-size:15px;margin-bottom:12px">Addresses</h3>
         <div class="card-fields">
-          <div class="field full"><label for="q_bill">Billing address *</label><input id="q_bill" required placeholder="Street, city, state, ZIP"></div>
-          <fieldset class="field full addr" id="q_ship1">
+          <fieldset class="field full addr" id="q_bill_box">
+            <legend>Billing address *</legend>
+            <div class="addr-grid">
+              <div class="field a-street"><label for="q_bill_street">Street address *</label><input id="q_bill_street" required autocomplete="billing address-line1" placeholder="Street and number, suite or unit"></div>
+              <div class="field a-city"><label for="q_bill_city">City *</label><input id="q_bill_city" required autocomplete="billing address-level2"></div>
+              <div class="field a-state"><label for="q_bill_state">State *</label><select id="q_bill_state" required class="sizesel" autocomplete="billing address-level1"><option value="">State</option><option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>DC</option><option>FL</option><option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option></select></div>
+              <div class="field a-zip"><label for="q_bill_zip">ZIP *</label><input id="q_bill_zip" required inputmode="numeric" autocomplete="billing postal-code" maxlength="10" placeholder="42001"></div>
+            </div>
+          </fieldset>
+          <fieldset class="field full addr" id="q_ship1_box">
             <legend>Primary ship-to *</legend>
+            <label class="addr-same" for="q_ship1_same"><input type="checkbox" id="q_ship1_same"> Same as billing address</label>
             <div class="addr-grid">
               <div class="field a-street"><label for="q_ship1_street">Street address *</label><input id="q_ship1_street" required autocomplete="shipping address-line1" placeholder="Street and number, suite or unit"></div>
               <div class="field a-city"><label for="q_ship1_city">City *</label><input id="q_ship1_city" required autocomplete="shipping address-level2"></div>
@@ -1922,7 +1936,15 @@ input,select,textarea{font-size:16px}
               <div class="field a-zip"><label for="q_ship1_zip">ZIP *</label><input id="q_ship1_zip" required inputmode="numeric" autocomplete="shipping postal-code" maxlength="10" placeholder="42001"></div>
             </div>
           </fieldset>
-          <div class="field full"><label for="q_ship2">Secondary ship-to</label><input id="q_ship2" placeholder="Second yard, shop, or landing — optional"></div>
+          <fieldset class="field full addr" id="q_ship2_box">
+            <legend>Secondary ship-to <span class="addr-opt">(optional)</span></legend>
+            <div class="addr-grid">
+              <div class="field a-street"><label for="q_ship2_street">Street address</label><input id="q_ship2_street" autocomplete="section-ship2 shipping address-line1" placeholder="Second yard, shop, or landing"></div>
+              <div class="field a-city"><label for="q_ship2_city">City</label><input id="q_ship2_city" autocomplete="section-ship2 shipping address-level2"></div>
+              <div class="field a-state"><label for="q_ship2_state">State</label><select id="q_ship2_state" class="sizesel" autocomplete="section-ship2 shipping address-level1"><option value="">State</option><option>AL</option><option>AK</option><option>AZ</option><option>AR</option><option>CA</option><option>CO</option><option>CT</option><option>DE</option><option>DC</option><option>FL</option><option>GA</option><option>HI</option><option>ID</option><option>IL</option><option>IN</option><option>IA</option><option>KS</option><option>KY</option><option>LA</option><option>ME</option><option>MD</option><option>MA</option><option>MI</option><option>MN</option><option>MS</option><option>MO</option><option>MT</option><option>NE</option><option>NV</option><option>NH</option><option>NJ</option><option>NM</option><option>NY</option><option>NC</option><option>ND</option><option>OH</option><option>OK</option><option>OR</option><option>PA</option><option>RI</option><option>SC</option><option>SD</option><option>TN</option><option>TX</option><option>UT</option><option>VT</option><option>VA</option><option>WA</option><option>WV</option><option>WI</option><option>WY</option></select></div>
+              <div class="field a-zip"><label for="q_ship2_zip">ZIP</label><input id="q_ship2_zip" inputmode="numeric" autocomplete="section-ship2 shipping postal-code" maxlength="10" placeholder="42001"></div>
+            </div>
+          </fieldset>
         </div>
       </div>
 
@@ -2914,16 +2936,33 @@ const val = id => (document.getElementById(id).value || '').trim();
 /* Dec 21: every real account request emails the shop through the Formspree form, so a new sign-up
    never sits unseen in the Approvals queue. The password is never sent. A failed email never
    blocks the sign-up — the account already exists and still shows in Approvals. */
-/* Primary ship-to is entered as four boxes but stored as one line
-   ("Street, City, ST 12345") — accounts.ship_to, the sign-up and the email all expect one line. */
-function shipParts(){
+/* Billing, primary ship-to and secondary ship-to are each entered as four boxes
+   (street / city / state / ZIP) but stored and emailed as one line, "Street, City, ST 12345",
+   because accounts.ship_to, the sign-up and the email all expect one line. */
+const ADDR_KEYS = ['street','city','state','zip'];
+function addrParts(pfx){
   const g = id => { const e = document.getElementById(id); return e ? (e.value || '').trim() : ''; };
-  return { street: g('q_ship1_street'), city: g('q_ship1_city'), state: g('q_ship1_state'), zip: g('q_ship1_zip') };
+  return { street: g(pfx + '_street'), city: g(pfx + '_city'), state: g(pfx + '_state'), zip: g(pfx + '_zip') };
 }
-function shipLine(){
-  const p = shipParts();
+function addrLine(pfx){
+  const p = addrParts(pfx);
   const tail = [p.state, p.zip].filter(Boolean).join(' ');
   return [p.street, p.city, tail].filter(Boolean).join(', ');
+}
+const addrIds = pfx => ADDR_KEYS.map(k => pfx + '_' + k);
+const shipParts = () => addrParts('q_ship1');
+const shipLine  = () => addrLine('q_ship1');
+/* "Same as billing address": copies billing into the primary ship-to and keeps it in step */
+function syncSameAsBilling(){
+  const cb = document.getElementById('q_ship1_same'); if(!cb) return;
+  const box = document.getElementById('q_ship1_box');
+  ADDR_KEYS.forEach(k => {
+    const to = document.getElementById('q_ship1_' + k), from = document.getElementById('q_bill_' + k);
+    if(!to || !from) return;
+    if(cb.checked) to.value = from.value;
+    if(to.tagName === 'SELECT') to.disabled = cb.checked; else to.readOnly = cb.checked;
+  });
+  if(box) box.classList.toggle('is-same', cb.checked);
 }
 const ZIP_OK = z => /^\d{5}(-\d{4})?$/.test(z);
 function accountRequestPayload(confirmed){
@@ -2934,8 +2973,12 @@ function accountRequestPayload(confirmed){
     action: 'Sign in to the portal, open Approvals, pick a tier and tap Approve. Until then they see no prices and cannot order.',
     company: sel('q_company'), dba: sel('q_dba'), type_of_work: sel('q_type'),
     contact: sel('q_name'), title: sel('q_title'), email: sel('q_email').toLowerCase(), phone: sel('q_phone'),
-    ap_email: sel('q_ap'), billing_address: sel('q_bill'), ship_to: shipLine(), ship_to_street: shipParts().street, ship_to_city: shipParts().city,
-    ship_to_state: shipParts().state, ship_to_zip: shipParts().zip, ship_to_2: sel('q_ship2'),
+    ap_email: sel('q_ap'), billing_address: addrLine('q_bill'), billing_street: addrParts('q_bill').street, billing_city: addrParts('q_bill').city,
+    billing_state: addrParts('q_bill').state, billing_zip: addrParts('q_bill').zip,
+    ship_to: shipLine(), ship_to_street: shipParts().street, ship_to_city: shipParts().city,
+    ship_to_state: shipParts().state, ship_to_zip: shipParts().zip,
+    ship_to_2: addrLine('q_ship2'), ship_to_2_street: addrParts('q_ship2').street, ship_to_2_city: addrParts('q_ship2').city,
+    ship_to_2_state: addrParts('q_ship2').state, ship_to_2_zip: addrParts('q_ship2').zip,
     annual_spend: sel('q_spend'), domestic_only: sel('q_domestic'), tax_exempt: sel('q_exempt'), exemption_cert: sel('q_cert'),
     buys_most: sel('q_lines'), notes: sel('q_notes'),
     email_confirmed: !!confirmed, requested: new Date().toISOString(), portal: location.origin + location.pathname
@@ -2953,21 +2996,28 @@ function notifyAccountRequest(confirmed){
 
 async function submitRequest(){
   const demoForm = SB_DEMO || !sb;
-  const required = ['q_company','q_name','q_email','q_phone','q_bill','q_ship1_street','q_ship1_city','q_ship1_state','q_ship1_zip'].concat(demoForm ? [] : ['q_pw']);
+  syncSameAsBilling();
+  const required = ['q_company','q_name','q_email','q_phone'].concat(addrIds('q_bill'), addrIds('q_ship1'), demoForm ? [] : ['q_pw']);
   const missing = required.filter(id => !val(id));
   const okEmail = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(val('q_email'));
   const agreedTerms = document.getElementById('q_terms').checked;
   const err = document.getElementById('reqErr');
   const pw = (document.getElementById('q_pw') && document.getElementById('q_pw').value) || '';
-  const okZip = ZIP_OK(val('q_ship1_zip'));
-  if(missing.length || !okEmail || !okZip || !agreedTerms || (!demoForm && pw.length < 8)){
+  // secondary ship-to is optional, but once started all four boxes are needed
+  const ship2Started = addrIds('q_ship2').some(id => val(id));
+  const ship2Gap = ship2Started ? addrIds('q_ship2').find(id => !val(id)) : null;
+  const zipBoxes = ['q_bill_zip','q_ship1_zip'].concat(ship2Started && !ship2Gap ? ['q_ship2_zip'] : []);
+  const badZip = missing.length ? null : zipBoxes.find(id => !ZIP_OK(val(id)));
+  const okZip = !badZip;
+  if(missing.length || !okEmail || !okZip || ship2Gap || !agreedTerms || (!demoForm && pw.length < 8)){
     err.textContent = missing.length ? 'Fill in every field marked with an asterisk.'
       : !okEmail ? "That email address doesn't look right."
       : !okZip ? 'Enter a 5-digit ZIP code (or ZIP+4, like 42001-1234).'
+      : ship2Gap ? 'Finish the secondary ship-to (street, city, state and ZIP) or clear it.'
       : (!demoForm && pw.length < 8) ? 'Choose a password of at least 8 characters.'
       : 'Please acknowledge the credit card payment terms.';
     err.classList.remove('hidden');
-    const first = document.getElementById(missing[0] || (!okEmail ? 'q_email' : !okZip ? 'q_ship1_zip' : (!demoForm && pw.length < 8) ? 'q_pw' : 'q_terms'));
+    const first = document.getElementById(missing[0] || (!okEmail ? 'q_email' : !okZip ? badZip : ship2Gap ? ship2Gap : (!demoForm && pw.length < 8) ? 'q_pw' : 'q_terms'));
     if(first && first.focus) first.focus();
     return;
   }
@@ -2987,7 +3037,7 @@ async function submitRequest(){
     password: pw,
     options: { data: {
       company: val('q_company'), contact_name: val('q_name'), phone: val('q_phone'),
-      ship_to: shipLine(), ship_to_2: val('q_ship2')
+      ship_to: shipLine(), ship_to_2: addrLine('q_ship2')
     } }
   });
   submitBtn.disabled = false; submitBtn.textContent = 'Submit request';
@@ -3008,6 +3058,8 @@ async function submitRequest(){
 
 document.getElementById('pubRequest').onclick = showRequest;
 document.getElementById('reqSubmit').onclick = submitRequest;
+document.getElementById('q_ship1_same').onchange = syncSameAsBilling;
+addrIds('q_bill').forEach(id => { const e = document.getElementById(id); if(!e) return; e.addEventListener('input', syncSameAsBilling); e.addEventListener('change', syncSameAsBilling); });
 document.getElementById('loginRequest').onclick = e => { e.preventDefault(); showRequest(); };
 document.getElementById('reqBack').onclick = hideRequest;
 document.getElementById('reqDoneBack').onclick = hideRequest;

@@ -177,15 +177,30 @@ async function main() {
   await page.fill('#q_name', 'Test Person');
   await page.fill('#q_email', 'test@example.com');
   await page.fill('#q_phone', '555-555-5555');
-  await page.fill('#q_bill', '123 Main St');
-  // primary ship-to is four boxes: street / city / state / ZIP
-  const shipBoxes = await page.evaluate(() => ['q_ship1_street','q_ship1_city','q_ship1_state','q_ship1_zip'].map(id => {
-    const e = document.getElementById(id); const l = e && document.querySelector(`label[for="${id}"]`);
-    return { id, ok: !!e && e.required && !!l && e.getBoundingClientRect().height >= 44 };
-  }));
-  ok(shipBoxes.every(b => b.ok), `primary ship-to has its own required, labelled street/city/state/ZIP boxes: ${JSON.stringify(shipBoxes)}`);
-  const stateOpts = await page.$$eval('#q_ship1_state option', os => os.map(o => o.value));
-  ok(stateOpts[0] === '' && stateOpts.includes('KY') && stateOpts.includes('DC') && stateOpts.length === 52, `state list starts blank and has 50 states + DC: ${stateOpts.length - 1}`);
+  // billing, primary ship-to and secondary ship-to are all the same four boxes: street / city / state / ZIP
+  const addrBoxes = await page.evaluate(() => ['q_bill','q_ship1','q_ship2'].map(pfx => ({ pfx,
+    boxes: ['street','city','state','zip'].map(k => { const id = pfx + '_' + k, e = document.getElementById(id);
+      return { id, exists: !!e, req: !!e && e.required, label: !!document.querySelector(`label[for="${id}"]`), h: e ? Math.round(e.getBoundingClientRect().height) : 0 }; }) })));
+  const reqOk = (b, want) => b.boxes.every(x => x.exists && x.label && x.h >= 44 && x.req === want);
+  ok(reqOk(addrBoxes[0], true) && reqOk(addrBoxes[1], true), `billing and primary ship-to each have required, labelled street/city/state/ZIP boxes: ${JSON.stringify(addrBoxes.slice(0, 2))}`);
+  ok(reqOk(addrBoxes[2], false), `secondary ship-to has the same four boxes, optional: ${JSON.stringify(addrBoxes[2])}`);
+  const stateLists = await page.evaluate(() => ['q_bill_state','q_ship1_state','q_ship2_state'].map(id => [...document.getElementById(id).options].map(o => o.value).join(',')));
+  const stateOpts = stateLists[0].split(',');
+  ok(stateOpts[0] === '' && stateOpts.includes('KY') && stateOpts.includes('DC') && stateOpts.length === 52 && stateLists.every(l => l === stateLists[0]),
+    `all three state lists start blank and have the same 50 states + DC: ${stateOpts.length - 1}`);
+  await page.fill('#q_bill_street', '104 Buck Ln');
+  await page.fill('#q_bill_city', 'Paducah');
+  await page.selectOption('#q_bill_state', 'KY');
+  await page.fill('#q_bill_zip', '42001');
+  // "Same as billing" copies and locks the primary ship-to; unticking frees it
+  await page.check('#q_ship1_same');
+  const same = await page.evaluate(() => ({ line: shipLine(), ro: document.getElementById('q_ship1_street').readOnly, dis: document.getElementById('q_ship1_state').disabled }));
+  ok(same.line === '104 Buck Ln, Paducah, KY 42001' && same.ro && same.dis, `"Same as billing" copies billing into the primary ship-to and locks it: ${JSON.stringify(same)}`);
+  await page.fill('#q_bill_street', '106 Buck Ln');
+  ok(await page.evaluate(() => shipLine()) === '106 Buck Ln, Paducah, KY 42001', 'the primary ship-to follows billing while "Same as billing" is ticked');
+  await page.uncheck('#q_ship1_same');
+  ok(await page.evaluate(() => !document.getElementById('q_ship1_street').readOnly && !document.getElementById('q_ship1_state').disabled), 'unticking "Same as billing" lets the ship-to be edited again');
+  await page.fill('#q_bill_street', '104 Buck Ln');
   await page.fill('#q_ship1_street', '123 Main St');
   await page.fill('#q_ship1_city', 'Paducah');
   await page.selectOption('#q_ship1_state', 'KY');
@@ -198,19 +213,31 @@ async function main() {
     done: !document.getElementById('reqDone').classList.contains('hidden') }));
   ok(zipErr.shown && /ZIP/.test(zipErr.text) && zipErr.focus === 'q_ship1_zip' && !zipErr.done, `a 4-digit ZIP is rejected and focused: ${JSON.stringify(zipErr)}`);
   await page.fill('#q_ship1_zip', '42001');
+  // a half-filled secondary ship-to is refused; a cleared one is fine
+  await page.fill('#q_ship2_city', 'Cairo');
+  await page.click('#reqSubmit');
+  await page.waitForTimeout(80);
+  const s2Err = await page.evaluate(() => ({ text: document.getElementById('reqErr').textContent, focus: document.activeElement && document.activeElement.id,
+    done: !document.getElementById('reqDone').classList.contains('hidden') }));
+  ok(/secondary ship-to/i.test(s2Err.text) && s2Err.focus === 'q_ship2_street' && !s2Err.done, `a half-filled secondary ship-to is refused and focused: ${JSON.stringify(s2Err)}`);
+  await page.fill('#q_ship2_city', '');
   const vpReq = page.viewportSize();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(80);
   const phoneBoxes = await page.evaluate(() => {
-    const ids = ['q_bill','q_ship1_street','q_ship1_city','q_ship1_state','q_ship1_zip','q_ship2'];
+    const ids = ['q_bill','q_ship1','q_ship2'].flatMap(p => ['street','city','state','zip'].map(k => p + '_' + k));
+    const same = document.querySelector('label[for="q_ship1_same"]');
     return { bad: ids.map(id => { const e = document.getElementById(id), r = e.getBoundingClientRect();
       return { id, h: Math.round(r.height), fs: parseFloat(getComputedStyle(e).fontSize), right: Math.round(r.right) }; })
-      .filter(b => b.h < 44 || b.fs < 16 || b.right > 390), sw: document.documentElement.scrollWidth };
+      .filter(b => b.h < 44 || b.fs < 16 || b.right > 390), sw: document.documentElement.scrollWidth,
+      sameH: Math.round(same.getBoundingClientRect().height), sameFs: parseFloat(getComputedStyle(same).fontSize) };
   });
-  ok(!phoneBoxes.bad.length && phoneBoxes.sw <= 390, `address boxes on a 390px phone are 16px text, 44px tall, no sideways scroll: ${JSON.stringify(phoneBoxes)}`);
+  ok(!phoneBoxes.bad.length && phoneBoxes.sw <= 390 && phoneBoxes.sameH >= 44 && phoneBoxes.sameFs >= 16,
+    `all 12 address boxes and the "Same as billing" box on a 390px phone are 16px text, 44px tall, no sideways scroll: ${JSON.stringify(phoneBoxes)}`);
   await page.setViewportSize(vpReq);
-  const shipJoined = await page.evaluate(() => shipLine());
-  ok(shipJoined === '123 Main St, Paducah, KY 42001', `the four boxes join into one ship-to line: "${shipJoined}"`);
+  const joined = await page.evaluate(() => ({ bill: addrLine('q_bill'), ship: shipLine(), ship2: addrLine('q_ship2') }));
+  ok(joined.bill === '104 Buck Ln, Paducah, KY 42001' && joined.ship === '123 Main St, Paducah, KY 42001' && joined.ship2 === '',
+    `each block joins into one line (empty secondary stays empty): ${JSON.stringify(joined)}`);
   await page.click('#reqSubmit');
   await page.waitForSelector('#reqDone:not(.hidden)', { timeout: 3000 }).catch(() => {});
   const submitted = await page.$eval('#reqDone', el => !el.classList.contains('hidden'));
@@ -915,7 +942,9 @@ async function main() {
                    getSession: async () => ({ data: {} }), onAuthStateChange: () => {} } };
     const set = (id, v) => { const e = document.getElementById(id); if(e) e.value = v; };
     set('q_company', 'River Test Co'); set('q_name', 'Pat Tester'); set('q_email', 'Pat@RiverTest.com'); set('q_phone', '270-555-0100');
-    set('q_bill', '1 Main St, Paducah KY'); set('q_ship1_street', '2 Dock Rd'); set('q_ship1_city', 'Paducah'); set('q_ship1_state', 'KY'); set('q_ship1_zip', '42003'); set('q_pw', 'secret-pass-99'); set('q_notes', 'barge work');
+    set('q_bill_street', '1 Main St'); set('q_bill_city', 'Paducah'); set('q_bill_state', 'KY'); set('q_bill_zip', '42001');
+    set('q_ship2_street', '1150 Levee Rd'); set('q_ship2_city', 'Cairo'); set('q_ship2_state', 'IL'); set('q_ship2_zip', '62914');
+    set('q_ship1_street', '2 Dock Rd'); set('q_ship1_city', 'Paducah'); set('q_ship1_state', 'KY'); set('q_ship1_zip', '42003'); set('q_pw', 'secret-pass-99'); set('q_notes', 'barge work');
     document.getElementById('q_terms').checked = true;
     await submitRequest();
     await new Promise(r => setTimeout(r, 300));
@@ -926,10 +955,10 @@ async function main() {
   let mail = {}; try { mail = JSON.parse(acctMail ? acctMail.body : '{}'); } catch (e) {}
   ok(reqRes.signUps === 1 && reqRes.done, `a real account request creates the sign-up and shows the done screen: ${JSON.stringify(reqRes)}`);
   ok(!!acctMail && /xeaaalbb/.test(acctMail.url) && /^New account request — River Test Co/.test(mail._subject || ''), `a real account request is emailed to the shop: ${mail._subject}`);
-  ok(mail.email === 'pat@rivertest.com' && mail.phone === '270-555-0100' && mail.ship_to === '2 Dock Rd, Paducah, KY 42003' && mail.ship_to_city === 'Paducah' && mail.ship_to_state === 'KY' && mail.ship_to_zip === '42003' && mail.notes === 'barge work' && /Approvals/.test(mail.action || ''),
+  ok(mail.email === 'pat@rivertest.com' && mail.phone === '270-555-0100' && mail.ship_to === '2 Dock Rd, Paducah, KY 42003' && mail.ship_to_city === 'Paducah' && mail.ship_to_state === 'KY' && mail.ship_to_zip === '42003' && mail.billing_address === '1 Main St, Paducah, KY 42001' && mail.billing_zip === '42001' && mail.ship_to_2 === '1150 Levee Rd, Cairo, IL 62914' && mail.ship_to_2_state === 'IL' && mail.notes === 'barge work' && /Approvals/.test(mail.action || ''),
     `the email carries the contact details and says how to approve: ${JSON.stringify(mail).slice(0, 200)}`);
   const suMeta = await real.evaluate(() => (window.__signUps[0] && window.__signUps[0].options && window.__signUps[0].options.data) || {});
-  ok(suMeta.ship_to === '2 Dock Rd, Paducah, KY 42003', `the sign-up saves the joined ship-to line on the account: ${suMeta.ship_to}`);
+  ok(suMeta.ship_to === '2 Dock Rd, Paducah, KY 42003' && suMeta.ship_to_2 === '1150 Levee Rd, Cairo, IL 62914', `the sign-up saves both joined ship-to lines on the account: ${suMeta.ship_to} / ${suMeta.ship_to_2}`);
   ok(acctMail && !/secret-pass-99/.test(acctMail.body) && !('password' in mail) && !('q_pw' in mail), 'the password is never sent in the email');
   const failRes = await real.evaluate(async () => {
     const of = window.fetch; window.fetch = () => Promise.reject(new Error('offline'));

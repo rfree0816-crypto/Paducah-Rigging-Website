@@ -22,7 +22,7 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   replace both files (or regenerate the WebP from the PNG with Pillow, quality 85, method 6). `tests/e2e.spec.js` + `tests/run.js` = `npm test` (starts its
   own server on 8791; Formspree is stubbed). `db/` holds the Supabase SQL. A tracked `.tmp/`
   folder of earlier documents/mockups is not part of the site.
-- **Tests:** 343 passed, 0 failed (Dec 21). `db/verify.sh` (needs local Postgres): 35 passed. Keep them green before every push.
+- **Tests:** 353 passed, 0 failed (Dec 21). `db/verify.sh` (needs local Postgres): 35 passed. Keep them green before every push.
 - **Design (Dec 21):** navy #0B2545, slate #4A5568, field #F2F4F7, paper #FFFFFF, safety orange
   **#F5813A** (lightened from #F26B1D at the owner's request; hover `--amber-d` #E8701F). Orange is
   the primary action and arrows only; orange buttons carry navy type (5.92:1; hover 4.96:1). Where
@@ -67,6 +67,15 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   of the pre-rewrite history is in the owner's AI Drive:
   `phatrigging_full_history_backup_2026-12-21.bundle` (it contains the real prices — never push
   it). Never force-push again without the owner asking.
+- **Account approval (Dec 21):** `db/dec21-prices-approved-only.sql` has been run by the owner
+  (confirmed: anon gets "permission denied" for `my_prices` and `list_price`). Flow: customer fills
+  "Request an account" → Supabase account created unapproved → `notifyAccountRequest()` emails the
+  shop through the Formspree form `ACCOUNT_ENDPOINT` (subject "New account request — <company> —
+  approve in the portal"; every form field except the password; a failed email never blocks the
+  sign-up) → owner signs in with a real admin account (no `?demo=1`) → Approvals → pick tier →
+  Approve. Until approved, `awaitingApproval(u)` shows a steady "Awaiting approval" header, a
+  Pending banner, a pending note on the item card and cart (no "call" wording, no prices, no Add,
+  Place order disabled). The Approvals tab only appears for `accounts.role = 'admin'`.
 - **Hours confirmed by the owner (Dec 21):** Mon–Fri 7:00 am–5:00 pm CT, as already shown on the site.
 - **Still open:** owner inputs (wire-rope-clip WLL chart, stock counts, real product photos),
   light-hero test. Owner must run `db/dec21-prices-approved-only.sql` in Supabase (see Prices).

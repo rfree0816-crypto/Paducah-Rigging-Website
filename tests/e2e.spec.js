@@ -872,6 +872,69 @@ async function main() {
   ok(pend.priced === 0 && /prices and ordering unlock once your rep approves it/.test(pend.toast), `an unapproved account gets no prices and is told why: ${JSON.stringify(pend)}`);
   await anon.close();
 
+  // ---------- Dec 21: account requests email the shop; unapproved accounts see "awaiting approval" ----------
+  const real = await browser.newPage();
+  const posts = [];
+  await real.route('https://formspree.io/**', route => { posts.push({ url: route.request().url(), body: route.request().postData() || '' }); route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }); });
+  await real.goto(BASE);   // no ?demo=1: the real sign-up path
+  await real.waitForTimeout(300);
+  const reqRes = await real.evaluate(async () => {
+    window.__signUps = [];
+    sb = { auth: { signUp: async (o) => { window.__signUps.push(o); return { data: { session: null, user: { id: 'x' } }, error: null }; },
+                   getSession: async () => ({ data: {} }), onAuthStateChange: () => {} } };
+    const set = (id, v) => { const e = document.getElementById(id); if(e) e.value = v; };
+    set('q_company', 'River Test Co'); set('q_name', 'Pat Tester'); set('q_email', 'Pat@RiverTest.com'); set('q_phone', '270-555-0100');
+    set('q_bill', '1 Main St, Paducah KY'); set('q_ship1', '2 Dock Rd, Paducah KY'); set('q_pw', 'secret-pass-99'); set('q_notes', 'barge work');
+    document.getElementById('q_terms').checked = true;
+    await submitRequest();
+    await new Promise(r => setTimeout(r, 300));
+    return { signUps: window.__signUps.length, done: !document.getElementById('reqDone').classList.contains('hidden') };
+  });
+  await real.waitForTimeout(200);
+  const acctMail = posts.find(p => /New account request/.test(p.body));
+  let mail = {}; try { mail = JSON.parse(acctMail ? acctMail.body : '{}'); } catch (e) {}
+  ok(reqRes.signUps === 1 && reqRes.done, `a real account request creates the sign-up and shows the done screen: ${JSON.stringify(reqRes)}`);
+  ok(!!acctMail && /xeaaalbb/.test(acctMail.url) && /^New account request — River Test Co/.test(mail._subject || ''), `a real account request is emailed to the shop: ${mail._subject}`);
+  ok(mail.email === 'pat@rivertest.com' && mail.phone === '270-555-0100' && mail.ship_to === '2 Dock Rd, Paducah KY' && mail.notes === 'barge work' && /Approvals/.test(mail.action || ''),
+    `the email carries the contact details and says how to approve: ${JSON.stringify(mail).slice(0, 200)}`);
+  ok(acctMail && !/secret-pass-99/.test(acctMail.body) && !('password' in mail) && !('q_pw' in mail), 'the password is never sent in the email');
+  const failRes = await real.evaluate(async () => {
+    const of = window.fetch; window.fetch = () => Promise.reject(new Error('offline'));
+    document.getElementById('reqDone').classList.add('hidden'); document.getElementById('reqForm').classList.remove('hidden');
+    await submitRequest(); await new Promise(r => setTimeout(r, 200)); window.fetch = of;
+    return { done: !document.getElementById('reqDone').classList.contains('hidden'), signUps: window.__signUps.length };
+  });
+  ok(failRes.done && failRes.signUps === 2, `a failed email never blocks the sign-up: ${JSON.stringify(failRes)}`);
+
+  // unapproved real account
+  const pendUi = await real.evaluate(async () => {
+    const q = (res) => { const o = { select: () => o, eq: () => o, in: () => o, order: () => o, limit: () => o, single: () => Promise.resolve(res), then: (f, r) => Promise.resolve(res).then(f, r) }; return o; };
+    sb = { rpc: () => Promise.resolve({ data: [], error: null }),
+           from: (t) => t === 'accounts' ? q({ data: { email: 'pat@rivertest.com', company: 'River Test Co', tier: 'Standard', approved: false, role: 'customer', spend: 0 }, error: null }) : q({ data: [], error: null }),
+           auth: { signOut: async () => ({}) } };
+    await afterSignIn({ id: '00000000-0000-0000-0000-0000000000aa' });
+    view = 'catalog'; filter = 'Shackles'; render();
+    const card = document.querySelector('#view .order-card');
+    const out = { head: document.querySelector('#view .sechead').innerText, banner: !!document.querySelector('#view .pending-banner'),
+      cardPending: !!(card && card.querySelector('.pending-note')), cardCall: !!(card && card.querySelector('.noprice')), add: !!(card && card.querySelector('.addbtn')),
+      dollar: /\$\d/.test(document.getElementById('view').innerText) };
+    addToCart('PH-00150');
+    out.toast = (document.querySelector('.toast') || {}).textContent || ''; out.cart = me().cart.length;
+    const fs = getComputedStyle(document.querySelector('#view .pending-note')).fontSize; out.font = parseFloat(fs);
+    me().cart = [{ sku: 'PH-00150', qty: 1 }]; view = 'cart'; render();
+    out.cartPending = !!document.querySelector('#view .pending-note'); out.cartCall = !!document.querySelector('#view .noprice-cart');
+    out.place = (document.getElementById('placeOrder') || {}).disabled;
+    out.sw = document.documentElement.scrollWidth;
+    me().cart = []; document.getElementById('signOut').click();
+    return out;
+  });
+  ok(/Awaiting approval/.test(pendUi.head) && pendUi.banner && pendUi.cardPending && !pendUi.cardCall && !pendUi.add && !pendUi.dollar,
+    `an unapproved account sees a steady awaiting-approval message, not "call", and no prices: ${JSON.stringify(pendUi)}`);
+  ok(pendUi.cart === 0 && /waiting for approval/.test(pendUi.toast), `an unapproved account cannot add to the cart and is told why: ${pendUi.toast}`);
+  ok(pendUi.cartPending && !pendUi.cartCall && pendUi.place === true, `the cart says awaiting approval and will not place an order: ${JSON.stringify(pendUi)}`);
+  ok(pendUi.font >= 16, `the awaiting-approval note is at least 16px: ${pendUi.font}`);
+  await real.close();
+
   ok(pageErrors.length === 0, `no uncaught JS errors expected, got: ${JSON.stringify(pageErrors)}`);
 
   await browser.close();

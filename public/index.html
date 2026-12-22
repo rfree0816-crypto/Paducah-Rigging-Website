@@ -1593,6 +1593,10 @@ input,select,textarea{font-size:16px}
 #app .cartbar{border-left:0}
 /* approvals: selects sit on the same hairline as the rest */
 #app .tiersel,#app .admin-act select{border:1px solid var(--line);background:#fff}
+/* Dec 21: unapproved-account messages — calm, not an error */
+.pending-banner{margin:0 0 14px}
+.note.pending-note{color:var(--ink);background:var(--plate);border-left:4px solid var(--steel);padding:10px 12px;font-size:16px;line-height:1.45}
+.note.pending-note a,.pending-banner a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -2188,6 +2192,8 @@ function useSamplePrices(){
   }));
 }
 const isPreview = u => !!u && !u.id;
+const awaitingApproval = u => !!u && !!u.id && u.approved === false;   // real account, not approved yet
+const PENDING_LINE = 'Your account is waiting for approval. Prices and ordering unlock as soon as your rep approves it &mdash; questions? Call <a href="tel:+12704433953">(270)&nbsp;443-3953</a>.';
 const tierOf = spend => {
   try{
     const u = (typeof session !== 'undefined' && session) ? DB.accounts[session] : null;
@@ -2490,6 +2496,7 @@ function addToCart(sku){
   const box = document.querySelector(`.qty[data-sku="${sku}"]`);
   const qty = Math.min(MAXQTY, Math.max(1, parseInt(box ? box.value : 1) || 1));
   const u = me(), line = u.cart.find(l => l.sku === sku);
+  if(awaitingApproval(u)) return toast('Your account is waiting for approval — you can order once your rep approves it.');
   if(!hasPrice(byId(sku))) return toast('No online price for this item — call (270) 443-3953.');
   if(line) line.qty = Math.min(MAXQTY, line.qty + qty); else u.cart.push({sku, qty});
   save(); render(); toast(`${byId(sku).name} ×${qty} added`);
@@ -2527,7 +2534,8 @@ function orderCardHTML(cat, grp, u){
   return `<h4>${p.name}</h4>
       ${nameSub(p.name) ? `<div class="name-sub">${nameSub(p.name)}</div>` : ''}
       ${wllHTML(p)}
-      ${u && !hasPrice(p) ? `<p class="note noprice">No online price for this item &mdash; call <a href="tel:+12704433953">(270)&nbsp;443-3953</a>.</p>`
+      ${awaitingApproval(u) ? `<p class="note pending-note">${PENDING_LINE}</p>`
+      : u && !hasPrice(p) ? `<p class="note noprice">No online price for this item &mdash; call <a href="tel:+12704433953">(270)&nbsp;443-3953</a>.</p>`
       : u ? `
         <div class="price-row">
           <span class="price">${money(priced)}</span>
@@ -2737,7 +2745,8 @@ function openSearchHit(sku, signedIn){
 function catalogHTML(u){
   const t = tierOf(u.spend);
   return `<div class="sechead"><h3>Catalog</h3><div class="rule"></div>
-      <span class="mono" style="font-size:15px;color:var(--steel)">${ITEMS.length} items. ${(DEMO_MODE || isPreview(u)) ? '<b style="color:var(--oxide)">Preview account</b> — sample prices, not real pricing.' : 'Your ' + t.name + ' pricing.'}</span></div>
+      <span class="mono" style="font-size:15px;color:var(--steel)">${ITEMS.length} items. ${(DEMO_MODE || isPreview(u)) ? '<b style="color:var(--oxide)">Preview account</b> — sample prices, not real pricing.' : awaitingApproval(u) ? '<b>Awaiting approval</b> — prices show once your rep approves your account.' : 'Your ' + t.name + ' pricing.'}</span></div>
+    ${awaitingApproval(u) ? `<div class="notice pending-banner" role="status"><span class="notice-tag">Pending</span><span>${PENDING_LINE}</span></div>` : ''}
     <div class="catmain">
     <div class="searchrow">
       <label class="srlabel" for="catSearch">Find an item</label>
@@ -2838,6 +2847,33 @@ function hideRequest(){
 }
 const val = id => (document.getElementById(id).value || '').trim();
 
+/* Dec 21: every real account request emails the shop through the Formspree form, so a new sign-up
+   never sits unseen in the Approvals queue. The password is never sent. A failed email never
+   blocks the sign-up — the account already exists and still shows in Approvals. */
+function accountRequestPayload(confirmed){
+  const sel = id => { const e = document.getElementById(id); return e ? (e.value || '').trim() : ''; };
+  return {
+    _subject: 'New account request — ' + (sel('q_company') || 'no company given') + ' — approve in the portal',
+    kind: 'Account request',
+    action: 'Sign in to the portal, open Approvals, pick a tier and tap Approve. Until then they see no prices and cannot order.',
+    company: sel('q_company'), dba: sel('q_dba'), type_of_work: sel('q_type'),
+    contact: sel('q_name'), title: sel('q_title'), email: sel('q_email').toLowerCase(), phone: sel('q_phone'),
+    ap_email: sel('q_ap'), billing_address: sel('q_bill'), ship_to: sel('q_ship1'), ship_to_2: sel('q_ship2'),
+    annual_spend: sel('q_spend'), domestic_only: sel('q_domestic'), tax_exempt: sel('q_exempt'), exemption_cert: sel('q_cert'),
+    buys_most: sel('q_lines'), notes: sel('q_notes'),
+    email_confirmed: !!confirmed, requested: new Date().toISOString(), portal: location.origin + location.pathname
+  };
+}
+function notifyAccountRequest(confirmed){
+  if(!ACCOUNT_ENDPOINT) return;
+  try{
+    fetch(ACCOUNT_ENDPOINT, { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' },
+      body: JSON.stringify(accountRequestPayload(confirmed)) })
+      .then(r => { if(!r.ok) console.warn('Account request email rejected:', r.status); })
+      .catch(e => console.warn('Account request email failed:', e));
+  }catch(e){ console.warn('Account request email failed:', e); }
+}
+
 async function submitRequest(){
   const demoForm = SB_DEMO || !sb;
   const required = ['q_company','q_name','q_email','q_phone','q_bill','q_ship1'].concat(demoForm ? [] : ['q_pw']);
@@ -2882,6 +2918,7 @@ async function submitRequest(){
     return;
   }
   const confirmed = !!(data && data.session);
+  notifyAccountRequest(confirmed);
   document.getElementById('reqEcho').textContent = confirmed
     ? 'Account created for ' + val('q_company') + ' — your rep will review and approve it. You can sign in now.'
     : 'Check your email at ' + val('q_email') + ' to confirm the address, then sign in.';
@@ -3270,7 +3307,8 @@ function cartHTML(u){
           <input type="checkbox" id="agreeBox" ${agreed?'checked':''}>
           <label for="agreeBox">I am authorized to bind ${u.company}, and I accept the Statement of Work and Terms of Sale, including the limitation of liability, the inspection and rated-capacity provisions, and the card authorization terms.</label>
         </div>
-        ${T.unpriced ? `<p class="note err noprice-cart" role="status">${T.unpriced} item${T.unpriced===1?' has':'s have'} no online price and ${T.unpriced===1?'is':'are'} not in this total. Remove ${T.unpriced===1?'it':'them'} to order online, or request a quote below.</p>` : ''}
+        ${awaitingApproval(u) ? `<p class="note pending-note" role="status">${PENDING_LINE}</p>`
+        : T.unpriced ? `<p class="note err noprice-cart" role="status">${T.unpriced} item${T.unpriced===1?' has':'s have'} no online price and ${T.unpriced===1?'is':'are'} not in this total. Remove ${T.unpriced===1?'it':'them'} to order online, or request a quote below.</p>` : ''}
         ${isPreview(u) ? '<p class="note sample-note">Preview account &mdash; sample prices, not real pricing.</p>' : ''}
         <button class="btn btn-y wide" id="placeOrder" ${agreed && !T.unpriced?'':'disabled'}>Place order</button>
         ${agreed || T.unpriced?'':'<p class="note" style="text-align:center;margin-top:8px">Accept the terms to place the order.</p>'}
@@ -3550,7 +3588,7 @@ function adminHTML(u){
     : `<p class="muted">No approved accounts yet.</p>`;
   return `<div class="sechead"><h3>Approvals</h3><div class="rule"></div>
       <button class="btn btn-ghost" data-admin-reload>Refresh</button></div>
-    <p class="muted" style="margin-bottom:14px">New accounts cannot place an order until one is approved. Set the tier they start at, then approve.</p>
+    <p class="muted" style="margin-bottom:14px">New accounts see no prices and cannot order until approved. Each request is also emailed to the shop. Set the tier they start at, then approve.</p>
     <div class="sechead"><h4>Waiting for approval · ${P.length}</h4><div class="rule"></div></div>
     ${pend}
     <div class="sechead"><h4>Approved accounts · ${A.length}</h4><div class="rule"></div></div>

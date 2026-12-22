@@ -22,7 +22,7 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   replace both files (or regenerate the WebP from the PNG with Pillow, quality 85, method 6). `tests/e2e.spec.js` + `tests/run.js` = `npm test` (starts its
   own server on 8791; Formspree is stubbed). `db/` holds the Supabase SQL. A tracked `.tmp/`
   folder of earlier documents/mockups is not part of the site.
-- **Tests:** 366 passed, 0 failed (Dec 22). `db/verify.sh` (needs local Postgres): 35 passed. Keep them green before every push.
+- **Tests:** 372 passed, 0 failed (Dec 22). `db/verify.sh` (needs local Postgres): 35 passed. Keep them green before every push.
 - **Design (Dec 21):** navy #0B2545, slate #4A5568, field #F2F4F7, paper #FFFFFF, safety orange
   **#F5813A** (lightened from #F26B1D at the owner's request; hover `--amber-d` #E8701F). Orange is
   the primary action and arrows only; orange buttons carry navy type (5.92:1; hover 4.96:1). Where
@@ -96,6 +96,12 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   `python3 docs/brand/build_board.py` (renders the page from `concepts.json`). The site still
   uses its current text header. Do not swap in a logo until the owner picks one.
 - **Hours confirmed by the owner (Dec 21):** Mon–Fri 7:00 am–5:00 pm CT, as already shown on the site.
+- **Split primary ship-to (Dec 22, owner request):** the account request form's primary ship-to is
+  four boxes: `q_ship1_street`, `q_ship1_city`, `q_ship1_state` (a 50-state + DC dropdown) and
+  `q_ship1_zip` (5 digits or ZIP+4; anything else is refused and the box is focused). `shipLine()`
+  joins them as "Street, City, ST 12345" and that one line is what the sign-up saves to
+  `accounts.ship_to`. No database change was needed. The email also carries `ship_to_street/city/state/zip`.
+  Billing and secondary ship-to are still single boxes. Panel inputs on phones are now 16px / 44px.
 - **Owner decisions (Dec 22):** do NOT show stock counts (the site has none today; keep it that
   way, and the "in stock" wording stays generic). Order of work: dial in the website and final
   products FIRST, then connect the bought domain, then Stripe. Do not start the domain or Stripe

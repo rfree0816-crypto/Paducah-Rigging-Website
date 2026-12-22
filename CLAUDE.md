@@ -88,6 +88,13 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   luminance-only levels, shadow lift, +6% saturation, light clarity and sharpening. Sling colour
   codes checked: hue moved 5 degrees or less. Still no real photo for: Hoists, Chain, Wire rope clips, Master
   links, Binders, Snatch blocks, Wedge sockets, Tie-downs, Safety (see the shot list).
+- **Logo concepts (Dec 22, first round, nothing picked yet):** brand board at `docs/brand/index.html`
+  (live: `/docs/brand/`, noindex). Six concepts: 1 Shackle, 2 Load tag, 3 Crane hook, 4 Seal,
+  5 Chain links, 6 Hazard bar. Each comes in primary/reverse/mono, plus a square mark, in
+  `docs/brand/svg/` (36 SVGs, all lettering outlined to paths, so no font is needed to open them).
+  To rebuild: `python3 docs/brand/src/brand_build.py` (needs fontTools; reads `public/fonts/`) and then
+  `python3 docs/brand/build_board.py` (renders the page from `concepts.json`). The site still
+  uses its current text header. Do not swap in a logo until the owner picks one.
 - **Hours confirmed by the owner (Dec 21):** Mon–Fri 7:00 am–5:00 pm CT, as already shown on the site.
 - **Still open:** owner inputs (wire-rope-clip WLL chart, stock counts, real product photos),
   light-hero test. Owner must run `db/dec21-prices-approved-only.sql` in Supabase (see Prices).

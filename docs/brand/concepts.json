@@ -1,0 +1,33 @@
+[
+ {
+  "id": "1",
+  "name": "Shackle",
+  "blurb": "An anchor shackle as the mark: the part every rigger knows on sight, in your navy with an orange pin. Two-line wordmark so it stacks neatly on a truck door or shirt."
+ },
+ {
+  "id": "2",
+  "name": "Load tag",
+  "blurb": "The whole name sits on a sling ID tag, grommet hole and all. Reads as \"certified, inspected, tagged\" \u2014 strong on labels, invoices and packing slips."
+ },
+ {
+  "id": "3",
+  "name": "Crane hook",
+  "blurb": "An orange crane hook with its safety latch beside a one-line wordmark. The most \"lifting\" of the six; the hook alone makes a clean app icon."
+ },
+ {
+  "id": "4",
+  "name": "Seal",
+  "blurb": "A round shop seal with the shackle in the middle and Paducah, Kentucky on the ring. Feels established and local \u2014 good for stickers, hats and mill-cert stamps.",
+  "bar_note": "The seal is too detailed to read at top-bar height. On the site we'd pair the PR mark with a plain wordmark and save the full seal for stickers, hats and stamps."
+ },
+ {
+  "id": "5",
+  "name": "Chain links",
+  "blurb": "Two interlocked links, navy into orange: two things held together. The quietest option, with a product-line line underneath."
+ },
+ {
+  "id": "6",
+  "name": "Hazard bar",
+  "blurb": "Big, blunt wordmark with a safety-stripe bar under it, like stencil on a beam. Loudest on a sign or banner; the stripe tile works as the favicon."
+ }
+]

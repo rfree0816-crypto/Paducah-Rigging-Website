@@ -96,10 +96,17 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   `python3 docs/brand/build_board.py` (renders the page from `concepts.json`). The site still
   uses its current text header. Do not swap in a logo until the owner picks one.
 - **Hours confirmed by the owner (Dec 21):** Mon–Fri 7:00 am–5:00 pm CT, as already shown on the site.
-- **Still open:** owner inputs (wire-rope-clip WLL chart, stock counts, real product photos),
-  light-hero test, logo pick (docs/brand/), GitHub Support purge of old price commits + close PR #1.
+- **Owner decisions (Dec 22):** do NOT show stock counts (the site has none today; keep it that
+  way, and the "in stock" wording stays generic). Order of work: dial in the website and final
+  products FIRST, then connect the bought domain, then Stripe. Do not start the domain or Stripe
+  until the owner says so.
+- **PR #1 closed without merging (Dec 22);** its `refs/pull/1/merge` is gone. Old commits (e.g.
+  `7274d90`) still open by SHA until GitHub Support purges them. The owner has to send that request.
+- **Still open:** owner to test a real order and an account request (check both emails arrive),
+  real product photos (shot list), wire-rope-clip WLL chart, logo pick (owner undecided,
+  docs/brand/), light-hero test, GitHub Support purge. Later: custom domain, then Stripe.
   `db/dec21-prices-approved-only.sql` has been run by the owner. Username rename to `rfree0816`
-  done Dec 22; Supabase URLs updated by the owner and sign-in confirmed working.
+  done Dec 22; every external link updated by the owner; Supabase URLs updated and sign-in confirmed.
   Signed-in phone catalog load is ~1.2 MB after the WebP switch (was ~3.8 MB); the biggest
   remaining pieces are `index.html` itself (~390 KB) and supabase-js from the CDN (~134 KB).
 

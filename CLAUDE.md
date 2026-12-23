@@ -105,7 +105,13 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   as "Street, City, ST 12345", and that one line is what the sign-up saves to `accounts.ship_to` /
   `ship_to_2`. No database change was needed. The email carries each line plus its separate parts.
   Panel inputs on phones are 16px / 44px.
-- **Card at checkout (Dec 22), NOT fixed yet, waiting on the owner:** for real accounts the card boxes
+- **Live database gap found Dec 22:** `db/dec21-quotes-status.sql` was never run on the live
+  Supabase. A probe with the anon key confirmed `set_order_status` and `request_quote` do not
+  exist and the `quotes` table is missing. Until the owner runs it, the admin order Status dropdown
+  (including Cancel) and the customer "Request a quote" button both fail for real accounts. It is
+  now step 6c in `db/SUPABASE-SETUP.md`, and it was checked on local Postgres: it runs clean and is
+  safe to re-run. Workaround for cancelling: Supabase Table Editor → `orders` → set `status` to `cancelled`.
+- **Card at checkout (Dec 22), ON HOLD by owner ("lets wait on cc"):** for real accounts the card boxes
   are ignored and `place_order` does not check for a card, so a test order with no card went through.
   Proposed: an admin-only "card verified" flag on accounts, enforced inside `place_order`; remove
   the fake card boxes; Stripe later sets the flag. The owner still has to say yes, and say how the

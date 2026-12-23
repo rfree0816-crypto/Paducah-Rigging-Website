@@ -99,6 +99,16 @@ request form, so "signed in" is not enough: after this file, `list_price` can't 
 directly by anyone, and the page gets prices from `my_prices()`, which returns them only
 to **approved** accounts.
 
+## 6c. Order status and quote requests (Dec 21; added to this guide Dec 22)
+
+Run `db/dec21-quotes-status.sql` once. It adds:
+
+- `set_order_status()`: the **Status** dropdown on each order under Approvals → Recent orders
+  (Received / Confirmed / In production / Shipped / **Cancelled**). Only admins can use it.
+- `request_quote()` and the `quotes` / `quote_lines` tables: the **Request a quote** button.
+
+Without this file, both of those fail on the live site. It drops nothing and is safe to run again.
+
 ## 7. Verify before trusting it
 
 ```bash

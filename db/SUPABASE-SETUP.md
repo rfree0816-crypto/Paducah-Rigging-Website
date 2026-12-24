@@ -149,3 +149,11 @@ Last run: **29 passed, 0 failed.**
 
 - **Card payments.** Waiting on real weights; freight is still estimated, so a charged total would be a guess. Order → rep confirms freight → payment link is the honest path.
 - **The custom domain.** Deliberately deferred.
+
+### 6d. Lighting items (Dec 24)
+
+Run `db/dec24-lighting.sql` once in the SQL Editor (New query). It adds the 15 Lighting SKUs
+(PH-00600 … PH-00614) that the site lists in its Lighting category. `request_quote()` only accepts
+SKUs that exist in `public.items`, so without this step "Request a quote" on a cart holding a light
+fails. `list_price` is a 0.00 placeholder (the column is NOT NULL) and is never shown: the site
+treats every Lighting SKU as quote-only. Do not enter prices for them.

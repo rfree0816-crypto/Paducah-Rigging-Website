@@ -3,7 +3,7 @@
 Context for continuing this project. Written at handoff from a chat session
 where the prototype was built. Read this before changing anything.
 
-## Current state — updated Dec 21, 2026
+## Current state — updated Dec 24, 2026
 
 Read this section first. The rest of the file is the original handoff and still holds for data
 provenance, safety rules and commercial decisions, but its counts and "next steps" are older.
@@ -16,13 +16,16 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   `purchasing@ohioovalleyfab.com` / `demo` are customers.
 - **Files:** `public/index.html` is still the whole site (one file, ~400 KB, no build step).
   `public/fonts/` holds 10 self-hosted font files; `public/images/gallery/<category>/01.webp` are
-  the 14 tile photos (all 600×450, transparent, WebP q85 — 484 KB total vs 3.1 MB as PNG). The
+  the 15 tile photos (all 600×450, transparent, WebP q85 — 484 KB total vs 3.1 MB as PNG). The
   matching `01.png` files stay as the fallback for browsers without WebP: `photoHTML()` falls from
   `.webp` to `.png`, and the landing/home tiles use `galFallback()`. If you replace a photo,
-  replace both files (or regenerate the WebP from the PNG with Pillow, quality 85, method 6). `tests/e2e.spec.js` + `tests/run.js` = `npm test` (starts its
-  own server on 8791; Formspree is stubbed). `db/` holds the Supabase SQL. A tracked `.tmp/`
+  replace both files (or regenerate the WebP from the PNG with Pillow, quality 85, method 6). `public/images/lights/` holds the 8 Glamox lighting photos (WebP + PNG, 600×450, transparent, trimmed
+  from the Glamox product pages; `ITEM_PHOTOS` maps part number → file and `photoHTML()` tries it first).
+  The repo-root `images/` folder is a real duplicate of `public/images/` (Pages serves the root): when you
+  add an image under `public/images/`, copy it into `images/` too or the live root paths 404.
+  `tests/e2e.spec.js` + `tests/run.js` = `npm test` (starts its own server on 8791; Formspree is stubbed). `db/` holds the Supabase SQL. A tracked `.tmp/`
   folder of earlier documents/mockups is not part of the site.
-- **Tests:** 377 passed, 0 failed (Dec 22). `db/verify.sh` (needs local Postgres): 35 passed. Keep them green before every push.
+- **Tests:** 416 passed, 0 failed (Dec 24). `db/verify.sh` (needs local Postgres): 35 passed. Keep them green before every push.
 - **Design (Dec 21):** navy #0B2545, slate #4A5568, field #F2F4F7, paper #FFFFFF, safety orange
   **#F5813A** (lightened from #F26B1D at the owner's request; hover `--amber-d` #E8701F). Orange is
   the primary action and arrows only; orange buttons carry navy type (5.92:1; hover 4.96:1). Where
@@ -37,7 +40,7 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   cleared Dec 21) — do not re-add it unless asked. The walkthrough document that had a quick-order
   step is not in this repo; if the owner sends it, cut that step.
 - **Photo shot list:** `docs/photo-shot-list.html` + `docs/photo-shot-list.pdf` — one Letter page,
-  33 numbered shots generated from the live catalog (14 line-card photos + 19 sub-tab photos), with
+  33 numbered shots generated from the live catalog (14 line-card photos + 19 sub-tab photos — made before Lighting was added, so it has no Lighting shots), with
   tick boxes. Live at `…/docs/photo-shot-list.pdf`. The older `phatrigging-photo-shotlist.csv`
   predates the category cuts (lists 18 lines incl. Deck fittings, Turnbuckles, Tools, Barge & marine,
   Shop supplies) — treat the one-pager as current.
@@ -109,9 +112,23 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   A probe with the anon key now gets "permission denied" from `set_order_status`, `request_quote` and
   `quotes`, so they exist and are locked to signed-in users. Before the run they came back "not found".
   The admin Status dropdown (including Cancel) and "Request a quote" now work for real accounts.
-- **Lighting products (Dec 22, idea only, nothing added):** the owner shared a Glamox / Aqua Signal
-  marine lighting brochure. There is no sales data, so recommendations are by fit only. Waiting on the
-  owner: dealer status, part numbers, photo rights, and which products to add.
+- **Lighting category live (Dec 24): 15 Glamox marine lights, quote-only.** New 15th category
+  `Lighting` with four groups: Floodlights (PH-00600 RLX C G2 80W 100–277 VAC, PH-00601 RLX C G2 80W
+  24 VDC 40°, PH-00602 RLX D G3 240W), Searchlights (PH-00603 SL1 LED black with grid, PH-00604 SL2
+  LED white), Navigation lights (Series 60 masthead 24 VDC PH-00605, masthead 115/230 VAC PH-00606,
+  stern PH-00607, starboard PH-00608, port PH-00609; Series 61 masthead PH-00610, starboard
+  PH-00611, port PH-00612), Hazardous area (PH-00613 RLX CxZ1.21 80W Zone 1, PH-00614 RLX DxZ1.21
+  160W Zone 1). Each item carries `quote: true`, no price/list, its `specs` rows (watts, voltage,
+  beam, lumens, beam angle, IP/approval, part number), `wtSrc` (Glamox weight in kg → lb) and its own
+  photo. Quote-only behaviour: `quoteOnly(p)` — the card and the specs table show "Quote" and an
+  **Add to quote** button (same `addToCart`), no sample price for preview accounts and no `my_prices`
+  lookup; the cart marks the line **Quoted**, Place order stays disabled, and Request a quote sends
+  `Q-…` with status "Quote requested". Notes carry the warning that the hazardous-area lights are
+  ATEX/IECEx Zone 1 (not confirmed UL Class I Div 2 for US vessels). Catalog is now 387 items / 15
+  categories. **Owner must run `db/dec24-lighting.sql` once** (setup step 6d): `request_quote()`
+  only accepts SKUs present in `public.items`; the script inserts the 15 rows with `list_price 0`
+  (placeholder, NOT NULL) and never touches prices on re-run. Until then a real account's quote
+  request with a light in it fails (the preview path works without it).
 - **Card at checkout (Dec 22), ON HOLD by owner ("lets wait on cc"):** for real accounts the card boxes
   are ignored and `place_order` does not check for a card, so a test order with no card went through.
   Proposed: an admin-only "card verified" flag on accounts, enforced inside `place_order`; remove
@@ -123,9 +140,9 @@ provenance, safety rules and commercial decisions, but its counts and "next step
   until the owner says so.
 - **PR #1 closed without merging (Dec 22);** its `refs/pull/1/merge` is gone. Old commits (e.g.
   `7274d90`) still open by SHA until GitHub Support purges them. The owner has to send that request.
-- **Still open:** owner to test a real order and an account request (check both emails arrive),
-  real product photos (shot list), wire-rope-clip WLL chart, logo pick (owner undecided,
-  docs/brand/), light-hero test, GitHub Support purge. Later: custom domain, then Stripe.
+- **Still open:** owner to run `db/dec24-lighting.sql` (step 6d) and send a test quote request with a
+  light; real product photos (shot list), wire-rope-clip WLL chart, logo pick (owner undecided,
+  docs/brand/), light-hero test (`?hero=light` preview), GitHub Support purge. Later: custom domain, then Stripe.
   `db/dec21-prices-approved-only.sql` has been run by the owner. Username rename to `rfree0816`
   done Dec 22; every external link updated by the owner; Supabase URLs updated and sign-in confirmed.
   Signed-in phone catalog load is ~1.2 MB after the WebP switch (was ~3.8 MB); the biggest

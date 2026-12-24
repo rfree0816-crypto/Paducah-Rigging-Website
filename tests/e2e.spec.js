@@ -577,7 +577,7 @@ async function main() {
     toggle: !!document.getElementById('navToggle').offsetParent,
     tileY: Math.round(document.querySelector('#view .tile').getBoundingClientRect().top + scrollY),
     strip: !!document.querySelector('#acctHeader .acctstrip'),
-    dupCount: (document.querySelector('#view').innerText.match(/372 catalog items/g) || []).length
+    dupCount: (document.querySelector('#view').innerText.match(/387 catalog items/g) || []).length
   }));
   ok(dTop.nav && !dTop.toggle, 'desktop keeps the full nav row and hides the phone Menu button');
   ok(dTop.tileY <= 480, `desktop first product tile is higher up now (y=${dTop.tileY})`);
@@ -622,7 +622,7 @@ async function main() {
     const imgs = [...document.querySelectorAll('#view .tile .art img.photo')].map(i => Math.round(i.getBoundingClientRect().height));
     return { n: imgs.length, min: Math.min(...imgs), max: Math.max(...imgs) };
   });
-  ok(tileM.n === 14 && tileM.min === 240 && tileM.max === 240, `all 14 product-line tiles share the same 240px photo frame: ${JSON.stringify(tileM)}`);
+  ok(tileM.n === 15 && tileM.min === 240 && tileM.max === 240, `all 15 product-line tiles share the same 240px photo frame: ${JSON.stringify(tileM)}`);
 
   const againSetup = await page.evaluate(() => {
     const u = me(); const a = ITEMS[0].upn, b = ITEMS[1].upn;
@@ -804,7 +804,7 @@ async function main() {
     const loads = await Promise.all(srcs.map(src => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth); i.onerror = () => r(0); i.src = src; })));
     return { n: srcs.length, allWebp: srcs.every(x => /\.webp$/.test(x)), bad: srcs.filter((x, k) => !loads[k]) };
   });
-  ok(gal.n === 14 && gal.allWebp && gal.bad.length === 0, `all 14 gallery photos are WebP and load: ${JSON.stringify(gal)}`);
+  ok(gal.n === 15 && gal.allWebp && gal.bad.length === 0, `all 15 gallery photos are WebP and load: ${JSON.stringify(gal)}`);
   const sizes = await page.evaluate(async () => {
     let w = 0, p = 0;
     for (const a of Object.values(GALLERY)) {
@@ -838,7 +838,7 @@ async function main() {
   const src = await page.evaluate(async () => (await (await fetch('index.html')).text()));
   const itemsJson = (src.match(/const ITEMS = (\[[\s\S]*?\]);\n/) || [])[1] || '[]';
   const rawItems = JSON.parse(itemsJson);
-  ok(rawItems.length === 372 && rawItems.every(i => !('price' in i) && !('list' in i)), `the page source ships 372 items with no price or list field: ${rawItems.length}`);
+  ok(rawItems.length === 387 && rawItems.every(i => !('price' in i) && !('list' in i)), `the page source ships 387 items with no price or list field: ${rawItems.length}`);
   ok(!/"price"\s*:\s*[0-9]/.test(src) && !/"list"\s*:\s*[0-9]/.test(src), 'no "price": or "list": number appears anywhere in the page source');
   const hist = JSON.parse((src.match(/const DEMO_HISTORY = (\{[\s\S]*?\});\n/) || [])[1] || '{}');
   ok(Object.values(hist).flat().every(o => o.total === 0 && o.pts === 0 && o.sample === true), 'the sample order history stores no totals or points (both are worked out from sample prices)');
@@ -858,7 +858,7 @@ async function main() {
     const p = CATALOG.find(x => x.sku === 'PH-00150');
     return { src: PRICE_SOURCE, priced: CATALOG.filter(hasPrice).length, same: p.list === samplePrice(p), head: document.querySelector('#view .sechead').innerText,
       card: !!document.querySelector('#view .sample-note'), price: (document.querySelector('#view .order-card .price') || {}).textContent || '' }; });
-  ok(pvw.src === 'sample' && pvw.priced === 372 && pvw.same, `a preview sign-in fills every item with a sample price: ${JSON.stringify(pvw)}`);
+  ok(pvw.src === 'sample' && pvw.priced === 372 && pvw.same, `a preview sign-in fills every priced item with a sample price: ${JSON.stringify(pvw)}`);
   ok(/Preview account/.test(pvw.head) && /sample prices/.test(pvw.head) && pvw.card && /^\$[0-9]/.test(pvw.price), `preview screens say the prices are samples: ${JSON.stringify(pvw)}`);
   const hist2 = await anon.evaluate(() => { const a = DB.accounts['ops@midsouthcrane.com']; const o = a.orders.find(x => x.sample); return o ? o.total : -1; });
   ok(hist2 > 0, `sample order history totals are worked out from the sample prices: ${hist2}`);
@@ -1081,6 +1081,67 @@ async function main() {
   ok(/shop-shackles\.jpg$/.test(fbj.main) && fbj.mainW > 0 && /shop-shackles\.jpg$/.test(fbj.thumb), `with WebP blocked the shop photo and its thumbnail fall back to JPG: ${JSON.stringify(fbj)}`);
   ok(fbj.floor.length === 3 && fbj.floor.every(x => /\.jpg:\d+$/.test(x) && !/:0$/.test(x)), `with WebP blocked the shop-floor strip shows the JPGs: ${JSON.stringify(fbj.floor)}`);
   await nj.close();
+
+
+  // ---------- Dec 24: Lighting category — Glamox marine lights, quote-only ----------
+  const lt = await browser.newPage();
+  const ltErrs = [];
+  lt.on('pageerror', e => ltErrs.push(e.message));
+  await lt.route('https://formspree.io/**', r => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) }));
+  await lt.goto(BASE + (BASE.includes('?') ? '&' : '?') + 'demo=1');
+  await lt.waitForTimeout(400);
+  const litMeta = await lt.evaluate(() => {
+    const m = CATS_META.find(c => c.name === 'Lighting');
+    const items = ITEMS.filter(i => i.cat === 'Lighting');
+    return { meta: m, n: items.length, quote: items.every(i => i.quote === true), noPriceField: items.every(i => !('price' in i) && i.list === null),
+      grps: [...new Set(items.map(i => i.grp))], gal: (GALLERY.Lighting || [])[0], photos: items.every(i => !!ITEM_PHOTOS[i.upn]), total: ITEMS.length, cats: CATS_META.length };
+  });
+  ok(litMeta.meta && litMeta.meta.art === 'light' && litMeta.meta.count === 15 && litMeta.n === 15, `Lighting is the 15th category with 15 lights: ${JSON.stringify(litMeta.meta)} / ${litMeta.n}`);
+  ok(litMeta.total === 387 && litMeta.cats === 15, `the catalog is 387 items across 15 categories: ${litMeta.total} / ${litMeta.cats}`);
+  ok(litMeta.quote && litMeta.noPriceField, 'every light is flagged quote-only and carries no price or list field');
+  ok(litMeta.grps.join('|') === 'Floodlights|Searchlights|Navigation lights|Hazardous area', `the four light groups: ${litMeta.grps.join('|')}`);
+  ok(litMeta.gal === 'images/gallery/lighting/01.webp' && litMeta.photos, `Lighting has its gallery photo and every light has its own photo: ${litMeta.gal}`);
+  const litImg = await lt.evaluate(async () => {
+    const srcs = [...new Set(Object.values(ITEM_PHOTOS))];
+    const pngs = srcs.map(s => s.replace(/\.webp$/, '.png'));
+    const size = src => new Promise(r => { const i = new Image(); i.onload = () => r(i.naturalWidth + 'x' + i.naturalHeight); i.onerror = () => r('0'); i.src = src; });
+    const out = {};
+    for (const s of srcs.concat(pngs)) out[s] = await size(s);
+    return out;
+  });
+  ok(Object.entries(litImg).every(([k, v]) => v === '600x450'), `every light photo (WebP and PNG fallback) loads at 600x450: ${JSON.stringify(litImg)}`);
+
+  // sign in as a preview customer: lights stay unpriced
+  await lt.evaluate(() => { document.getElementById('email').value = 'ops@midsouthcrane.com'; document.getElementById('pw').value = 'demo'; });
+  await lt.evaluate(() => signIn());
+  await lt.waitForTimeout(500);
+  const litView = await lt.evaluate(() => {
+    view = 'catalog'; filter = 'Lighting'; search = ''; render();
+    const card = document.querySelector('#view .order-card');
+    const txt = card ? card.innerText : '';
+    return { subtabs: [...document.querySelectorAll('#view .subtab')].map(b => b.textContent).join('|'), addQuote: /Add to quote/i.test(txt),
+      quoteText: /Priced by quote/i.test(txt), priceRow: !!document.querySelector('#view .order-card .price-row'),
+      pricedInCat: ITEMS.filter(i => i.cat === 'Lighting' && hasPrice(i)).length, samplePriced: CATALOG.filter(hasPrice).length,
+      photo: (document.querySelector('#view .order-picker img.photo') || { getAttribute: () => '' }).getAttribute('src'),
+      all: document.querySelector('#view').innerText.match(/387 catalog items/) ? true : false };
+  });
+  ok(litView.subtabs === 'Floodlights|Searchlights|Navigation lights|Hazardous area', `the Lighting page shows its four group tabs: ${litView.subtabs}`);
+  ok(litView.addQuote && litView.quoteText && !litView.priceRow, `a light's card says it is priced by quote and offers Add to quote, with no price row: ${JSON.stringify(litView)}`);
+  ok(litView.pricedInCat === 0 && litView.samplePriced === 372, `even a preview sign-in leaves the 15 lights unpriced (372 priced items): ${litView.pricedInCat} / ${litView.samplePriced}`);
+  ok(/images\/lights\/rlx-c-g2\.webp$/.test(litView.photo), `the first floodlight shows its own Glamox photo: ${litView.photo}`);
+  const litPh = await lt.evaluate(() => { const d = document.createElement('div'); d.innerHTML = photoHTML('Lighting', 'Searchlights', 'PH-00603'); return d.querySelector('img.photo').getAttribute('src'); });
+  ok(litPh === 'images/lights/sl1-searchlight.webp', `choosing the SL1 changes the photo to the SL1's own: ${litPh}`);
+
+  // add a light, see it marked quoted in the cart, then send it as a quote request
+  const litCart = await lt.evaluate(() => { const u = me(); u.cart = []; save(); addToCart('PH-00603'); view = 'cart'; render();
+    const v = document.getElementById('view').innerText;
+    return { cart: me().cart.map(l => l.sku + ':' + l.qty).join(','), quoted: /Quoted/.test(v), placeDisabled: document.getElementById('placeOrder').disabled, noPriceNote: /no online price/i.test(v) }; });
+  ok(litCart.cart === 'PH-00603:1' && litCart.quoted && litCart.placeDisabled && litCart.noPriceNote, `a light can be added to the cart, reads "Quoted", and blocks Place order: ${JSON.stringify(litCart)}`);
+  const litQuote = await lt.evaluate(async () => { await requestQuote(); const u = me(); const q = u.orders.find(o => /^Q-/.test(o.id));
+    return { id: q ? q.id : '', status: q ? q.status : '', lines: q ? q.lines.map(l => l.sku + ':' + l.qty).join(',') : '', view }; });
+  ok(/^Q-\d+$/.test(litQuote.id) && litQuote.status === 'Quote requested' && litQuote.lines === 'PH-00603:1', `Request a quote sends the light in the cart: ${JSON.stringify(litQuote)}`);
+  ok(ltErrs.length === 0, `no JS errors on the Lighting screens: ${JSON.stringify(ltErrs)}`);
+  await lt.close();
 
   ok(pageErrors.length === 0, `no uncaught JS errors expected, got: ${JSON.stringify(pageErrors)}`);
 
